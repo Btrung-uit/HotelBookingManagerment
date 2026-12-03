@@ -157,41 +157,31 @@ namespace HotelBookingManagement.Forms
 
         private void LoadRoomTypesComboBox()
         {
+            var items = new List<KeyValuePair<int, string>>
+            {
+                new KeyValuePair<int, string>(0, "-- Tất cả loại phòng --")
+            };
+
             try
             {
-                var sampleRooms = _roomService.GetAvailableRoomsByDateRange(DateTime.Today, DateTime.Today.AddDays(365), null);
-                var roomTypes = sampleRooms
-                    .Where(r => r.RoomType != null)
-                    .Select(r => new { r.RoomType!.RoomTypeId, r.RoomType.Name })
-                    .Distinct()
+                var roomTypes = _roomService.GetAllRoomTypes()
                     .OrderBy(rt => rt.Name)
                     .ToList();
-
-                var items = new List<KeyValuePair<int, string>>
-                {
-                    new KeyValuePair<int, string>(0, "-- Tất cả loại phòng --")
-                };
 
                 foreach (var rt in roomTypes)
                 {
                     items.Add(new KeyValuePair<int, string>(rt.RoomTypeId, rt.Name));
                 }
-
-                cmbLoaiPhong.DataSource = items;
-                cmbLoaiPhong.DisplayMember = "Value";
-                cmbLoaiPhong.ValueMember = "Key";
-                cmbLoaiPhong.SelectedIndex = 0;
             }
             catch
             {
                 // Nếu mất kết nối lúc mở form, vẫn giữ option mặc định để tránh crash form
-                cmbLoaiPhong.DataSource = new List<KeyValuePair<int, string>>
-                {
-                    new KeyValuePair<int, string>(0, "-- Tất cả loại phòng --")
-                };
-                cmbLoaiPhong.DisplayMember = "Value";
-                cmbLoaiPhong.ValueMember = "Key";
             }
+
+            cmbLoaiPhong.DataSource = items;
+            cmbLoaiPhong.DisplayMember = "Value";
+            cmbLoaiPhong.ValueMember = "Key";
+            cmbLoaiPhong.SelectedIndex = 0;
         }
         private void LoadAvailableRooms()
         {
