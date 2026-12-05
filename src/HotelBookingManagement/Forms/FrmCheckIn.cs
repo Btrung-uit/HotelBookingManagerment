@@ -74,7 +74,7 @@ namespace HotelBookingManagement.Forms
             }
         }
 
-        // [TASK CI02] Tìm booking theo từ khóa hoặc mã đơn
+        // [TASK CI02] Tìm booking (ưu tiên mã đơn khớp chính xác; nếu nhiều đơn khớp thì yêu cầu chọn)
         private void ExecuteSearch(bool showEmptyAlert = true)
         {
             try
@@ -82,7 +82,6 @@ namespace HotelBookingManagement.Forms
                 string kw = txtSearchKeyword.Text.Trim();
                 var matches = _checkInService.SearchBookingsForCheckIn(kw);
 
-                // Nếu người dùng nhập đúng 1 BookingId cụ thể (kể cả đã check-in/hủy), tải trực tiếp để hiển thị lý do validate
                 string idCandidate = kw.TrimStart('#');
                 if (idCandidate.StartsWith("BK", StringComparison.OrdinalIgnoreCase))
                 {
@@ -94,11 +93,11 @@ namespace HotelBookingManagement.Forms
                     return;
                 }
 
-                BindMatchingDropdown(matches);
-
                 if (matches.Count == 0)
                 {
+                    BindMatchingDropdown(matches, requireSelection: false);
                     ClearBookingDisplay();
+                    SetValidationBanner(false, "Không tìm thấy đơn đặt phòng chờ nhận phòng nào khớp từ khóa.");
                     if (showEmptyAlert)
                     {
                         MessageBox.Show("Không tìm thấy đơn đặt phòng chờ nhận phòng nào khớp từ khóa!",
@@ -107,7 +106,17 @@ namespace HotelBookingManagement.Forms
                     return;
                 }
 
-                DisplayBooking(matches[0]);
+                if (matches.Count == 1)
+                {
+                    BindMatchingDropdown(matches, requireSelection: false);
+                    DisplayBooking(matches[0]);
+                }
+                else
+                {
+                    BindMatchingDropdown(matches, requireSelection: true);
+                    ClearBookingDisplay();
+                    SetValidationBanner(false, $"Tìm thấy {matches.Count} đơn đặt phòng khớp từ khóa. Vui lòng chọn chính xác đơn trong danh sách bên trên trước khi xác nhận!");
+                }
             }
             catch (Exception ex)
             {
@@ -121,7 +130,7 @@ namespace HotelBookingManagement.Forms
             try
             {
                 var booking = _checkInService.GetBookingForCheckIn(bookingId);
-                BindMatchingDropdown(new List<Booking> { booking });
+                BindMatchingDropdown(new List<Booking> { booking }, requireSelection: false);
                 DisplayBooking(booking);
             }
             catch (Exception ex)
@@ -131,15 +140,21 @@ namespace HotelBookingManagement.Forms
             }
         }
 
-        private void BindMatchingDropdown(List<Booking> bookings)
+        private void BindMatchingDropdown(List<Booking> bookings, bool requireSelection)
         {
             _isBindingDropdown = true;
             try
             {
-                var items = bookings.Select(b => new BookingComboItem(
+                var items = new List<BookingComboItem>();
+                if (requireSelection && bookings.Count > 1)
+                {
+                    items.Add(new BookingComboItem(0, $"-- Tìm thấy {bookings.Count} đơn khớp, vui lòng chọn đơn --"));
+                }
+
+                items.AddRange(bookings.Select(b => new BookingComboItem(
                     b.BookingId,
                     $"#{b.BookingId} - {b.Customer?.FullName ?? "Khách"} ({b.CheckInDate:dd/MM} → {b.CheckOutDate:dd/MM})"
-                )).ToList();
+                )));
 
                 cmbMatchingBookings.DataSource = items;
                 cmbMatchingBookings.DisplayMember = nameof(BookingComboItem.DisplayText);
@@ -159,6 +174,13 @@ namespace HotelBookingManagement.Forms
         {
             if (_isBindingDropdown || cmbMatchingBookings.SelectedItem is not BookingComboItem item)
                 return;
+
+            if (item.BookingId <= 0)
+            {
+                ClearBookingDisplay();
+                SetValidationBanner(false, "Vui lòng chọn một đơn đặt phòng cụ thể trong danh sách trước khi xác nhận.");
+                return;
+            }
 
             LoadSpecificBooking(item.BookingId);
         }
@@ -236,7 +258,7 @@ namespace HotelBookingManagement.Forms
             }
         }
 
-        // [TASK CI04] Xác nhận nhận phòng và cập nhật Booking + Room status
+        // [TASK CI04] Xác nhận nhận phòng và lưu ActualCheckInAt
         private void BtnConfirmCheckIn_Click(object? sender, EventArgs e)
         {
             if (_currentBooking == null)
@@ -247,7 +269,7 @@ namespace HotelBookingManagement.Forms
                 $"Xác nhận nhận phòng cho đơn #{_currentBooking.BookingId}?\n" +
                 $"• Khách hàng: {_currentBooking.Customer?.FullName}\n" +
                 $"• Phòng bàn giao: {roomList}\n" +
-                $"• Giờ nhận phòng: {dtpActualCheckIn.Value:dd/MM/yyyy HH:mm}\n\n" +
+                $"• Giờ nhận thực tế: {dtpActualCheckIn.Value:dd/MM/yyyy HH:mm}\n\n" +
                 "Trạng thái các phòng trên sẽ chuyển sang Đang sử dụng (OCCUPIED).",
                 "Xác nhận nhận phòng (Check-in)",
                 MessageBoxButtons.YesNo,

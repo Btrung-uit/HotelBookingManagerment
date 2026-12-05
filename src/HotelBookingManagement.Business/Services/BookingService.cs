@@ -35,7 +35,6 @@ namespace HotelBookingManagement.Business.Services
             if (newBooking.CheckOutDate.Date <= newBooking.CheckInDate.Date)
                 throw new InvalidOperationException("Ngày Check-out phải lớn hơn ngày Check-in!");
 
-            // Kiểm tra trạng thái phòng và chống trùng lịch (BOOK05) cho từng phòng
             foreach (int roomId in selectedRoomIds.Distinct())
             {
                 var room = _roomRepo.GetById(roomId);
@@ -94,7 +93,7 @@ namespace HotelBookingManagement.Business.Services
             return totalPerNight * nights;
         }
 
-        // --- TASK BOOK07: Hủy Booking ---
+        // --- TASK BOOK07: Hủy Booking (chống ghi đè đồng thời với Check-in) ---
         public bool CancelBooking(int bookingId, out string errorMessage)
         {
             errorMessage = string.Empty;
@@ -127,7 +126,10 @@ namespace HotelBookingManagement.Business.Services
                 bool success = _bookingRepo.UpdateStatus(bookingId, "CANCELLED");
                 if (!success)
                 {
-                    errorMessage = "Lỗi cập nhật trạng thái hủy vào cơ sở dữ liệu.";
+                    var latest = _bookingRepo.GetById(bookingId);
+                    errorMessage = latest != null
+                        ? $"Đơn đặt phòng đã chuyển sang trạng thái ({latest.Status}) bởi thao tác khác, không thể hủy!"
+                        : "Không tìm thấy đơn đặt phòng để hủy.";
                 }
                 return success;
             }

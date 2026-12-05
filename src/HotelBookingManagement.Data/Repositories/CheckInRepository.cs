@@ -102,13 +102,19 @@ public class CheckInRepository : ICheckInRepository
 
             const string updateBookingSql = @"
                 UPDATE dbo.Bookings
-                SET Status = 'CHECKED_IN'
-                WHERE BookingId = @BookingId;";
+                SET Status = 'CHECKED_IN',
+                    ActualCheckInAt = @ActualCheckInAt
+                WHERE BookingId = @BookingId
+                  AND Status IN ('PENDING', 'CONFIRMED');";
 
             using (var cmdUpdateBooking = new SqlCommand(updateBookingSql, connection, transaction))
             {
                 cmdUpdateBooking.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
-                cmdUpdateBooking.ExecuteNonQuery();
+                cmdUpdateBooking.Parameters.Add("@ActualCheckInAt", SqlDbType.DateTime2).Value = actualCheckInTime;
+                if (cmdUpdateBooking.ExecuteNonQuery() == 0)
+                {
+                    throw new InvalidOperationException($"Đơn đặt phòng #{bookingId} đã thay đổi trạng thái, không thể hoàn tất nhận phòng.");
+                }
             }
 
             const string updateRoomSql = @"
@@ -142,8 +148,11 @@ public class CheckInRepository : ICheckInRepository
         try
         {
             string bookingStatus;
+            DateTime checkInDate;
+            DateTime? actualCheckInAt;
+
             const string lockBookingSql = @"
-                SELECT Status
+                SELECT Status, CheckInDate, ActualCheckInAt
                 FROM dbo.Bookings WITH (UPDLOCK, ROWLOCK)
                 WHERE BookingId = @BookingId;";
 
@@ -156,11 +165,19 @@ public class CheckInRepository : ICheckInRepository
                     throw new InvalidOperationException($"Không tìm thấy đơn đặt phòng mã #{bookingId}.");
                 }
                 bookingStatus = reader.GetString(0).Trim().ToUpperInvariant();
+                checkInDate = reader.GetDateTime(1);
+                actualCheckInAt = reader.IsDBNull(2) ? null : reader.GetDateTime(2);
             }
 
             if (bookingStatus != "CHECKED_IN")
             {
                 throw new InvalidOperationException($"Đơn đặt phòng #{bookingId} đang ở trạng thái {bookingStatus}, chỉ đơn CHECKED_IN mới được check-out.");
+            }
+
+            DateTime effectiveCheckIn = actualCheckInAt ?? checkInDate;
+            if (actualCheckOutTime <= effectiveCheckIn)
+            {
+                throw new InvalidOperationException($"Giờ trả phòng thực tế ({actualCheckOutTime:dd/MM/yyyy HH:mm}) phải sau giờ nhận phòng thực tế ({effectiveCheckIn:dd/MM/yyyy HH:mm})!");
             }
 
             var roomIds = new List<int>();
@@ -186,9 +203,11 @@ public class CheckInRepository : ICheckInRepository
             }
 
             const string lockRoomSql = @"
-                SELECT RoomId
+                SELECT RoomNumber, Status
                 FROM dbo.Rooms WITH (UPDLOCK, ROWLOCK)
                 WHERE RoomId = @RoomId;";
+
+            var roomsToClean = new List<int>();
 
             foreach (int roomId in roomIds)
             {
@@ -198,6 +217,22 @@ public class CheckInRepository : ICheckInRepository
                 if (!reader.Read())
                 {
                     throw new InvalidOperationException($"Không tìm thấy phòng mã #{roomId} trong hệ thống.");
+                }
+
+                string roomNumber = reader.GetString(0);
+                string roomStatus = reader.GetString(1).Trim().ToUpperInvariant();
+
+                if (roomStatus == "OCCUPIED")
+                {
+                    roomsToClean.Add(roomId);
+                }
+                else if (roomStatus == "MAINTENANCE")
+                {
+                    // Giữ nguyên trạng thái MAINTENANCE khi hoàn tất trả phòng
+                }
+                else
+                {
+                    throw new InvalidOperationException($"Phòng {roomNumber} đang ở trạng thái {roomStatus}, không hợp lệ để trả phòng!");
                 }
             }
 
@@ -219,22 +254,29 @@ public class CheckInRepository : ICheckInRepository
             const string updateBookingSql = @"
                 UPDATE dbo.Bookings
                 SET Status = 'COMPLETED',
-                    TotalAmount = @TotalAmount
-                WHERE BookingId = @BookingId;";
+                    TotalAmount = @TotalAmount,
+                    ActualCheckOutAt = @ActualCheckOutAt
+                WHERE BookingId = @BookingId
+                  AND Status = 'CHECKED_IN';";
 
             using (var cmdUpdateBooking = new SqlCommand(updateBookingSql, connection, transaction))
             {
                 cmdUpdateBooking.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
                 cmdUpdateBooking.Parameters.Add("@TotalAmount", SqlDbType.Decimal).Value = finalTotalAmount;
-                cmdUpdateBooking.ExecuteNonQuery();
+                cmdUpdateBooking.Parameters.Add("@ActualCheckOutAt", SqlDbType.DateTime2).Value = actualCheckOutTime;
+                if (cmdUpdateBooking.ExecuteNonQuery() == 0)
+                {
+                    throw new InvalidOperationException($"Đơn đặt phòng #{bookingId} đã thay đổi trạng thái, không thể hoàn tất trả phòng.");
+                }
             }
 
             const string updateRoomSql = @"
                 UPDATE dbo.Rooms
                 SET Status = 'CLEANING'
-                WHERE RoomId = @RoomId;";
+                WHERE RoomId = @RoomId
+                  AND Status = 'OCCUPIED';";
 
-            foreach (int roomId in roomIds)
+            foreach (int roomId in roomsToClean)
             {
                 using var cmdUpdateRoom = new SqlCommand(updateRoomSql, connection, transaction);
                 cmdUpdateRoom.Parameters.Add("@RoomId", SqlDbType.Int).Value = roomId;

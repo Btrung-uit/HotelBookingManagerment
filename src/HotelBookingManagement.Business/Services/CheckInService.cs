@@ -55,7 +55,7 @@ public class CheckInService : ICheckInService
         return booking;
     }
 
-    // [TASK CI02] Tìm kiếm các đơn đặt phòng chờ nhận phòng theo Mã đơn / SĐT / CCCD / Tên khách
+    // [TASK CI02] Tìm kiếm các đơn đặt phòng chờ nhận phòng (ưu tiên khớp chính xác BookingId)
     public List<Booking> SearchBookingsForCheckIn(string? keyword)
     {
         var allBookings = _bookingRepo.GetAll()
@@ -67,19 +67,24 @@ public class CheckInService : ICheckInService
             return allBookings;
 
         string cleanKw = keyword.Trim();
-        bool hasBookingId = TryParseBookingId(cleanKw, out int searchedId);
+
+        if (TryParseBookingId(cleanKw, out int searchedId))
+        {
+            var exactIdMatches = allBookings.Where(b => b.BookingId == searchedId).ToList();
+            if (exactIdMatches.Count > 0)
+                return exactIdMatches;
+        }
 
         return allBookings.Where(b =>
-            (hasBookingId && b.BookingId == searchedId) ||
-            (b.Customer != null && (
+            b.Customer != null && (
                 (!string.IsNullOrEmpty(b.Customer.FullName) && b.Customer.FullName.Contains(cleanKw, StringComparison.OrdinalIgnoreCase)) ||
                 (!string.IsNullOrEmpty(b.Customer.Phone) && b.Customer.Phone.Contains(cleanKw, StringComparison.OrdinalIgnoreCase)) ||
                 (!string.IsNullOrEmpty(b.Customer.IdentityNumber) && b.Customer.IdentityNumber.Contains(cleanKw, StringComparison.OrdinalIgnoreCase))
-            ))
+            )
         ).ToList();
     }
 
-    // [TASK CO01] Tìm kiếm các đơn đang lưu trú (CHECKED_IN) theo Mã đơn / Số phòng / Tên / SĐT / CCCD
+    // [TASK CO01] Tìm kiếm các đơn đang lưu trú (ưu tiên khớp chính xác BookingId)
     public List<Booking> SearchBookingsForCheckOut(string? keyword)
     {
         var stayingBookings = _bookingRepo.GetAll()
@@ -90,10 +95,23 @@ public class CheckInService : ICheckInService
             return stayingBookings;
 
         string cleanKw = keyword.Trim();
-        bool hasBookingId = TryParseBookingId(cleanKw, out int searchedId);
+
+        if (TryParseBookingId(cleanKw, out int searchedId))
+        {
+            var exactIdMatches = stayingBookings.Where(b => b.BookingId == searchedId).ToList();
+            if (exactIdMatches.Count > 0)
+                return exactIdMatches;
+        }
+
+        var exactRoomMatches = stayingBookings.Where(b =>
+            b.BookingDetails != null && b.BookingDetails.Any(d =>
+                d.Room != null && string.Equals(d.Room.RoomNumber, cleanKw, StringComparison.OrdinalIgnoreCase))
+        ).ToList();
+
+        if (exactRoomMatches.Count > 0)
+            return exactRoomMatches;
 
         return stayingBookings.Where(b =>
-            (hasBookingId && b.BookingId == searchedId) ||
             (b.Customer != null && (
                 (!string.IsNullOrEmpty(b.Customer.FullName) && b.Customer.FullName.Contains(cleanKw, StringComparison.OrdinalIgnoreCase)) ||
                 (!string.IsNullOrEmpty(b.Customer.Phone) && b.Customer.Phone.Contains(cleanKw, StringComparison.OrdinalIgnoreCase)) ||
@@ -137,7 +155,11 @@ public class CheckInService : ICheckInService
                 )) ||
                 (b.BookingDetails != null && b.BookingDetails.Any(d =>
                     d.Room != null && d.Room.RoomNumber.Contains(kw, StringComparison.OrdinalIgnoreCase)))
-            ).ToList();
+            )
+            .OrderByDescending(b => isId && b.BookingId == id)
+            .ThenByDescending(b => b.BookingDate)
+            .ThenByDescending(b => b.BookingId)
+            .ToList();
         }
 
         return list;
@@ -229,7 +251,7 @@ public class CheckInService : ICheckInService
         return true;
     }
 
-    // [TASK CI03 + CI04] Thực hiện check-in và cập nhật trạng thái Booking + Room
+    // [TASK CI03 + CI04] Thực hiện check-in và lưu ActualCheckInAt
     public bool ProcessCheckIn(int bookingId, DateTime actualCheckInTime)
     {
         var booking = GetBookingForCheckIn(bookingId);
@@ -247,7 +269,15 @@ public class CheckInService : ICheckInService
         return _paymentRepo.GetTotalPaidByBookingId(bookingId);
     }
 
-    // Xác thực điều kiện trước khi check-out
+    public DateTime GetEffectiveCheckInTime(Booking booking)
+    {
+        if (booking == null)
+            throw new ArgumentNullException(nameof(booking));
+
+        return booking.ActualCheckInAt ?? booking.CheckInDate;
+    }
+
+    // Xác thực điều kiện trước khi check-out (kiểm tra thứ tự ActualCheckOutAt > ActualCheckInAt)
     public bool ValidateBookingForCheckOut(Booking? booking, DateTime actualCheckOutTime, out string errorMessage)
     {
         errorMessage = string.Empty;
@@ -286,13 +316,35 @@ public class CheckInService : ICheckInService
             return false;
         }
 
-        if (actualCheckOutTime.Date < booking.CheckInDate.Date)
+        DateTime effectiveCheckIn = GetEffectiveCheckInTime(booking);
+        if (actualCheckOutTime <= effectiveCheckIn)
         {
-            errorMessage = $"Ngày trả phòng không được nhỏ hơn ngày nhận phòng ({booking.CheckInDate:dd/MM/yyyy})!";
+            errorMessage = $"Giờ trả phòng thực tế ({actualCheckOutTime:dd/MM/yyyy HH:mm}) phải sau giờ nhận phòng thực tế ({effectiveCheckIn:dd/MM/yyyy HH:mm})!";
             return false;
         }
 
         return true;
+    }
+
+    // [TASK CO02] Số đêm lưu trú thực tế (tối thiểu 1 đêm)
+    public int CalculateActualNights(Booking booking, DateTime actualCheckOutTime)
+    {
+        if (booking == null)
+            throw new ArgumentNullException(nameof(booking));
+
+        DateTime effectiveCheckIn = GetEffectiveCheckInTime(booking);
+        return Math.Max(1, (actualCheckOutTime.Date - effectiveCheckIn.Date).Days);
+    }
+
+    // [TASK CO02] Tiền phòng theo số đêm lưu trú thực tế
+    public decimal CalculateRoomCharge(Booking booking, DateTime actualCheckOutTime)
+    {
+        if (booking == null)
+            throw new ArgumentNullException(nameof(booking));
+
+        int actualNights = CalculateActualNights(booking, actualCheckOutTime);
+        decimal dailyRate = (booking.BookingDetails ?? new List<BookingDetail>()).Sum(d => d.PricePerNight);
+        return dailyRate * actualNights;
     }
 
     // [TASK CO02] Tính tổng hóa đơn cuối kỳ lưu trú theo chuẩn interface
@@ -302,19 +354,15 @@ public class CheckInService : ICheckInService
         return CalculateFinalBill(booking, actualCheckOutTime, 0m);
     }
 
-    // [TASK CO02] Tính hóa đơn cuối kỳ lưu trú kèm phụ phí (tính trên dữ liệu đã tải, không gọi lại SQL)
+    // [TASK CO02] Tính hóa đơn cuối kỳ lưu trú kèm phụ phí (dùng chung cho xem trước và chốt tiền)
     public decimal CalculateFinalBill(Booking booking, DateTime actualCheckOutTime, decimal surcharge = 0m)
     {
         if (booking == null)
             throw new ArgumentNullException(nameof(booking));
 
-        int plannedNights = Math.Max(1, (booking.CheckOutDate.Date - booking.CheckInDate.Date).Days);
-        int actualNights = Math.Max(1, (actualCheckOutTime.Date - booking.CheckInDate.Date).Days);
-        int billedNights = Math.Max(plannedNights, actualNights);
-
-        decimal dailyRate = (booking.BookingDetails ?? new List<BookingDetail>()).Sum(d => d.PricePerNight);
+        decimal roomCharge = CalculateRoomCharge(booking, actualCheckOutTime);
         decimal safeSurcharge = Math.Max(0m, surcharge);
-        return (dailyRate * billedNights) + safeSurcharge;
+        return roomCharge + safeSurcharge;
     }
 
     // [TASK CO03] Thực hiện check-out mặc định theo interface
@@ -323,7 +371,7 @@ public class CheckInService : ICheckInService
         return ProcessCheckOut(bookingId, actualCheckOutTime, 0m, "CASH");
     }
 
-    // [TASK CO03] Thực hiện check-out: ghi nhận thanh toán còn thiếu, cập nhật Booking -> COMPLETED và Room -> CLEANING
+    // [TASK CO03] Thực hiện check-out: lưu ActualCheckOutAt, thu tiền thiếu, giữ MAINTENANCE nếu đang bảo trì
     public bool ProcessCheckOut(int bookingId, DateTime actualCheckOutTime, decimal surcharge, string paymentMethod)
     {
         var booking = GetBookingForCheckIn(bookingId);

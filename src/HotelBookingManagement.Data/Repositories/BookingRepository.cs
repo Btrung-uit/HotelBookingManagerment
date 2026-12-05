@@ -15,203 +15,201 @@ namespace HotelBookingManagement.Data.Repositories;
 /// </summary>
 public class BookingRepository : IBookingRepository
 {
-	public IEnumerable<Booking> GetAll()
-	{
-		var list = new List<Booking>();
-		const string query = @"
-			SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate, 
-			       b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
-			       c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
-			       u.FullName AS StaffName, u.Username AS StaffUsername
-			FROM dbo.Bookings b
-			INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
-			LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
-			ORDER BY b.BookingDate DESC, b.BookingId DESC;";
+    public IEnumerable<Booking> GetAll()
+    {
+        var list = new List<Booking>();
+        const string query = @"
+            SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate,
+                   b.ActualCheckInAt, b.ActualCheckOutAt,
+                   b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
+                   c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
+                   u.FullName AS StaffName, u.Username AS StaffUsername
+            FROM dbo.Bookings b
+            INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
+            LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
+            ORDER BY b.BookingDate DESC, b.BookingId DESC;";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
 
-		connection.Open();
-		using (var reader = command.ExecuteReader())
-		{
-			while (reader.Read())
-			{
-				list.Add(MapReaderToBooking(reader));
-			}
-		}
+        connection.Open();
+        using (var reader = command.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                list.Add(MapReaderToBooking(reader));
+            }
+        }
 
-		// Nạp chi tiết phòng cho danh sách bookings
-		foreach (var booking in list)
-		{
-			PopulateBookingRelations(booking, connection);
-		}
+        foreach (var booking in list)
+        {
+            PopulateBookingRelations(booking, connection);
+        }
 
-		return list;
-	}
+        return list;
+    }
 
-	public Booking? GetById(int bookingId)
-	{
-		const string query = @"
-			SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate, 
-			       b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
-			       c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
-			       u.FullName AS StaffName, u.Username AS StaffUsername
-			FROM dbo.Bookings b
-			INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
-			LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
-			WHERE b.BookingId = @BookingId;";
+    public Booking? GetById(int bookingId)
+    {
+        const string query = @"
+            SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate,
+                   b.ActualCheckInAt, b.ActualCheckOutAt,
+                   b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
+                   c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
+                   u.FullName AS StaffName, u.Username AS StaffUsername
+            FROM dbo.Bookings b
+            INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
+            LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
+            WHERE b.BookingId = @BookingId;";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
-		command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
+        command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
 
-		connection.Open();
-		using var reader = command.ExecuteReader();
-		if (!reader.Read())
-		{
-			return null;
-		}
+        connection.Open();
+        using var reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            return null;
+        }
 
-		var booking = MapReaderToBooking(reader);
-		reader.Close();
+        var booking = MapReaderToBooking(reader);
+        reader.Close();
 
-		PopulateBookingRelations(booking, connection);
-		return booking;
-	}
+        PopulateBookingRelations(booking, connection);
+        return booking;
+    }
 
-	/// <summary>
-	/// Lấy lịch sử đặt phòng của một khách hàng (Nhiệm vụ CUS05)
-	/// Trả về toàn bộ danh sách đơn đặt phòng kèm chi tiết phòng (RoomNumber, RoomType) và các đợt thanh toán.
-	/// </summary>
-	public IEnumerable<Booking> GetByCustomerId(int customerId)
-	{
-		var list = new List<Booking>();
-		const string query = @"
-			SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate, 
-			       b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
-			       c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
-			       u.FullName AS StaffName, u.Username AS StaffUsername
-			FROM dbo.Bookings b
-			INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
-			LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
-			WHERE b.CustomerId = @CustomerId
-			ORDER BY b.BookingDate DESC, b.BookingId DESC;";
+    public IEnumerable<Booking> GetByCustomerId(int customerId)
+    {
+        var list = new List<Booking>();
+        const string query = @"
+            SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate,
+                   b.ActualCheckInAt, b.ActualCheckOutAt,
+                   b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
+                   c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
+                   u.FullName AS StaffName, u.Username AS StaffUsername
+            FROM dbo.Bookings b
+            INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
+            LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
+            WHERE b.CustomerId = @CustomerId
+            ORDER BY b.BookingDate DESC, b.BookingId DESC;";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
-		command.Parameters.Add("@CustomerId", SqlDbType.Int).Value = customerId;
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
+        command.Parameters.Add("@CustomerId", SqlDbType.Int).Value = customerId;
 
-		connection.Open();
-		using (var reader = command.ExecuteReader())
-		{
-			while (reader.Read())
-			{
-				list.Add(MapReaderToBooking(reader));
-			}
-		}
+        connection.Open();
+        using (var reader = command.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                list.Add(MapReaderToBooking(reader));
+            }
+        }
 
-		// Nạp danh sách phòng chi tiết và lịch sử thanh toán cho từng đơn đặt phòng
-		foreach (var booking in list)
-		{
-			PopulateBookingRelations(booking, connection);
-		}
+        foreach (var booking in list)
+        {
+            PopulateBookingRelations(booking, connection);
+        }
 
-		return list;
-	}
+        return list;
+    }
 
-	public IEnumerable<Booking> GetByStatus(string status)
-	{
-		var list = new List<Booking>();
-		const string query = @"
-			SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate, 
-			       b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
-			       c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
-			       u.FullName AS StaffName, u.Username AS StaffUsername
-			FROM dbo.Bookings b
-			INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
-			LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
-			WHERE b.Status = @Status
-			ORDER BY b.BookingDate DESC, b.BookingId DESC;";
+    public IEnumerable<Booking> GetByStatus(string status)
+    {
+        var list = new List<Booking>();
+        const string query = @"
+            SELECT b.BookingId, b.CustomerId, b.BookingDate, b.CheckInDate, b.CheckOutDate,
+                   b.ActualCheckInAt, b.ActualCheckOutAt,
+                   b.Status, b.TotalAmount, b.CreatedBy, b.CreatedAt,
+                   c.FullName AS CustomerName, c.Phone AS CustomerPhone, c.IdentityNumber AS CustomerIdentity,
+                   u.FullName AS StaffName, u.Username AS StaffUsername
+            FROM dbo.Bookings b
+            INNER JOIN dbo.Customers c ON b.CustomerId = c.CustomerId
+            LEFT JOIN dbo.Users u ON b.CreatedBy = u.UserId
+            WHERE b.Status = @Status
+            ORDER BY b.BookingDate DESC, b.BookingId DESC;";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
-		command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = status.Trim().ToUpperInvariant();
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
+        command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = status.Trim().ToUpperInvariant();
 
-		connection.Open();
-		using (var reader = command.ExecuteReader())
-		{
-			while (reader.Read())
-			{
-				list.Add(MapReaderToBooking(reader));
-			}
-		}
+        connection.Open();
+        using (var reader = command.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                list.Add(MapReaderToBooking(reader));
+            }
+        }
 
-		foreach (var booking in list)
-		{
-			PopulateBookingRelations(booking, connection);
-		}
+        foreach (var booking in list)
+        {
+            PopulateBookingRelations(booking, connection);
+        }
 
-		return list;
-	}
+        return list;
+    }
 
-	public bool HasOverlappingBooking(int roomId, DateTime checkIn, DateTime checkOut, int? excludeBookingId = null)
-	{
-		const string query = @"
-			SELECT COUNT(1)
-			FROM dbo.Bookings b
-			INNER JOIN dbo.BookingDetails d ON b.BookingId = d.BookingId
-			WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
-			  AND b.CheckInDate < @NewCheckOut
-			  AND b.CheckOutDate > @NewCheckIn
-			  AND d.RoomId = @RoomId
-			  AND (@ExcludeBookingId IS NULL OR b.BookingId != @ExcludeBookingId);";
+    public bool HasOverlappingBooking(int roomId, DateTime checkIn, DateTime checkOut, int? excludeBookingId = null)
+    {
+        const string query = @"
+            SELECT COUNT(1)
+            FROM dbo.Bookings b
+            INNER JOIN dbo.BookingDetails d ON b.BookingId = d.BookingId
+            WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
+              AND b.CheckInDate < @NewCheckOut
+              AND b.CheckOutDate > @NewCheckIn
+              AND d.RoomId = @RoomId
+              AND (@ExcludeBookingId IS NULL OR b.BookingId != @ExcludeBookingId);";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
 
-		command.Parameters.Add("@RoomId", SqlDbType.Int).Value = roomId;
-		command.Parameters.Add("@NewCheckIn", SqlDbType.DateTime2).Value = checkIn;
-		command.Parameters.Add("@NewCheckOut", SqlDbType.DateTime2).Value = checkOut;
-		command.Parameters.Add("@ExcludeBookingId", SqlDbType.Int).Value = (object?)excludeBookingId ?? DBNull.Value;
+        command.Parameters.Add("@RoomId", SqlDbType.Int).Value = roomId;
+        command.Parameters.Add("@NewCheckIn", SqlDbType.DateTime2).Value = checkIn;
+        command.Parameters.Add("@NewCheckOut", SqlDbType.DateTime2).Value = checkOut;
+        command.Parameters.Add("@ExcludeBookingId", SqlDbType.Int).Value = (object?)excludeBookingId ?? DBNull.Value;
 
-		connection.Open();
-		var count = Convert.ToInt32(command.ExecuteScalar());
-		return count > 0;
-	}
+        connection.Open();
+        var count = Convert.ToInt32(command.ExecuteScalar());
+        return count > 0;
+    }
 
-	public IEnumerable<int> GetBookedRoomIdsByDateRange(DateTime checkIn, DateTime checkOut, int? excludeBookingId = null)
-	{
-		var roomIds = new List<int>();
-		const string query = @"
-			SELECT DISTINCT d.RoomId
-			FROM dbo.Bookings b
-			INNER JOIN dbo.BookingDetails d ON b.BookingId = d.BookingId
-			WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
-			  AND b.CheckInDate < @NewCheckOut
-			  AND b.CheckOutDate > @NewCheckIn
-			  AND (@ExcludeBookingId IS NULL OR b.BookingId != @ExcludeBookingId);";
+    public IEnumerable<int> GetBookedRoomIdsByDateRange(DateTime checkIn, DateTime checkOut, int? excludeBookingId = null)
+    {
+        var roomIds = new List<int>();
+        const string query = @"
+            SELECT DISTINCT d.RoomId
+            FROM dbo.Bookings b
+            INNER JOIN dbo.BookingDetails d ON b.BookingId = d.BookingId
+            WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
+              AND b.CheckInDate < @NewCheckOut
+              AND b.CheckOutDate > @NewCheckIn
+              AND (@ExcludeBookingId IS NULL OR b.BookingId != @ExcludeBookingId);";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
 
-		command.Parameters.Add("@NewCheckIn", SqlDbType.DateTime2).Value = checkIn;
-		command.Parameters.Add("@NewCheckOut", SqlDbType.DateTime2).Value = checkOut;
-		command.Parameters.Add("@ExcludeBookingId", SqlDbType.Int).Value = (object?)excludeBookingId ?? DBNull.Value;
+        command.Parameters.Add("@NewCheckIn", SqlDbType.DateTime2).Value = checkIn;
+        command.Parameters.Add("@NewCheckOut", SqlDbType.DateTime2).Value = checkOut;
+        command.Parameters.Add("@ExcludeBookingId", SqlDbType.Int).Value = (object?)excludeBookingId ?? DBNull.Value;
 
-		connection.Open();
-		using var reader = command.ExecuteReader();
-		while (reader.Read())
-		{
-			roomIds.Add(reader.GetInt32(0));
-		}
+        connection.Open();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            roomIds.Add(reader.GetInt32(0));
+        }
 
-		return roomIds;
-	}
+        return roomIds;
+    }
 
-	public int Add(Booking booking)
-	{
-		return AddWithDetails(booking, booking.BookingDetails);
-	}
+    public int Add(Booking booking)
+    {
+        return AddWithDetails(booking, booking.BookingDetails);
+    }
 
     public int AddWithDetails(Booking booking, IReadOnlyCollection<BookingDetail> details)
     {
@@ -232,18 +230,18 @@ public class BookingRepository : IBookingRepository
         try
         {
             const string lockRoomSql = @"
-				SELECT r.RoomNumber, r.Status
-				FROM dbo.Rooms r WITH (UPDLOCK, ROWLOCK)
-				WHERE r.RoomId = @RoomId;";
+                SELECT r.RoomNumber, r.Status
+                FROM dbo.Rooms r WITH (UPDLOCK, ROWLOCK)
+                WHERE r.RoomId = @RoomId;";
 
             const string overlapSql = @"
-				SELECT COUNT(1)
-				FROM dbo.Bookings b WITH (UPDLOCK, HOLDLOCK)
-				INNER JOIN dbo.BookingDetails d WITH (UPDLOCK, HOLDLOCK) ON b.BookingId = d.BookingId
-				WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
-				  AND b.CheckInDate < @NewCheckOut
-				  AND b.CheckOutDate > @NewCheckIn
-				  AND d.RoomId = @RoomId;";
+                SELECT COUNT(1)
+                FROM dbo.Bookings b WITH (UPDLOCK, HOLDLOCK)
+                INNER JOIN dbo.BookingDetails d WITH (UPDLOCK, HOLDLOCK) ON b.BookingId = d.BookingId
+                WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
+                  AND b.CheckInDate < @NewCheckOut
+                  AND b.CheckOutDate > @NewCheckIn
+                  AND d.RoomId = @RoomId;";
 
             foreach (int roomId in details.Select(d => d.RoomId).Distinct().OrderBy(id => id))
             {
@@ -284,9 +282,9 @@ public class BookingRepository : IBookingRepository
             booking.TotalAmount = totalAmount;
 
             const string insertBookingSql = @"
-				INSERT INTO dbo.Bookings (CustomerId, BookingDate, CheckInDate, CheckOutDate, Status, TotalAmount, CreatedBy, CreatedAt)
-				VALUES (@CustomerId, @BookingDate, @CheckInDate, @CheckOutDate, @Status, @TotalAmount, @CreatedBy, @CreatedAt);
-				SELECT CAST(SCOPE_IDENTITY() AS int);";
+                INSERT INTO dbo.Bookings (CustomerId, BookingDate, CheckInDate, CheckOutDate, Status, TotalAmount, CreatedBy, CreatedAt)
+                VALUES (@CustomerId, @BookingDate, @CheckInDate, @CheckOutDate, @Status, @TotalAmount, @CreatedBy, @CreatedAt);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
 
             using var cmdBooking = new SqlCommand(insertBookingSql, connection, transaction);
             cmdBooking.Parameters.Add("@CustomerId", SqlDbType.Int).Value = booking.CustomerId;
@@ -302,8 +300,8 @@ public class BookingRepository : IBookingRepository
             booking.BookingId = newBookingId;
 
             const string insertDetailSql = @"
-				INSERT INTO dbo.BookingDetails (BookingId, RoomId, PricePerNight, NumberOfNights, Subtotal)
-				VALUES (@BookingId, @RoomId, @PricePerNight, @NumberOfNights, @Subtotal);";
+                INSERT INTO dbo.BookingDetails (BookingId, RoomId, PricePerNight, NumberOfNights, Subtotal)
+                VALUES (@BookingId, @RoomId, @PricePerNight, @NumberOfNights, @Subtotal);";
 
             foreach (var detail in details)
             {
@@ -326,9 +324,6 @@ public class BookingRepository : IBookingRepository
         }
     }
 
-    /// <summary>
-    /// Tạo Booking kèm BookingDetails trong cùng SqlTransaction có khóa theo phòng (UPDLOCK, ROWLOCK).
-    /// </summary>
     public Booking? CreateBooking(Booking newBooking, List<int> selectedRoomIds)
     {
         if (newBooking == null || selectedRoomIds == null || selectedRoomIds.Count == 0)
@@ -349,19 +344,19 @@ public class BookingRepository : IBookingRepository
             var details = new List<BookingDetail>();
 
             const string lockRoomAndPriceQuery = @"
-				SELECT r.RoomNumber, r.Status, rt.PricePerNight
-				FROM dbo.Rooms r WITH (UPDLOCK, ROWLOCK)
-				INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
-				WHERE r.RoomId = @RoomId;";
+                SELECT r.RoomNumber, r.Status, rt.PricePerNight
+                FROM dbo.Rooms r WITH (UPDLOCK, ROWLOCK)
+                INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
+                WHERE r.RoomId = @RoomId;";
 
             const string overlapCheckQuery = @"
-				SELECT COUNT(1)
-				FROM dbo.Bookings b WITH (UPDLOCK, HOLDLOCK)
-				INNER JOIN dbo.BookingDetails d WITH (UPDLOCK, HOLDLOCK) ON b.BookingId = d.BookingId
-				WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
-				  AND b.CheckInDate < @NewCheckOut
-				  AND b.CheckOutDate > @NewCheckIn
-				  AND d.RoomId = @RoomId;";
+                SELECT COUNT(1)
+                FROM dbo.Bookings b WITH (UPDLOCK, HOLDLOCK)
+                INNER JOIN dbo.BookingDetails d WITH (UPDLOCK, HOLDLOCK) ON b.BookingId = d.BookingId
+                WHERE b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
+                  AND b.CheckInDate < @NewCheckOut
+                  AND b.CheckOutDate > @NewCheckIn
+                  AND d.RoomId = @RoomId;";
 
             foreach (int roomId in distinctRoomIds)
             {
@@ -369,7 +364,6 @@ public class BookingRepository : IBookingRepository
                 string roomStatus;
                 decimal pricePerNight;
 
-                // 1. Khóa dòng phòng theo RoomId và đọc trạng thái + đơn giá thực tế từ DB
                 using (var cmdRoom = new SqlCommand(lockRoomAndPriceQuery, conn, transaction))
                 {
                     cmdRoom.Parameters.Add("@RoomId", SqlDbType.Int).Value = roomId;
@@ -384,13 +378,11 @@ public class BookingRepository : IBookingRepository
                     pricePerNight = reader.GetDecimal(2);
                 }
 
-                // 2. Chặn phòng vừa chuyển sang MAINTENANCE hoặc OCCUPIED
                 if (roomStatus == "MAINTENANCE" || roomStatus == "OCCUPIED")
                 {
                     throw new InvalidOperationException($"Phòng {roomNumber} hiện đang ở trạng thái {roomStatus}, không thể đặt!");
                 }
 
-                // 3. Chặn trùng lịch đặt trong cùng transaction sau khi đã giữ khóa phòng
                 using (var cmdOverlap = new SqlCommand(overlapCheckQuery, conn, transaction))
                 {
                     cmdOverlap.Parameters.Add("@RoomId", SqlDbType.Int).Value = roomId;
@@ -403,7 +395,6 @@ public class BookingRepository : IBookingRepository
                     }
                 }
 
-                // 4. Giữ nguyên đơn giá 0đ hợp lệ và tính Subtotal từng phòng
                 decimal subtotal = pricePerNight * nights;
                 details.Add(new BookingDetail
                 {
@@ -414,13 +405,12 @@ public class BookingRepository : IBookingRepository
                 });
             }
 
-            // 5. Tổng tiền đơn bằng tổng BookingDetails.Subtotal
             decimal totalAmount = details.Sum(d => d.Subtotal);
 
             const string queryBooking = @"
-				INSERT INTO dbo.Bookings (CustomerId, BookingDate, CheckInDate, CheckOutDate, Status, TotalAmount, CreatedBy, CreatedAt)
-				OUTPUT INSERTED.BookingId
-				VALUES (@CustomerId, GETDATE(), @CheckIn, @CheckOut, 'PENDING', @TotalAmount, @CreatedBy, GETDATE());";
+                INSERT INTO dbo.Bookings (CustomerId, BookingDate, CheckInDate, CheckOutDate, Status, TotalAmount, CreatedBy, CreatedAt)
+                OUTPUT INSERTED.BookingId
+                VALUES (@CustomerId, GETDATE(), @CheckIn, @CheckOut, 'PENDING', @TotalAmount, @CreatedBy, GETDATE());";
 
             using (var cmd = new SqlCommand(queryBooking, conn, transaction))
             {
@@ -437,8 +427,8 @@ public class BookingRepository : IBookingRepository
             }
 
             const string queryDetail = @"
-				INSERT INTO dbo.BookingDetails (BookingId, RoomId, PricePerNight, NumberOfNights, Subtotal)
-				VALUES (@BookingId, @RoomId, @PricePerNight, @NumberOfNights, @Subtotal);";
+                INSERT INTO dbo.BookingDetails (BookingId, RoomId, PricePerNight, NumberOfNights, Subtotal)
+                VALUES (@BookingId, @RoomId, @PricePerNight, @NumberOfNights, @Subtotal);";
 
             foreach (var detail in details)
             {
@@ -463,126 +453,131 @@ public class BookingRepository : IBookingRepository
     }
 
     public bool Update(Booking booking)
-	{
-		if (booking == null) throw new ArgumentNullException(nameof(booking));
+    {
+        if (booking == null) throw new ArgumentNullException(nameof(booking));
 
-		const string query = @"
-			UPDATE dbo.Bookings
-			SET CheckInDate = @CheckInDate,
-			    CheckOutDate = @CheckOutDate,
-			    Status = @Status,
-			    TotalAmount = @TotalAmount
-			WHERE BookingId = @BookingId;";
+        const string query = @"
+            UPDATE dbo.Bookings
+            SET CheckInDate = @CheckInDate,
+                CheckOutDate = @CheckOutDate,
+                Status = @Status,
+                TotalAmount = @TotalAmount
+            WHERE BookingId = @BookingId;";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
 
-		command.Parameters.Add("@BookingId", SqlDbType.Int).Value = booking.BookingId;
-		command.Parameters.Add("@CheckInDate", SqlDbType.DateTime2).Value = booking.CheckInDate;
-		command.Parameters.Add("@CheckOutDate", SqlDbType.DateTime2).Value = booking.CheckOutDate;
-		command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = booking.Status;
-		command.Parameters.Add("@TotalAmount", SqlDbType.Decimal).Value = booking.TotalAmount;
+        command.Parameters.Add("@BookingId", SqlDbType.Int).Value = booking.BookingId;
+        command.Parameters.Add("@CheckInDate", SqlDbType.DateTime2).Value = booking.CheckInDate;
+        command.Parameters.Add("@CheckOutDate", SqlDbType.DateTime2).Value = booking.CheckOutDate;
+        command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = booking.Status;
+        command.Parameters.Add("@TotalAmount", SqlDbType.Decimal).Value = booking.TotalAmount;
 
-		connection.Open();
-		return command.ExecuteNonQuery() > 0;
-	}
+        connection.Open();
+        return command.ExecuteNonQuery() > 0;
+    }
 
-	public bool UpdateStatus(int bookingId, string newStatus)
-	{
-		const string query = @"
-			UPDATE dbo.Bookings
-			SET Status = @Status
-			WHERE BookingId = @BookingId;";
+    public bool UpdateStatus(int bookingId, string newStatus)
+    {
+        string normalizedStatus = newStatus.Trim().ToUpperInvariant();
+        string query = normalizedStatus == "CANCELLED"
+            ? @"
+                UPDATE dbo.Bookings
+                SET Status = 'CANCELLED'
+                WHERE BookingId = @BookingId
+                  AND Status IN ('PENDING', 'CONFIRMED');"
+            : @"
+                UPDATE dbo.Bookings
+                SET Status = @Status
+                WHERE BookingId = @BookingId;";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
 
-		command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
-		command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = newStatus.Trim().ToUpperInvariant();
+        command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
+        if (normalizedStatus != "CANCELLED")
+        {
+            command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = normalizedStatus;
+        }
 
-		connection.Open();
-		return command.ExecuteNonQuery() > 0;
-	}
+        connection.Open();
+        return command.ExecuteNonQuery() > 0;
+    }
 
-	public IEnumerable<BookingDetail> GetDetailsByBookingId(int bookingId)
-	{
-		var details = new List<BookingDetail>();
-		const string query = @"
-			SELECT bd.BookingDetailId, bd.BookingId, bd.RoomId, bd.PricePerNight, bd.NumberOfNights, bd.Subtotal,
-			       r.RoomNumber, r.Floor, r.Status AS RoomStatus, r.Description AS RoomDescription,
-			       rt.RoomTypeId, rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight AS StandardPricePerNight
-			FROM dbo.BookingDetails bd
-			INNER JOIN dbo.Rooms r ON bd.RoomId = r.RoomId
-			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
-			WHERE bd.BookingId = @BookingId;";
+    public IEnumerable<BookingDetail> GetDetailsByBookingId(int bookingId)
+    {
+        var details = new List<BookingDetail>();
+        const string query = @"
+            SELECT bd.BookingDetailId, bd.BookingId, bd.RoomId, bd.PricePerNight, bd.NumberOfNights, bd.Subtotal,
+                   r.RoomNumber, r.Floor, r.Status AS RoomStatus, r.Description AS RoomDescription,
+                   rt.RoomTypeId, rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight AS StandardPricePerNight
+            FROM dbo.BookingDetails bd
+            INNER JOIN dbo.Rooms r ON bd.RoomId = r.RoomId
+            INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
+            WHERE bd.BookingId = @BookingId;";
 
-		using var connection = DatabaseConnection.GetConnection();
-		using var command = new SqlCommand(query, connection);
-		command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(query, connection);
+        command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
 
-		connection.Open();
-		using var reader = command.ExecuteReader();
-		while (reader.Read())
-		{
-			details.Add(MapReaderToBookingDetail(reader));
-		}
+        connection.Open();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            details.Add(MapReaderToBookingDetail(reader));
+        }
 
-		return details;
-	}
+        return details;
+    }
 
-	/// <summary>
-	/// Nạp chi tiết phòng và các đợt thanh toán cho đơn đặt phòng
-	/// </summary>
-	private void PopulateBookingRelations(Booking booking, SqlConnection connection)
-	{
-		// 1. Nạp chi tiết các phòng đặt
-		const string queryDetails = @"
-			SELECT bd.BookingDetailId, bd.BookingId, bd.RoomId, bd.PricePerNight, bd.NumberOfNights, bd.Subtotal,
-			       r.RoomNumber, r.Floor, r.Status AS RoomStatus, r.Description AS RoomDescription,
-			       rt.RoomTypeId, rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight AS StandardPricePerNight
-			FROM dbo.BookingDetails bd
-			INNER JOIN dbo.Rooms r ON bd.RoomId = r.RoomId
-			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
-			WHERE bd.BookingId = @BookingId;";
+    private void PopulateBookingRelations(Booking booking, SqlConnection connection)
+    {
+        const string queryDetails = @"
+            SELECT bd.BookingDetailId, bd.BookingId, bd.RoomId, bd.PricePerNight, bd.NumberOfNights, bd.Subtotal,
+                   r.RoomNumber, r.Floor, r.Status AS RoomStatus, r.Description AS RoomDescription,
+                   rt.RoomTypeId, rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight AS StandardPricePerNight
+            FROM dbo.BookingDetails bd
+            INNER JOIN dbo.Rooms r ON bd.RoomId = r.RoomId
+            INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
+            WHERE bd.BookingId = @BookingId;";
 
-		using (var cmdDetails = new SqlCommand(queryDetails, connection))
-		{
-			cmdDetails.Parameters.Add("@BookingId", SqlDbType.Int).Value = booking.BookingId;
-			using var reader = cmdDetails.ExecuteReader();
-			booking.BookingDetails = new List<BookingDetail>();
-			while (reader.Read())
-			{
-				booking.BookingDetails.Add(MapReaderToBookingDetail(reader, booking));
-			}
-		}
+        using (var cmdDetails = new SqlCommand(queryDetails, connection))
+        {
+            cmdDetails.Parameters.Add("@BookingId", SqlDbType.Int).Value = booking.BookingId;
+            using var reader = cmdDetails.ExecuteReader();
+            booking.BookingDetails = new List<BookingDetail>();
+            while (reader.Read())
+            {
+                booking.BookingDetails.Add(MapReaderToBookingDetail(reader, booking));
+            }
+        }
 
-		// 2. Nạp lịch sử thanh toán
-		const string queryPayments = @"
-			SELECT PaymentId, BookingId, Amount, PaymentMethod, PaymentDate, Status
-			FROM dbo.Payments
-			WHERE BookingId = @BookingId
-			ORDER BY PaymentDate ASC;";
+        const string queryPayments = @"
+            SELECT PaymentId, BookingId, Amount, PaymentMethod, PaymentDate, Status
+            FROM dbo.Payments
+            WHERE BookingId = @BookingId
+            ORDER BY PaymentDate ASC;";
 
-		using (var cmdPayments = new SqlCommand(queryPayments, connection))
-		{
-			cmdPayments.Parameters.Add("@BookingId", SqlDbType.Int).Value = booking.BookingId;
-			using var reader = cmdPayments.ExecuteReader();
-			booking.Payments = new List<Payment>();
-			while (reader.Read())
-			{
-				booking.Payments.Add(new Payment
-				{
-					PaymentId = reader.GetInt32(reader.GetOrdinal("PaymentId")),
-					BookingId = reader.GetInt32(reader.GetOrdinal("BookingId")),
-					Amount = reader.GetDecimal(reader.GetOrdinal("Amount")),
-					PaymentMethod = reader.GetString(reader.GetOrdinal("PaymentMethod")),
-					PaymentDate = reader.GetDateTime(reader.GetOrdinal("PaymentDate")),
-					Status = reader.GetString(reader.GetOrdinal("Status")),
-					Booking = booking
-				});
-			}
-		}
-	}
+        using (var cmdPayments = new SqlCommand(queryPayments, connection))
+        {
+            cmdPayments.Parameters.Add("@BookingId", SqlDbType.Int).Value = booking.BookingId;
+            using var reader = cmdPayments.ExecuteReader();
+            booking.Payments = new List<Payment>();
+            while (reader.Read())
+            {
+                booking.Payments.Add(new Payment
+                {
+                    PaymentId = reader.GetInt32(reader.GetOrdinal("PaymentId")),
+                    BookingId = reader.GetInt32(reader.GetOrdinal("BookingId")),
+                    Amount = reader.GetDecimal(reader.GetOrdinal("Amount")),
+                    PaymentMethod = reader.GetString(reader.GetOrdinal("PaymentMethod")),
+                    PaymentDate = reader.GetDateTime(reader.GetOrdinal("PaymentDate")),
+                    Status = reader.GetString(reader.GetOrdinal("Status")),
+                    Booking = booking
+                });
+            }
+        }
+    }
 
     private static Booking MapReaderToBooking(SqlDataReader reader)
     {
@@ -593,6 +588,8 @@ public class BookingRepository : IBookingRepository
             BookingDate = reader.GetDateTime(reader.GetOrdinal("BookingDate")),
             CheckInDate = reader.GetDateTime(reader.GetOrdinal("CheckInDate")),
             CheckOutDate = reader.GetDateTime(reader.GetOrdinal("CheckOutDate")),
+            ActualCheckInAt = reader.IsDBNull(reader.GetOrdinal("ActualCheckInAt")) ? null : reader.GetDateTime(reader.GetOrdinal("ActualCheckInAt")),
+            ActualCheckOutAt = reader.IsDBNull(reader.GetOrdinal("ActualCheckOutAt")) ? null : reader.GetDateTime(reader.GetOrdinal("ActualCheckOutAt")),
             Status = reader.GetString(reader.GetOrdinal("Status")),
             TotalAmount = reader.GetDecimal(reader.GetOrdinal("TotalAmount")),
             CreatedBy = reader.GetInt32(reader.GetOrdinal("CreatedBy")),
