@@ -316,10 +316,17 @@ public class CheckInService : ICheckInService
             return false;
         }
 
-        DateTime effectiveCheckIn = GetEffectiveCheckInTime(booking);
-        if (actualCheckOutTime <= effectiveCheckIn)
+        if (booking.ActualCheckInAt.HasValue)
         {
-            errorMessage = $"Giờ trả phòng thực tế ({actualCheckOutTime:dd/MM/yyyy HH:mm}) phải sau giờ nhận phòng thực tế ({effectiveCheckIn:dd/MM/yyyy HH:mm})!";
+            if (actualCheckOutTime <= booking.ActualCheckInAt.Value)
+            {
+                errorMessage = $"Giờ trả phòng thực tế ({actualCheckOutTime:dd/MM/yyyy HH:mm}) phải sau giờ nhận phòng thực tế ({booking.ActualCheckInAt.Value:dd/MM/yyyy HH:mm})!";
+                return false;
+            }
+        }
+        else if (actualCheckOutTime.Date < booking.CheckInDate.Date)
+        {
+            errorMessage = $"Ngày trả phòng ({actualCheckOutTime:dd/MM/yyyy}) không thể trước ngày nhận phòng theo lịch ({booking.CheckInDate:dd/MM/yyyy})!";
             return false;
         }
 

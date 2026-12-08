@@ -222,8 +222,9 @@ namespace HotelBookingManagement.Forms
             string cccd = string.IsNullOrWhiteSpace(booking.Customer?.IdentityNumber) ? "Chưa có" : booking.Customer!.IdentityNumber;
             lblPhoneCccdValue.Text = $"{phone}  |  CCCD: {cccd}";
 
-            DateTime effectiveCheckIn = _checkInService.GetEffectiveCheckInTime(booking);
-            lblPlannedDatesValue.Text = $"Nhận thực tế: {effectiveCheckIn:dd/MM/yyyy HH:mm} (Đặt đến {booking.CheckOutDate:dd/MM})";
+            lblPlannedDatesValue.Text = booking.ActualCheckInAt.HasValue
+                ? $"Nhận thực tế: {booking.ActualCheckInAt.Value:dd/MM/yyyy HH:mm} (Đặt đến {booking.CheckOutDate:dd/MM})"
+                : $"Chưa ghi nhận giờ nhận thực tế · Theo lịch: {booking.CheckInDate:dd/MM/yyyy HH:mm} → {booking.CheckOutDate:dd/MM/yyyy}";
 
             var details = booking.BookingDetails ?? new List<BookingDetail>();
             var roomRows = details.Select(d => new
@@ -277,7 +278,9 @@ namespace HotelBookingManagement.Forms
             decimal finalTotal = _checkInService.CalculateFinalBill(_currentBooking, dtpActualCheckOut.Value, surcharge);
             decimal remaining = Math.Max(0m, finalTotal - _currentPaidAmount);
 
-            lblRoomChargeValue.Text = $"{roomCharge:N0} ₫ ({actualNights} đêm thực tế)";
+            lblRoomChargeValue.Text = _currentBooking.ActualCheckInAt.HasValue
+                ? $"{roomCharge:N0} ₫ ({actualNights} đêm thực tế)"
+                : $"{roomCharge:N0} ₫ ({actualNights} đêm · tính theo ngày nhận dự kiến)";
             lblFinalTotalValue.Text = $"{finalTotal:N0} ₫";
             lblPaidValue.Text = $"{_currentPaidAmount:N0} ₫";
             lblRemainingValue.Text = $"{remaining:N0} ₫";
@@ -288,9 +291,12 @@ namespace HotelBookingManagement.Forms
             bool isValid = _checkInService.ValidateBookingForCheckOut(_currentBooking, dtpActualCheckOut.Value, out string errorMsg);
             if (isValid)
             {
+                string nightsLabel = _currentBooking.ActualCheckInAt.HasValue
+                    ? $"{actualNights} đêm thực tế"
+                    : $"{actualNights} đêm · tính theo ngày nhận dự kiến";
                 string note = remaining > 0
-                    ? $"Sẵn sàng trả phòng ({actualNights} đêm thực tế). Khách cần thanh toán thêm {remaining:N0} ₫."
-                    : $"Sẵn sàng trả phòng ({actualNights} đêm thực tế). Đơn đã thanh toán đủ tiền.";
+                    ? $"Sẵn sàng trả phòng ({nightsLabel}). Khách cần thanh toán thêm {remaining:N0} ₫."
+                    : $"Sẵn sàng trả phòng ({nightsLabel}). Đơn đã thanh toán đủ tiền.";
                 SetValidationBanner(true, note);
                 SetConfirmButtonEnabled(true);
             }
