@@ -74,6 +74,26 @@ namespace HotelBookingManagement.Forms
             nudSurcharge.ValueChanged += (s, e) => RecalculateAndValidate();
             btnConfirmCheckOut.Click += BtnConfirmCheckOut_Click;
             btnCancel.Click += (s, e) => Close();
+            ClampSingleLineLabel(lblPlannedDatesValue, lblActualCheckOutTitle);
+            ClampSingleLineLabel(lblRoomChargeValue, lblFinalTotalTitle);
+        }
+
+        private static void ClampSingleLineLabel(Label valueLabel, Control rightNeighbor, int gap = 12)
+        {
+            if (valueLabel.Parent != rightNeighbor.Parent)
+            {
+                return;
+            }
+
+            int availableWidth = rightNeighbor.Left - valueLabel.Left - gap;
+            if (availableWidth <= 20)
+            {
+                return;
+            }
+
+            valueLabel.AutoSize = false;
+            valueLabel.Size = new Size(availableWidth, Math.Max(valueLabel.Height, 20));
+            valueLabel.AutoEllipsis = true;
         }
 
         private void FrmCheckOut_Load(object? sender, EventArgs e)
@@ -224,7 +244,7 @@ namespace HotelBookingManagement.Forms
 
             lblPlannedDatesValue.Text = booking.ActualCheckInAt.HasValue
                 ? $"Nhận thực tế: {booking.ActualCheckInAt.Value:dd/MM/yyyy HH:mm} (Đặt đến {booking.CheckOutDate:dd/MM})"
-                : $"Chưa ghi nhận giờ nhận thực tế · Theo lịch: {booking.CheckInDate:dd/MM/yyyy HH:mm} → {booking.CheckOutDate:dd/MM/yyyy}";
+                : $"Chưa có giờ nhận thật · {booking.CheckInDate:dd/MM HH:mm}–{booking.CheckOutDate:dd/MM}";
 
             var details = booking.BookingDetails ?? new List<BookingDetail>();
             var roomRows = details.Select(d => new
@@ -280,7 +300,7 @@ namespace HotelBookingManagement.Forms
 
             lblRoomChargeValue.Text = _currentBooking.ActualCheckInAt.HasValue
                 ? $"{roomCharge:N0} ₫ ({actualNights} đêm thực tế)"
-                : $"{roomCharge:N0} ₫ ({actualNights} đêm · tính theo ngày nhận dự kiến)";
+                : $"{roomCharge:N0} ₫ ({actualNights} đêm · theo lịch)";
             lblFinalTotalValue.Text = $"{finalTotal:N0} ₫";
             lblPaidValue.Text = $"{_currentPaidAmount:N0} ₫";
             lblRemainingValue.Text = $"{remaining:N0} ₫";
