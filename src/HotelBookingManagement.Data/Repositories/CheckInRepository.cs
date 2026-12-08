@@ -174,10 +174,16 @@ public class CheckInRepository : ICheckInRepository
                 throw new InvalidOperationException($"Đơn đặt phòng #{bookingId} đang ở trạng thái {bookingStatus}, chỉ đơn CHECKED_IN mới được check-out.");
             }
 
-            DateTime effectiveCheckIn = actualCheckInAt ?? checkInDate;
-            if (actualCheckOutTime <= effectiveCheckIn)
+            if (actualCheckInAt.HasValue)
             {
-                throw new InvalidOperationException($"Giờ trả phòng thực tế ({actualCheckOutTime:dd/MM/yyyy HH:mm}) phải sau giờ nhận phòng thực tế ({effectiveCheckIn:dd/MM/yyyy HH:mm})!");
+                if (actualCheckOutTime <= actualCheckInAt.Value)
+                {
+                    throw new InvalidOperationException($"Giờ trả phòng thực tế ({actualCheckOutTime:dd/MM/yyyy HH:mm}) phải sau giờ nhận phòng thực tế ({actualCheckInAt.Value:dd/MM/yyyy HH:mm})!");
+                }
+            }
+            else if (actualCheckOutTime.Date < checkInDate.Date)
+            {
+                throw new InvalidOperationException($"Ngày trả phòng ({actualCheckOutTime:dd/MM/yyyy}) không thể trước ngày nhận phòng theo lịch ({checkInDate:dd/MM/yyyy})!");
             }
 
             var roomIds = new List<int>();
