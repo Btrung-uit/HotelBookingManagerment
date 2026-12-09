@@ -46,28 +46,89 @@ namespace HotelBookingManagement.Forms
 			lblSidebarFooter = new Label();
 			panelContent = new Panel();
 			panelBody = new Panel();
-			panelWelcome = new Panel();
-			lblWelcomeDesc = new Label();
-			lblWelcomeTitle = new Label();
-			panelCardBookings = new Panel();
-			lblCardBookingsValue = new Label();
-			lblCardBookingsTitle = new Label();
-			panelCardAvailable = new Panel();
-			lblCardAvailableValue = new Label();
-			lblCardAvailableTitle = new Label();
+			tlpDashboardCards = new TableLayoutPanel();
 			panelCardRooms = new Panel();
 			lblCardRoomsValue = new Label();
 			lblCardRoomsTitle = new Label();
+			panelCardAvailable = new Panel();
+			lblCardAvailableValue = new Label();
+			lblCardAvailableTitle = new Label();
+			panelCardOccupied = new Panel();
+			lblCardOccupiedValue = new Label();
+			lblCardOccupiedTitle = new Label();
+			panelCardBookings = new Panel();
+			lblCardBookingsValue = new Label();
+			lblCardBookingsTitle = new Label();
+			panelRoomStatusStats = new Panel();
+			lblRoomStatsTitle = new Label();
+			lblOccupancySummary = new Label();
+			btnRefreshDashboard = new Button();
+			btnGoToRooms = new Button();
+			pnlStatusBarContainer = new Panel();
+			segAvailable = new Panel();
+			segReserved = new Panel();
+			segOccupied = new Panel();
+			segCleaning = new Panel();
+			segMaintenance = new Panel();
+			tlpRoomStatuses = new TableLayoutPanel();
+			pnlStatusAvailable = new Panel();
+			lblStatusAvailableTitle = new Label();
+			lblStatusAvailableCount = new Label();
+			lblStatusAvailablePct = new Label();
+			pnlTrackAvailable = new Panel();
+			pnlFillAvailable = new Panel();
+			pnlStatusReserved = new Panel();
+			lblStatusReservedTitle = new Label();
+			lblStatusReservedCount = new Label();
+			lblStatusReservedPct = new Label();
+			pnlTrackReserved = new Panel();
+			pnlFillReserved = new Panel();
+			pnlStatusOccupied = new Panel();
+			lblStatusOccupiedTitle = new Label();
+			lblStatusOccupiedCount = new Label();
+			lblStatusOccupiedPct = new Label();
+			pnlTrackOccupied = new Panel();
+			pnlFillOccupied = new Panel();
+			pnlStatusCleaning = new Panel();
+			lblStatusCleaningTitle = new Label();
+			lblStatusCleaningCount = new Label();
+			lblStatusCleaningPct = new Label();
+			pnlTrackCleaning = new Panel();
+			pnlFillCleaning = new Panel();
+			pnlStatusMaintenance = new Panel();
+			lblStatusMaintenanceTitle = new Label();
+			lblStatusMaintenanceCount = new Label();
+			lblStatusMaintenancePct = new Label();
+			pnlTrackMaintenance = new Panel();
+			pnlFillMaintenance = new Panel();
+			panelWelcome = new Panel();
+			lblWelcomeDesc = new Label();
+			lblWelcomeTitle = new Label();
 			panelContentHeader = new Panel();
 			lblPageTitle = new Label();
 			panelTop.SuspendLayout();
 			panelSidebar.SuspendLayout();
 			panelContent.SuspendLayout();
 			panelBody.SuspendLayout();
-			panelWelcome.SuspendLayout();
-			panelCardBookings.SuspendLayout();
-			panelCardAvailable.SuspendLayout();
+			tlpDashboardCards.SuspendLayout();
 			panelCardRooms.SuspendLayout();
+			panelCardAvailable.SuspendLayout();
+			panelCardOccupied.SuspendLayout();
+			panelCardBookings.SuspendLayout();
+			panelRoomStatusStats.SuspendLayout();
+			pnlStatusBarContainer.SuspendLayout();
+			tlpRoomStatuses.SuspendLayout();
+			pnlStatusAvailable.SuspendLayout();
+			pnlTrackAvailable.SuspendLayout();
+			pnlStatusReserved.SuspendLayout();
+			pnlTrackReserved.SuspendLayout();
+			pnlStatusOccupied.SuspendLayout();
+			pnlTrackOccupied.SuspendLayout();
+			pnlStatusCleaning.SuspendLayout();
+			pnlTrackCleaning.SuspendLayout();
+			pnlStatusMaintenance.SuspendLayout();
+			pnlTrackMaintenance.SuspendLayout();
+			panelWelcome.SuspendLayout();
 			panelContentHeader.SuspendLayout();
 			SuspendLayout();
 			// 
@@ -274,9 +335,8 @@ namespace HotelBookingManagement.Forms
 			// 
 			panelBody.AutoScroll = true;
 			panelBody.Controls.Add(panelWelcome);
-			panelBody.Controls.Add(panelCardBookings);
-			panelBody.Controls.Add(panelCardAvailable);
-			panelBody.Controls.Add(panelCardRooms);
+			panelBody.Controls.Add(panelRoomStatusStats);
+			panelBody.Controls.Add(tlpDashboardCards);
 			panelBody.Dock = DockStyle.Fill;
 			panelBody.Location = new Point(0, 55);
 			panelBody.Name = "panelBody";
@@ -284,25 +344,661 @@ namespace HotelBookingManagement.Forms
 			panelBody.Size = new Size(870, 580);
 			panelBody.TabIndex = 1;
 			// 
+			// tlpDashboardCards
+			// 
+			tlpDashboardCards.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			tlpDashboardCards.ColumnCount = 4;
+			tlpDashboardCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+			tlpDashboardCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+			tlpDashboardCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+			tlpDashboardCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+			tlpDashboardCards.Controls.Add(panelCardRooms, 0, 0);
+			tlpDashboardCards.Controls.Add(panelCardAvailable, 1, 0);
+			tlpDashboardCards.Controls.Add(panelCardOccupied, 2, 0);
+			tlpDashboardCards.Controls.Add(panelCardBookings, 3, 0);
+			tlpDashboardCards.Location = new Point(25, 20);
+			tlpDashboardCards.Name = "tlpDashboardCards";
+			tlpDashboardCards.RowCount = 1;
+			tlpDashboardCards.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			tlpDashboardCards.Size = new Size(820, 105);
+			tlpDashboardCards.TabIndex = 0;
+			// 
+			// panelCardRooms
+			// 
+			panelCardRooms.BackColor = Color.FromArgb(13, 110, 253);
+			panelCardRooms.Controls.Add(lblCardRoomsValue);
+			panelCardRooms.Controls.Add(lblCardRoomsTitle);
+			panelCardRooms.Dock = DockStyle.Fill;
+			panelCardRooms.Location = new Point(0, 0);
+			panelCardRooms.Margin = new Padding(0, 0, 8, 0);
+			panelCardRooms.Name = "panelCardRooms";
+			panelCardRooms.Size = new Size(197, 105);
+			panelCardRooms.TabIndex = 0;
+			// 
+			// lblCardRoomsValue
+			// 
+			lblCardRoomsValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardRoomsValue.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblCardRoomsValue.ForeColor = Color.White;
+			lblCardRoomsValue.Location = new Point(15, 38);
+			lblCardRoomsValue.Name = "lblCardRoomsValue";
+			lblCardRoomsValue.Size = new Size(167, 55);
+			lblCardRoomsValue.TabIndex = 1;
+			lblCardRoomsValue.Text = "0";
+			// 
+			// lblCardRoomsTitle
+			// 
+			lblCardRoomsTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardRoomsTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblCardRoomsTitle.ForeColor = Color.White;
+			lblCardRoomsTitle.Location = new Point(15, 14);
+			lblCardRoomsTitle.Name = "lblCardRoomsTitle";
+			lblCardRoomsTitle.Size = new Size(167, 23);
+			lblCardRoomsTitle.TabIndex = 0;
+			lblCardRoomsTitle.Text = "TỔNG SỐ PHÒNG";
+			// 
+			// panelCardAvailable
+			// 
+			panelCardAvailable.BackColor = Color.FromArgb(33, 132, 91);
+			panelCardAvailable.Controls.Add(lblCardAvailableValue);
+			panelCardAvailable.Controls.Add(lblCardAvailableTitle);
+			panelCardAvailable.Dock = DockStyle.Fill;
+			panelCardAvailable.Location = new Point(209, 0);
+			panelCardAvailable.Margin = new Padding(4, 0, 4, 0);
+			panelCardAvailable.Name = "panelCardAvailable";
+			panelCardAvailable.Size = new Size(197, 105);
+			panelCardAvailable.TabIndex = 1;
+			// 
+			// lblCardAvailableValue
+			// 
+			lblCardAvailableValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardAvailableValue.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblCardAvailableValue.ForeColor = Color.White;
+			lblCardAvailableValue.Location = new Point(15, 38);
+			lblCardAvailableValue.Name = "lblCardAvailableValue";
+			lblCardAvailableValue.Size = new Size(167, 55);
+			lblCardAvailableValue.TabIndex = 1;
+			lblCardAvailableValue.Text = "0";
+			// 
+			// lblCardAvailableTitle
+			// 
+			lblCardAvailableTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardAvailableTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblCardAvailableTitle.ForeColor = Color.White;
+			lblCardAvailableTitle.Location = new Point(15, 14);
+			lblCardAvailableTitle.Name = "lblCardAvailableTitle";
+			lblCardAvailableTitle.Size = new Size(167, 23);
+			lblCardAvailableTitle.TabIndex = 0;
+			lblCardAvailableTitle.Text = "PHÒNG TRỐNG";
+			// 
+			// panelCardOccupied
+			// 
+			panelCardOccupied.BackColor = Color.FromArgb(201, 106, 10);
+			panelCardOccupied.Controls.Add(lblCardOccupiedValue);
+			panelCardOccupied.Controls.Add(lblCardOccupiedTitle);
+			panelCardOccupied.Dock = DockStyle.Fill;
+			panelCardOccupied.Location = new Point(414, 0);
+			panelCardOccupied.Margin = new Padding(4, 0, 4, 0);
+			panelCardOccupied.Name = "panelCardOccupied";
+			panelCardOccupied.Size = new Size(197, 105);
+			panelCardOccupied.TabIndex = 2;
+			// 
+			// lblCardOccupiedValue
+			// 
+			lblCardOccupiedValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardOccupiedValue.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblCardOccupiedValue.ForeColor = Color.White;
+			lblCardOccupiedValue.Location = new Point(15, 38);
+			lblCardOccupiedValue.Name = "lblCardOccupiedValue";
+			lblCardOccupiedValue.Size = new Size(167, 55);
+			lblCardOccupiedValue.TabIndex = 1;
+			lblCardOccupiedValue.Text = "0";
+			// 
+			// lblCardOccupiedTitle
+			// 
+			lblCardOccupiedTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardOccupiedTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblCardOccupiedTitle.ForeColor = Color.White;
+			lblCardOccupiedTitle.Location = new Point(15, 14);
+			lblCardOccupiedTitle.Name = "lblCardOccupiedTitle";
+			lblCardOccupiedTitle.Size = new Size(167, 23);
+			lblCardOccupiedTitle.TabIndex = 0;
+			lblCardOccupiedTitle.Text = "ĐANG SỬ DỤNG";
+			// 
+			// panelCardBookings
+			// 
+			panelCardBookings.BackColor = Color.FromArgb(255, 193, 7);
+			panelCardBookings.Controls.Add(lblCardBookingsValue);
+			panelCardBookings.Controls.Add(lblCardBookingsTitle);
+			panelCardBookings.Dock = DockStyle.Fill;
+			panelCardBookings.Location = new Point(623, 0);
+			panelCardBookings.Margin = new Padding(8, 0, 0, 0);
+			panelCardBookings.Name = "panelCardBookings";
+			panelCardBookings.Size = new Size(197, 105);
+			panelCardBookings.TabIndex = 3;
+			// 
+			// lblCardBookingsValue
+			// 
+			lblCardBookingsValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardBookingsValue.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblCardBookingsValue.ForeColor = Color.FromArgb(33, 37, 41);
+			lblCardBookingsValue.Location = new Point(15, 38);
+			lblCardBookingsValue.Name = "lblCardBookingsValue";
+			lblCardBookingsValue.Size = new Size(167, 55);
+			lblCardBookingsValue.TabIndex = 1;
+			lblCardBookingsValue.Text = "0";
+			// 
+			// lblCardBookingsTitle
+			// 
+			lblCardBookingsTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblCardBookingsTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblCardBookingsTitle.ForeColor = Color.FromArgb(33, 37, 41);
+			lblCardBookingsTitle.Location = new Point(15, 14);
+			lblCardBookingsTitle.Name = "lblCardBookingsTitle";
+			lblCardBookingsTitle.Size = new Size(167, 23);
+			lblCardBookingsTitle.TabIndex = 0;
+			lblCardBookingsTitle.Text = "ĐƠN ĐẶT PHÒNG";
+			// 
+			// panelRoomStatusStats
+			// 
+			panelRoomStatusStats.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			panelRoomStatusStats.BackColor = Color.White;
+			panelRoomStatusStats.BorderStyle = BorderStyle.FixedSingle;
+			panelRoomStatusStats.Controls.Add(tlpRoomStatuses);
+			panelRoomStatusStats.Controls.Add(pnlStatusBarContainer);
+			panelRoomStatusStats.Controls.Add(btnGoToRooms);
+			panelRoomStatusStats.Controls.Add(btnRefreshDashboard);
+			panelRoomStatusStats.Controls.Add(lblOccupancySummary);
+			panelRoomStatusStats.Controls.Add(lblRoomStatsTitle);
+			panelRoomStatusStats.Location = new Point(25, 140);
+			panelRoomStatusStats.Name = "panelRoomStatusStats";
+			panelRoomStatusStats.Size = new Size(820, 225);
+			panelRoomStatusStats.TabIndex = 1;
+			// 
+			// lblRoomStatsTitle
+			// 
+			lblRoomStatsTitle.AutoSize = true;
+			lblRoomStatsTitle.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
+			lblRoomStatsTitle.ForeColor = Color.FromArgb(24, 30, 54);
+			lblRoomStatsTitle.Location = new Point(18, 14);
+			lblRoomStatsTitle.Name = "lblRoomStatsTitle";
+			lblRoomStatsTitle.Size = new Size(268, 26);
+			lblRoomStatsTitle.TabIndex = 0;
+			lblRoomStatsTitle.Text = "THỐNG KÊ TRẠNG THÁI PHÒNG";
+			// 
+			// lblOccupancySummary
+			// 
+			lblOccupancySummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblOccupancySummary.Font = new Font("Segoe UI", 9.5F);
+			lblOccupancySummary.ForeColor = Color.FromArgb(91, 107, 120);
+			lblOccupancySummary.Location = new Point(18, 42);
+			lblOccupancySummary.Name = "lblOccupancySummary";
+			lblOccupancySummary.Size = new Size(540, 22);
+			lblOccupancySummary.TabIndex = 1;
+			lblOccupancySummary.Text = "Tỷ lệ lấp đầy: 0.0%  •  Khả dụng: 0/0 phòng  •  Khách hàng: 0";
+			// 
+			// btnRefreshDashboard
+			// 
+			btnRefreshDashboard.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+			btnRefreshDashboard.BackColor = Color.White;
+			btnRefreshDashboard.Cursor = Cursors.Hand;
+			btnRefreshDashboard.FlatAppearance.BorderColor = Color.FromArgb(220, 228, 234);
+			btnRefreshDashboard.FlatAppearance.BorderSize = 1;
+			btnRefreshDashboard.FlatStyle = FlatStyle.Flat;
+			btnRefreshDashboard.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+			btnRefreshDashboard.ForeColor = Color.FromArgb(23, 43, 58);
+			btnRefreshDashboard.Location = new Point(574, 15);
+			btnRefreshDashboard.Name = "btnRefreshDashboard";
+			btnRefreshDashboard.Size = new Size(102, 32);
+			btnRefreshDashboard.TabIndex = 2;
+			btnRefreshDashboard.Text = "↻ Làm mới";
+			btnRefreshDashboard.UseVisualStyleBackColor = false;
+			btnRefreshDashboard.Click += btnRefreshDashboard_Click;
+			// 
+			// btnGoToRooms
+			// 
+			btnGoToRooms.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+			btnGoToRooms.BackColor = Color.FromArgb(8, 126, 139);
+			btnGoToRooms.Cursor = Cursors.Hand;
+			btnGoToRooms.FlatAppearance.BorderSize = 0;
+			btnGoToRooms.FlatStyle = FlatStyle.Flat;
+			btnGoToRooms.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+			btnGoToRooms.ForeColor = Color.White;
+			btnGoToRooms.Location = new Point(684, 15);
+			btnGoToRooms.Name = "btnGoToRooms";
+			btnGoToRooms.Size = new Size(118, 32);
+			btnGoToRooms.TabIndex = 3;
+			btnGoToRooms.Text = "Quản lý phòng →";
+			btnGoToRooms.UseVisualStyleBackColor = false;
+			btnGoToRooms.Click += btnGoToRooms_Click;
+			// 
+			// pnlStatusBarContainer
+			// 
+			pnlStatusBarContainer.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			pnlStatusBarContainer.BackColor = Color.FromArgb(237, 241, 244);
+			pnlStatusBarContainer.Controls.Add(segMaintenance);
+			pnlStatusBarContainer.Controls.Add(segCleaning);
+			pnlStatusBarContainer.Controls.Add(segOccupied);
+			pnlStatusBarContainer.Controls.Add(segReserved);
+			pnlStatusBarContainer.Controls.Add(segAvailable);
+			pnlStatusBarContainer.Location = new Point(18, 72);
+			pnlStatusBarContainer.Name = "pnlStatusBarContainer";
+			pnlStatusBarContainer.Size = new Size(784, 12);
+			pnlStatusBarContainer.TabIndex = 4;
+			pnlStatusBarContainer.SizeChanged += pnlStatusBarContainer_SizeChanged;
+			// 
+			// segAvailable
+			// 
+			segAvailable.BackColor = Color.FromArgb(33, 132, 91);
+			segAvailable.Location = new Point(0, 0);
+			segAvailable.Name = "segAvailable";
+			segAvailable.Size = new Size(0, 12);
+			segAvailable.TabIndex = 0;
+			// 
+			// segReserved
+			// 
+			segReserved.BackColor = Color.FromArgb(40, 100, 165);
+			segReserved.Location = new Point(0, 0);
+			segReserved.Name = "segReserved";
+			segReserved.Size = new Size(0, 12);
+			segReserved.TabIndex = 1;
+			// 
+			// segOccupied
+			// 
+			segOccupied.BackColor = Color.FromArgb(168, 102, 8);
+			segOccupied.Location = new Point(0, 0);
+			segOccupied.Name = "segOccupied";
+			segOccupied.Size = new Size(0, 12);
+			segOccupied.TabIndex = 2;
+			// 
+			// segCleaning
+			// 
+			segCleaning.BackColor = Color.FromArgb(91, 107, 120);
+			segCleaning.Location = new Point(0, 0);
+			segCleaning.Name = "segCleaning";
+			segCleaning.Size = new Size(0, 12);
+			segCleaning.TabIndex = 3;
+			// 
+			// segMaintenance
+			// 
+			segMaintenance.BackColor = Color.FromArgb(185, 56, 56);
+			segMaintenance.Location = new Point(0, 0);
+			segMaintenance.Name = "segMaintenance";
+			segMaintenance.Size = new Size(0, 12);
+			segMaintenance.TabIndex = 4;
+			// 
+			// tlpRoomStatuses
+			// 
+			tlpRoomStatuses.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			tlpRoomStatuses.ColumnCount = 5;
+			tlpRoomStatuses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+			tlpRoomStatuses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+			tlpRoomStatuses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+			tlpRoomStatuses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+			tlpRoomStatuses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+			tlpRoomStatuses.Controls.Add(pnlStatusAvailable, 0, 0);
+			tlpRoomStatuses.Controls.Add(pnlStatusReserved, 1, 0);
+			tlpRoomStatuses.Controls.Add(pnlStatusOccupied, 2, 0);
+			tlpRoomStatuses.Controls.Add(pnlStatusCleaning, 3, 0);
+			tlpRoomStatuses.Controls.Add(pnlStatusMaintenance, 4, 0);
+			tlpRoomStatuses.Location = new Point(18, 96);
+			tlpRoomStatuses.Name = "tlpRoomStatuses";
+			tlpRoomStatuses.RowCount = 1;
+			tlpRoomStatuses.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			tlpRoomStatuses.Size = new Size(784, 112);
+			tlpRoomStatuses.TabIndex = 5;
+			// 
+			// pnlStatusAvailable
+			// 
+			pnlStatusAvailable.BackColor = Color.FromArgb(229, 245, 236);
+			pnlStatusAvailable.Controls.Add(pnlTrackAvailable);
+			pnlStatusAvailable.Controls.Add(lblStatusAvailablePct);
+			pnlStatusAvailable.Controls.Add(lblStatusAvailableCount);
+			pnlStatusAvailable.Controls.Add(lblStatusAvailableTitle);
+			pnlStatusAvailable.Dock = DockStyle.Fill;
+			pnlStatusAvailable.Location = new Point(0, 0);
+			pnlStatusAvailable.Margin = new Padding(0, 0, 6, 0);
+			pnlStatusAvailable.Name = "pnlStatusAvailable";
+			pnlStatusAvailable.Size = new Size(150, 112);
+			pnlStatusAvailable.TabIndex = 0;
+			// 
+			// lblStatusAvailableTitle
+			// 
+			lblStatusAvailableTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusAvailableTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblStatusAvailableTitle.ForeColor = Color.FromArgb(33, 132, 91);
+			lblStatusAvailableTitle.Location = new Point(12, 12);
+			lblStatusAvailableTitle.Name = "lblStatusAvailableTitle";
+			lblStatusAvailableTitle.Size = new Size(126, 22);
+			lblStatusAvailableTitle.TabIndex = 0;
+			lblStatusAvailableTitle.Text = "● Phòng trống";
+			// 
+			// lblStatusAvailableCount
+			// 
+			lblStatusAvailableCount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusAvailableCount.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblStatusAvailableCount.ForeColor = Color.FromArgb(33, 132, 91);
+			lblStatusAvailableCount.Location = new Point(12, 36);
+			lblStatusAvailableCount.Name = "lblStatusAvailableCount";
+			lblStatusAvailableCount.Size = new Size(126, 36);
+			lblStatusAvailableCount.TabIndex = 1;
+			lblStatusAvailableCount.Text = "0";
+			// 
+			// lblStatusAvailablePct
+			// 
+			lblStatusAvailablePct.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusAvailablePct.Font = new Font("Segoe UI", 8.5F);
+			lblStatusAvailablePct.ForeColor = Color.FromArgb(33, 132, 91);
+			lblStatusAvailablePct.Location = new Point(12, 74);
+			lblStatusAvailablePct.Name = "lblStatusAvailablePct";
+			lblStatusAvailablePct.Size = new Size(126, 18);
+			lblStatusAvailablePct.TabIndex = 2;
+			lblStatusAvailablePct.Text = "0.0% tổng số phòng";
+			// 
+			// pnlTrackAvailable
+			// 
+			pnlTrackAvailable.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			pnlTrackAvailable.BackColor = Color.FromArgb(203, 234, 217);
+			pnlTrackAvailable.Controls.Add(pnlFillAvailable);
+			pnlTrackAvailable.Location = new Point(12, 96);
+			pnlTrackAvailable.Name = "pnlTrackAvailable";
+			pnlTrackAvailable.Size = new Size(126, 6);
+			pnlTrackAvailable.TabIndex = 3;
+			// 
+			// pnlFillAvailable
+			// 
+			pnlFillAvailable.BackColor = Color.FromArgb(33, 132, 91);
+			pnlFillAvailable.Dock = DockStyle.Left;
+			pnlFillAvailable.Location = new Point(0, 0);
+			pnlFillAvailable.Name = "pnlFillAvailable";
+			pnlFillAvailable.Size = new Size(0, 6);
+			pnlFillAvailable.TabIndex = 0;
+			// 
+			// pnlStatusReserved
+			// 
+			pnlStatusReserved.BackColor = Color.FromArgb(232, 241, 252);
+			pnlStatusReserved.Controls.Add(pnlTrackReserved);
+			pnlStatusReserved.Controls.Add(lblStatusReservedPct);
+			pnlStatusReserved.Controls.Add(lblStatusReservedCount);
+			pnlStatusReserved.Controls.Add(lblStatusReservedTitle);
+			pnlStatusReserved.Dock = DockStyle.Fill;
+			pnlStatusReserved.Location = new Point(160, 0);
+			pnlStatusReserved.Margin = new Padding(4, 0, 4, 0);
+			pnlStatusReserved.Name = "pnlStatusReserved";
+			pnlStatusReserved.Size = new Size(148, 112);
+			pnlStatusReserved.TabIndex = 1;
+			// 
+			// lblStatusReservedTitle
+			// 
+			lblStatusReservedTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusReservedTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblStatusReservedTitle.ForeColor = Color.FromArgb(40, 100, 165);
+			lblStatusReservedTitle.Location = new Point(12, 12);
+			lblStatusReservedTitle.Name = "lblStatusReservedTitle";
+			lblStatusReservedTitle.Size = new Size(124, 22);
+			lblStatusReservedTitle.TabIndex = 0;
+			lblStatusReservedTitle.Text = "● Đã đặt";
+			// 
+			// lblStatusReservedCount
+			// 
+			lblStatusReservedCount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusReservedCount.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblStatusReservedCount.ForeColor = Color.FromArgb(40, 100, 165);
+			lblStatusReservedCount.Location = new Point(12, 36);
+			lblStatusReservedCount.Name = "lblStatusReservedCount";
+			lblStatusReservedCount.Size = new Size(124, 36);
+			lblStatusReservedCount.TabIndex = 1;
+			lblStatusReservedCount.Text = "0";
+			// 
+			// lblStatusReservedPct
+			// 
+			lblStatusReservedPct.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusReservedPct.Font = new Font("Segoe UI", 8.5F);
+			lblStatusReservedPct.ForeColor = Color.FromArgb(40, 100, 165);
+			lblStatusReservedPct.Location = new Point(12, 74);
+			lblStatusReservedPct.Name = "lblStatusReservedPct";
+			lblStatusReservedPct.Size = new Size(124, 18);
+			lblStatusReservedPct.TabIndex = 2;
+			lblStatusReservedPct.Text = "0.0% tổng số phòng";
+			// 
+			// pnlTrackReserved
+			// 
+			pnlTrackReserved.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			pnlTrackReserved.BackColor = Color.FromArgb(200, 221, 247);
+			pnlTrackReserved.Controls.Add(pnlFillReserved);
+			pnlTrackReserved.Location = new Point(12, 96);
+			pnlTrackReserved.Name = "pnlTrackReserved";
+			pnlTrackReserved.Size = new Size(124, 6);
+			pnlTrackReserved.TabIndex = 3;
+			// 
+			// pnlFillReserved
+			// 
+			pnlFillReserved.BackColor = Color.FromArgb(40, 100, 165);
+			pnlFillReserved.Dock = DockStyle.Left;
+			pnlFillReserved.Location = new Point(0, 0);
+			pnlFillReserved.Name = "pnlFillReserved";
+			pnlFillReserved.Size = new Size(0, 6);
+			pnlFillReserved.TabIndex = 0;
+			// 
+			// pnlStatusOccupied
+			// 
+			pnlStatusOccupied.BackColor = Color.FromArgb(255, 243, 216);
+			pnlStatusOccupied.Controls.Add(pnlTrackOccupied);
+			pnlStatusOccupied.Controls.Add(lblStatusOccupiedPct);
+			pnlStatusOccupied.Controls.Add(lblStatusOccupiedCount);
+			pnlStatusOccupied.Controls.Add(lblStatusOccupiedTitle);
+			pnlStatusOccupied.Dock = DockStyle.Fill;
+			pnlStatusOccupied.Location = new Point(316, 0);
+			pnlStatusOccupied.Margin = new Padding(4, 0, 4, 0);
+			pnlStatusOccupied.Name = "pnlStatusOccupied";
+			pnlStatusOccupied.Size = new Size(148, 112);
+			pnlStatusOccupied.TabIndex = 2;
+			// 
+			// lblStatusOccupiedTitle
+			// 
+			lblStatusOccupiedTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusOccupiedTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblStatusOccupiedTitle.ForeColor = Color.FromArgb(168, 102, 8);
+			lblStatusOccupiedTitle.Location = new Point(12, 12);
+			lblStatusOccupiedTitle.Name = "lblStatusOccupiedTitle";
+			lblStatusOccupiedTitle.Size = new Size(124, 22);
+			lblStatusOccupiedTitle.TabIndex = 0;
+			lblStatusOccupiedTitle.Text = "● Đang sử dụng";
+			// 
+			// lblStatusOccupiedCount
+			// 
+			lblStatusOccupiedCount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusOccupiedCount.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblStatusOccupiedCount.ForeColor = Color.FromArgb(168, 102, 8);
+			lblStatusOccupiedCount.Location = new Point(12, 36);
+			lblStatusOccupiedCount.Name = "lblStatusOccupiedCount";
+			lblStatusOccupiedCount.Size = new Size(124, 36);
+			lblStatusOccupiedCount.TabIndex = 1;
+			lblStatusOccupiedCount.Text = "0";
+			// 
+			// lblStatusOccupiedPct
+			// 
+			lblStatusOccupiedPct.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusOccupiedPct.Font = new Font("Segoe UI", 8.5F);
+			lblStatusOccupiedPct.ForeColor = Color.FromArgb(168, 102, 8);
+			lblStatusOccupiedPct.Location = new Point(12, 74);
+			lblStatusOccupiedPct.Name = "lblStatusOccupiedPct";
+			lblStatusOccupiedPct.Size = new Size(124, 18);
+			lblStatusOccupiedPct.TabIndex = 2;
+			lblStatusOccupiedPct.Text = "0.0% tổng số phòng";
+			// 
+			// pnlTrackOccupied
+			// 
+			pnlTrackOccupied.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			pnlTrackOccupied.BackColor = Color.FromArgb(246, 223, 170);
+			pnlTrackOccupied.Controls.Add(pnlFillOccupied);
+			pnlTrackOccupied.Location = new Point(12, 96);
+			pnlTrackOccupied.Name = "pnlTrackOccupied";
+			pnlTrackOccupied.Size = new Size(124, 6);
+			pnlTrackOccupied.TabIndex = 3;
+			// 
+			// pnlFillOccupied
+			// 
+			pnlFillOccupied.BackColor = Color.FromArgb(168, 102, 8);
+			pnlFillOccupied.Dock = DockStyle.Left;
+			pnlFillOccupied.Location = new Point(0, 0);
+			pnlFillOccupied.Name = "pnlFillOccupied";
+			pnlFillOccupied.Size = new Size(0, 6);
+			pnlFillOccupied.TabIndex = 0;
+			// 
+			// pnlStatusCleaning
+			// 
+			pnlStatusCleaning.BackColor = Color.FromArgb(237, 241, 244);
+			pnlStatusCleaning.Controls.Add(pnlTrackCleaning);
+			pnlStatusCleaning.Controls.Add(lblStatusCleaningPct);
+			pnlStatusCleaning.Controls.Add(lblStatusCleaningCount);
+			pnlStatusCleaning.Controls.Add(lblStatusCleaningTitle);
+			pnlStatusCleaning.Dock = DockStyle.Fill;
+			pnlStatusCleaning.Location = new Point(472, 0);
+			pnlStatusCleaning.Margin = new Padding(4, 0, 4, 0);
+			pnlStatusCleaning.Name = "pnlStatusCleaning";
+			pnlStatusCleaning.Size = new Size(148, 112);
+			pnlStatusCleaning.TabIndex = 3;
+			// 
+			// lblStatusCleaningTitle
+			// 
+			lblStatusCleaningTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusCleaningTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblStatusCleaningTitle.ForeColor = Color.FromArgb(91, 107, 120);
+			lblStatusCleaningTitle.Location = new Point(12, 12);
+			lblStatusCleaningTitle.Name = "lblStatusCleaningTitle";
+			lblStatusCleaningTitle.Size = new Size(124, 22);
+			lblStatusCleaningTitle.TabIndex = 0;
+			lblStatusCleaningTitle.Text = "● Đang dọn";
+			// 
+			// lblStatusCleaningCount
+			// 
+			lblStatusCleaningCount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusCleaningCount.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblStatusCleaningCount.ForeColor = Color.FromArgb(91, 107, 120);
+			lblStatusCleaningCount.Location = new Point(12, 36);
+			lblStatusCleaningCount.Name = "lblStatusCleaningCount";
+			lblStatusCleaningCount.Size = new Size(124, 36);
+			lblStatusCleaningCount.TabIndex = 1;
+			lblStatusCleaningCount.Text = "0";
+			// 
+			// lblStatusCleaningPct
+			// 
+			lblStatusCleaningPct.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusCleaningPct.Font = new Font("Segoe UI", 8.5F);
+			lblStatusCleaningPct.ForeColor = Color.FromArgb(91, 107, 120);
+			lblStatusCleaningPct.Location = new Point(12, 74);
+			lblStatusCleaningPct.Name = "lblStatusCleaningPct";
+			lblStatusCleaningPct.Size = new Size(124, 18);
+			lblStatusCleaningPct.TabIndex = 2;
+			lblStatusCleaningPct.Text = "0.0% tổng số phòng";
+			// 
+			// pnlTrackCleaning
+			// 
+			pnlTrackCleaning.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			pnlTrackCleaning.BackColor = Color.FromArgb(213, 220, 226);
+			pnlTrackCleaning.Controls.Add(pnlFillCleaning);
+			pnlTrackCleaning.Location = new Point(12, 96);
+			pnlTrackCleaning.Name = "pnlTrackCleaning";
+			pnlTrackCleaning.Size = new Size(124, 6);
+			pnlTrackCleaning.TabIndex = 3;
+			// 
+			// pnlFillCleaning
+			// 
+			pnlFillCleaning.BackColor = Color.FromArgb(91, 107, 120);
+			pnlFillCleaning.Dock = DockStyle.Left;
+			pnlFillCleaning.Location = new Point(0, 0);
+			pnlFillCleaning.Name = "pnlFillCleaning";
+			pnlFillCleaning.Size = new Size(0, 6);
+			pnlFillCleaning.TabIndex = 0;
+			// 
+			// pnlStatusMaintenance
+			// 
+			pnlStatusMaintenance.BackColor = Color.FromArgb(252, 233, 233);
+			pnlStatusMaintenance.Controls.Add(pnlTrackMaintenance);
+			pnlStatusMaintenance.Controls.Add(lblStatusMaintenancePct);
+			pnlStatusMaintenance.Controls.Add(lblStatusMaintenanceCount);
+			pnlStatusMaintenance.Controls.Add(lblStatusMaintenanceTitle);
+			pnlStatusMaintenance.Dock = DockStyle.Fill;
+			pnlStatusMaintenance.Location = new Point(628, 0);
+			pnlStatusMaintenance.Margin = new Padding(6, 0, 0, 0);
+			pnlStatusMaintenance.Name = "pnlStatusMaintenance";
+			pnlStatusMaintenance.Size = new Size(156, 112);
+			pnlStatusMaintenance.TabIndex = 4;
+			// 
+			// lblStatusMaintenanceTitle
+			// 
+			lblStatusMaintenanceTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusMaintenanceTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+			lblStatusMaintenanceTitle.ForeColor = Color.FromArgb(185, 56, 56);
+			lblStatusMaintenanceTitle.Location = new Point(12, 12);
+			lblStatusMaintenanceTitle.Name = "lblStatusMaintenanceTitle";
+			lblStatusMaintenanceTitle.Size = new Size(132, 22);
+			lblStatusMaintenanceTitle.TabIndex = 0;
+			lblStatusMaintenanceTitle.Text = "● Bảo trì";
+			// 
+			// lblStatusMaintenanceCount
+			// 
+			lblStatusMaintenanceCount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusMaintenanceCount.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblStatusMaintenanceCount.ForeColor = Color.FromArgb(185, 56, 56);
+			lblStatusMaintenanceCount.Location = new Point(12, 36);
+			lblStatusMaintenanceCount.Name = "lblStatusMaintenanceCount";
+			lblStatusMaintenanceCount.Size = new Size(132, 36);
+			lblStatusMaintenanceCount.TabIndex = 1;
+			lblStatusMaintenanceCount.Text = "0";
+			// 
+			// lblStatusMaintenancePct
+			// 
+			lblStatusMaintenancePct.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblStatusMaintenancePct.Font = new Font("Segoe UI", 8.5F);
+			lblStatusMaintenancePct.ForeColor = Color.FromArgb(185, 56, 56);
+			lblStatusMaintenancePct.Location = new Point(12, 74);
+			lblStatusMaintenancePct.Name = "lblStatusMaintenancePct";
+			lblStatusMaintenancePct.Size = new Size(132, 18);
+			lblStatusMaintenancePct.TabIndex = 2;
+			lblStatusMaintenancePct.Text = "0.0% tổng số phòng";
+			// 
+			// pnlTrackMaintenance
+			// 
+			pnlTrackMaintenance.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			pnlTrackMaintenance.BackColor = Color.FromArgb(245, 202, 202);
+			pnlTrackMaintenance.Controls.Add(pnlFillMaintenance);
+			pnlTrackMaintenance.Location = new Point(12, 96);
+			pnlTrackMaintenance.Name = "pnlTrackMaintenance";
+			pnlTrackMaintenance.Size = new Size(132, 6);
+			pnlTrackMaintenance.TabIndex = 3;
+			// 
+			// pnlFillMaintenance
+			// 
+			pnlFillMaintenance.BackColor = Color.FromArgb(185, 56, 56);
+			pnlFillMaintenance.Dock = DockStyle.Left;
+			pnlFillMaintenance.Location = new Point(0, 0);
+			pnlFillMaintenance.Name = "pnlFillMaintenance";
+			pnlFillMaintenance.Size = new Size(0, 6);
+			pnlFillMaintenance.TabIndex = 0;
+			// 
 			// panelWelcome
 			// 
+			panelWelcome.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 			panelWelcome.BackColor = Color.White;
 			panelWelcome.BorderStyle = BorderStyle.FixedSingle;
 			panelWelcome.Controls.Add(lblWelcomeDesc);
 			panelWelcome.Controls.Add(lblWelcomeTitle);
-			panelWelcome.Location = new Point(25, 160);
+			panelWelcome.Location = new Point(25, 380);
 			panelWelcome.Name = "panelWelcome";
 			panelWelcome.Padding = new Padding(20);
-			panelWelcome.Size = new Size(760, 267);
-			panelWelcome.TabIndex = 3;
+			panelWelcome.Size = new Size(820, 180);
+			panelWelcome.TabIndex = 2;
 			// 
 			// lblWelcomeDesc
 			// 
-			lblWelcomeDesc.Font = new Font("Segoe UI", 10F);
+			lblWelcomeDesc.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			lblWelcomeDesc.Font = new Font("Segoe UI", 9.5F);
 			lblWelcomeDesc.ForeColor = Color.FromArgb(70, 80, 95);
-			lblWelcomeDesc.Location = new Point(20, 60);
+			lblWelcomeDesc.Location = new Point(20, 52);
 			lblWelcomeDesc.Name = "lblWelcomeDesc";
-			lblWelcomeDesc.Size = new Size(710, 185);
+			lblWelcomeDesc.Size = new Size(776, 115);
 			lblWelcomeDesc.TabIndex = 1;
 			lblWelcomeDesc.Text = resources.GetString("lblWelcomeDesc.Text");
 			// 
@@ -311,101 +1007,11 @@ namespace HotelBookingManagement.Forms
 			lblWelcomeTitle.AutoSize = true;
 			lblWelcomeTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
 			lblWelcomeTitle.ForeColor = Color.FromArgb(24, 30, 54);
-			lblWelcomeTitle.Location = new Point(20, 20);
+			lblWelcomeTitle.Location = new Point(20, 16);
 			lblWelcomeTitle.Name = "lblWelcomeTitle";
 			lblWelcomeTitle.Size = new Size(514, 28);
 			lblWelcomeTitle.TabIndex = 0;
 			lblWelcomeTitle.Text = "Chào mừng bạn đến với Hệ thống Quản lý Khách sạn";
-			// 
-			// panelCardBookings
-			// 
-			panelCardBookings.BackColor = Color.FromArgb(255, 193, 7);
-			panelCardBookings.Controls.Add(lblCardBookingsValue);
-			panelCardBookings.Controls.Add(lblCardBookingsTitle);
-			panelCardBookings.Location = new Point(545, 25);
-			panelCardBookings.Name = "panelCardBookings";
-			panelCardBookings.Size = new Size(240, 110);
-			panelCardBookings.TabIndex = 2;
-			// 
-			// lblCardBookingsValue
-			// 
-			lblCardBookingsValue.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
-			lblCardBookingsValue.ForeColor = Color.FromArgb(33, 37, 41);
-			lblCardBookingsValue.Location = new Point(15, 38);
-			lblCardBookingsValue.Name = "lblCardBookingsValue";
-			lblCardBookingsValue.Size = new Size(210, 60);
-			lblCardBookingsValue.TabIndex = 1;
-			lblCardBookingsValue.Text = "7";
-			// 
-			// lblCardBookingsTitle
-			// 
-			lblCardBookingsTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-			lblCardBookingsTitle.ForeColor = Color.FromArgb(33, 37, 41);
-			lblCardBookingsTitle.Location = new Point(15, 15);
-			lblCardBookingsTitle.Name = "lblCardBookingsTitle";
-			lblCardBookingsTitle.Size = new Size(210, 23);
-			lblCardBookingsTitle.TabIndex = 0;
-			lblCardBookingsTitle.Text = "ĐƠN ĐẶT PHÒNG";
-			// 
-			// panelCardAvailable
-			// 
-			panelCardAvailable.BackColor = Color.FromArgb(25, 135, 84);
-			panelCardAvailable.Controls.Add(lblCardAvailableValue);
-			panelCardAvailable.Controls.Add(lblCardAvailableTitle);
-			panelCardAvailable.Location = new Point(285, 25);
-			panelCardAvailable.Name = "panelCardAvailable";
-			panelCardAvailable.Size = new Size(240, 110);
-			panelCardAvailable.TabIndex = 1;
-			// 
-			// lblCardAvailableValue
-			// 
-			lblCardAvailableValue.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
-			lblCardAvailableValue.ForeColor = Color.White;
-			lblCardAvailableValue.Location = new Point(15, 38);
-			lblCardAvailableValue.Name = "lblCardAvailableValue";
-			lblCardAvailableValue.Size = new Size(210, 60);
-			lblCardAvailableValue.TabIndex = 1;
-			lblCardAvailableValue.Text = "20";
-			// 
-			// lblCardAvailableTitle
-			// 
-			lblCardAvailableTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-			lblCardAvailableTitle.ForeColor = Color.White;
-			lblCardAvailableTitle.Location = new Point(15, 15);
-			lblCardAvailableTitle.Name = "lblCardAvailableTitle";
-			lblCardAvailableTitle.Size = new Size(210, 23);
-			lblCardAvailableTitle.TabIndex = 0;
-			lblCardAvailableTitle.Text = "PHÒNG TRỐNG";
-			// 
-			// panelCardRooms
-			// 
-			panelCardRooms.BackColor = Color.FromArgb(13, 110, 253);
-			panelCardRooms.Controls.Add(lblCardRoomsValue);
-			panelCardRooms.Controls.Add(lblCardRoomsTitle);
-			panelCardRooms.Location = new Point(25, 25);
-			panelCardRooms.Name = "panelCardRooms";
-			panelCardRooms.Size = new Size(240, 110);
-			panelCardRooms.TabIndex = 0;
-			// 
-			// lblCardRoomsValue
-			// 
-			lblCardRoomsValue.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
-			lblCardRoomsValue.ForeColor = Color.White;
-			lblCardRoomsValue.Location = new Point(15, 38);
-			lblCardRoomsValue.Name = "lblCardRoomsValue";
-			lblCardRoomsValue.Size = new Size(210, 60);
-			lblCardRoomsValue.TabIndex = 1;
-			lblCardRoomsValue.Text = "20";
-			// 
-			// lblCardRoomsTitle
-			// 
-			lblCardRoomsTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-			lblCardRoomsTitle.ForeColor = Color.White;
-			lblCardRoomsTitle.Location = new Point(15, 15);
-			lblCardRoomsTitle.Name = "lblCardRoomsTitle";
-			lblCardRoomsTitle.Size = new Size(210, 23);
-			lblCardRoomsTitle.TabIndex = 0;
-			lblCardRoomsTitle.Text = "TỔNG SỐ PHÒNG";
 			// 
 			// panelContentHeader
 			// 
@@ -446,11 +1052,27 @@ namespace HotelBookingManagement.Forms
 			panelSidebar.ResumeLayout(false);
 			panelContent.ResumeLayout(false);
 			panelBody.ResumeLayout(false);
+			tlpDashboardCards.ResumeLayout(false);
+			panelCardRooms.ResumeLayout(false);
+			panelCardAvailable.ResumeLayout(false);
+			panelCardOccupied.ResumeLayout(false);
+			panelCardBookings.ResumeLayout(false);
+			panelRoomStatusStats.ResumeLayout(false);
+			panelRoomStatusStats.PerformLayout();
+			pnlStatusBarContainer.ResumeLayout(false);
+			tlpRoomStatuses.ResumeLayout(false);
+			pnlStatusAvailable.ResumeLayout(false);
+			pnlTrackAvailable.ResumeLayout(false);
+			pnlStatusReserved.ResumeLayout(false);
+			pnlTrackReserved.ResumeLayout(false);
+			pnlStatusOccupied.ResumeLayout(false);
+			pnlTrackOccupied.ResumeLayout(false);
+			pnlStatusCleaning.ResumeLayout(false);
+			pnlTrackCleaning.ResumeLayout(false);
+			pnlStatusMaintenance.ResumeLayout(false);
+			pnlTrackMaintenance.ResumeLayout(false);
 			panelWelcome.ResumeLayout(false);
 			panelWelcome.PerformLayout();
-			panelCardBookings.ResumeLayout(false);
-			panelCardAvailable.ResumeLayout(false);
-			panelCardRooms.ResumeLayout(false);
 			panelContentHeader.ResumeLayout(false);
 			panelContentHeader.PerformLayout();
 			ResumeLayout(false);
@@ -474,15 +1096,61 @@ namespace HotelBookingManagement.Forms
 		private Panel panelContentHeader;
 		private Label lblPageTitle;
 		private Panel panelBody;
+		private TableLayoutPanel tlpDashboardCards;
 		private Panel panelCardRooms;
 		private Label lblCardRoomsTitle;
 		private Label lblCardRoomsValue;
 		private Panel panelCardAvailable;
 		private Label lblCardAvailableTitle;
 		private Label lblCardAvailableValue;
+		private Panel panelCardOccupied;
+		private Label lblCardOccupiedTitle;
+		private Label lblCardOccupiedValue;
 		private Panel panelCardBookings;
 		private Label lblCardBookingsTitle;
 		private Label lblCardBookingsValue;
+		private Panel panelRoomStatusStats;
+		private Label lblRoomStatsTitle;
+		private Label lblOccupancySummary;
+		private Button btnRefreshDashboard;
+		private Button btnGoToRooms;
+		private Panel pnlStatusBarContainer;
+		private Panel segAvailable;
+		private Panel segReserved;
+		private Panel segOccupied;
+		private Panel segCleaning;
+		private Panel segMaintenance;
+		private TableLayoutPanel tlpRoomStatuses;
+		private Panel pnlStatusAvailable;
+		private Label lblStatusAvailableTitle;
+		private Label lblStatusAvailableCount;
+		private Label lblStatusAvailablePct;
+		private Panel pnlTrackAvailable;
+		private Panel pnlFillAvailable;
+		private Panel pnlStatusReserved;
+		private Label lblStatusReservedTitle;
+		private Label lblStatusReservedCount;
+		private Label lblStatusReservedPct;
+		private Panel pnlTrackReserved;
+		private Panel pnlFillReserved;
+		private Panel pnlStatusOccupied;
+		private Label lblStatusOccupiedTitle;
+		private Label lblStatusOccupiedCount;
+		private Label lblStatusOccupiedPct;
+		private Panel pnlTrackOccupied;
+		private Panel pnlFillOccupied;
+		private Panel pnlStatusCleaning;
+		private Label lblStatusCleaningTitle;
+		private Label lblStatusCleaningCount;
+		private Label lblStatusCleaningPct;
+		private Panel pnlTrackCleaning;
+		private Panel pnlFillCleaning;
+		private Panel pnlStatusMaintenance;
+		private Label lblStatusMaintenanceTitle;
+		private Label lblStatusMaintenanceCount;
+		private Label lblStatusMaintenancePct;
+		private Panel pnlTrackMaintenance;
+		private Panel pnlFillMaintenance;
 		private Panel panelWelcome;
 		private Label lblWelcomeTitle;
 		private Label lblWelcomeDesc;
