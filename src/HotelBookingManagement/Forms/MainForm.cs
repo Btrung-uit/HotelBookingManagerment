@@ -6,6 +6,7 @@ using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Controls;
 using HotelBookingManagement.Data.Repositories;
+using HotelBookingManagement.Models;
 
 namespace HotelBookingManagement.Forms
 {
@@ -14,6 +15,7 @@ namespace HotelBookingManagement.Forms
 		private readonly Color _activeNavColor = Color.FromArgb(13, 110, 253);
 		private readonly Color _defaultNavColor = Color.FromArgb(34, 40, 60);
 		private readonly IDashboardService _dashboardService;
+		private DashboardStats? _latestStats;
 
 		// Khai báo các UserControl đại diện cho module của từng thành viên
 		private RoomsControl? _roomsControl;
@@ -50,21 +52,101 @@ namespace HotelBookingManagement.Forms
 			ShowDashboard();
 		}
 
-		// Nạp số liệu thống kê thật từ database lên 3 Card
+		// Nạp số liệu thống kê thật từ database lên Dashboard (KPI + Thống kê trạng thái phòng DASH02)
 		private void LoadDashboardStats()
 		{
 			try
 			{
-				var stats = _dashboardService.GetStats();
-				lblCardRoomsValue.Text = stats.TotalRooms.ToString();
-				lblCardAvailableValue.Text = stats.AvailableRooms.ToString();
-				lblCardBookingsValue.Text = stats.TotalBookings.ToString();
+				_latestStats = _dashboardService.GetStats();
+				lblCardRoomsValue.Text = _latestStats.TotalRooms.ToString();
+				lblCardAvailableValue.Text = _latestStats.AvailableRooms.ToString();
+				lblCardOccupiedValue.Text = _latestStats.OccupiedRooms.ToString();
+				lblCardBookingsValue.Text = _latestStats.TotalBookings.ToString();
+
+				RenderRoomStatusStats(_latestStats);
 			}
 			catch (Exception ex)
 			{
 				MessageBox.Show($"Không thể tải dữ liệu thống kê: {ex.Message}", "Lỗi dữ liệu",
 					MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}
+		}
+
+		/// <summary>
+		/// Cập nhật panel Thống kê trạng thái phòng (DASH02) từ dữ liệu DashboardStats.
+		/// </summary>
+		private void RenderRoomStatusStats(DashboardStats stats)
+		{
+			int total = stats.TotalRooms;
+			lblOccupancySummary.Text =
+				$"Tỷ lệ lấp đầy: {stats.OccupancyRate:0.0}%  •  Sẵn sàng đón khách: {stats.AvailableRooms}/{total} phòng  •  Khách hàng: {stats.TotalCustomers}";
+
+			var tiles = new (Label Count, Label Pct, Panel Fill, Panel Track, Panel Segment, int Value)[]
+			{
+				(lblStatusAvailableCount, lblStatusAvailablePct, pnlFillAvailable, pnlTrackAvailable, segAvailable, stats.AvailableRooms),
+				(lblStatusReservedCount, lblStatusReservedPct, pnlFillReserved, pnlTrackReserved, segReserved, stats.ReservedRooms),
+				(lblStatusOccupiedCount, lblStatusOccupiedPct, pnlFillOccupied, pnlTrackOccupied, segOccupied, stats.OccupiedRooms),
+				(lblStatusCleaningCount, lblStatusCleaningPct, pnlFillCleaning, pnlTrackCleaning, segCleaning, stats.CleaningRooms),
+				(lblStatusMaintenanceCount, lblStatusMaintenancePct, pnlFillMaintenance, pnlTrackMaintenance, segMaintenance, stats.MaintenanceRooms)
+			};
+
+			int barTotalWidth = pnlStatusBarContainer.ClientSize.Width;
+			int currentX = 0;
+
+			for (int i = 0; i < tiles.Length; i++)
+			{
+				var tile = tiles[i];
+				double ratio = total > 0 ? (double)tile.Value / total : 0.0;
+				double pct = Math.Round(ratio * 100.0, 1);
+
+				tile.Count.Text = tile.Value.ToString();
+				tile.Pct.Text = $"{pct:0.0}% tổng số phòng";
+
+				int trackWidth = tile.Track.ClientSize.Width;
+				tile.Fill.Width = total > 0 && tile.Value > 0
+					? Math.Max(4, (int)Math.Round(trackWidth * ratio))
+					: 0;
+
+				int segWidth = 0;
+				if (total > 0 && tile.Value > 0 && barTotalWidth > 0)
+				{
+					bool isLastNonZero = true;
+					for (int j = i + 1; j < tiles.Length; j++)
+					{
+						if (tiles[j].Value > 0)
+						{
+							isLastNonZero = false;
+							break;
+						}
+					}
+
+					segWidth = isLastNonZero
+						? Math.Max(0, barTotalWidth - currentX)
+						: Math.Max(2, (int)Math.Round(barTotalWidth * ratio));
+				}
+
+				tile.Segment.Location = new Point(currentX, 0);
+				tile.Segment.Size = new Size(segWidth, pnlStatusBarContainer.ClientSize.Height);
+				currentX += segWidth;
+			}
+		}
+
+		private void pnlStatusBarContainer_SizeChanged(object? sender, EventArgs e)
+		{
+			if (_latestStats != null)
+			{
+				RenderRoomStatusStats(_latestStats);
+			}
+		}
+
+		private void btnRefreshDashboard_Click(object? sender, EventArgs e)
+		{
+			LoadDashboardStats();
+		}
+
+		private void btnGoToRooms_Click(object? sender, EventArgs e)
+		{
+			btnNavRooms.PerformClick();
 		}
 
 		// Đổi màu nút Sidebar đang chọn
@@ -79,6 +161,13 @@ namespace HotelBookingManagement.Forms
 
 			activeButton.BackColor = _activeNavColor;
 			lblPageTitle.Text = pageTitle;
+		}
+
+		private void SetDashboardVisibility(bool visible)
+		{
+			tlpDashboardCards.Visible = visible;
+			panelRoomStatusStats.Visible = visible;
+			panelWelcome.Visible = visible;
 		}
 
 		// Cơ chế điều hướng: Hiển thị Dashboard
@@ -96,10 +185,7 @@ namespace HotelBookingManagement.Forms
 			}
 
 			// Hiện lại các thẻ thống kê của Dashboard
-			panelCardRooms.Visible = true;
-			panelCardAvailable.Visible = true;
-			panelCardBookings.Visible = true;
-			panelWelcome.Visible = true;
+			SetDashboardVisibility(true);
 
 			LoadDashboardStats();
 		}
@@ -108,10 +194,7 @@ namespace HotelBookingManagement.Forms
 		private void ShowView(UserControl view, string pageTitle)
 		{
 			// Ẩn các thành phần của Dashboard
-			panelCardRooms.Visible = false;
-			panelCardAvailable.Visible = false;
-			panelCardBookings.Visible = false;
-			panelWelcome.Visible = false;
+			SetDashboardVisibility(false);
 
 			// Ẩn các UserControl khác
 			foreach (Control c in panelBody.Controls)
