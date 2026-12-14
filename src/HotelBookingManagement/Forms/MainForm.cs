@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using HotelBookingManagement.Business;
@@ -10,272 +11,738 @@ using HotelBookingManagement.Models;
 
 namespace HotelBookingManagement.Forms
 {
-	public partial class MainForm : Form
-	{
-		private readonly Color _activeNavColor = Color.FromArgb(13, 110, 253);
-		private readonly Color _defaultNavColor = Color.FromArgb(34, 40, 60);
-		private readonly IDashboardService _dashboardService;
-		private DashboardStats? _latestStats;
+    public partial class MainForm : Form
+    {
+        private readonly Color _activeNavColor = Color.FromArgb(13, 110, 253);
+        private readonly Color _defaultNavColor = Color.FromArgb(34, 40, 60);
+        private readonly IDashboardService _dashboardService;
+        private DashboardStats? _latestStats;
+        private BookingStatusStats? _latestBookingStats;
+        private bool _bookingFilterReady;
 
-		// Khai báo các UserControl đại diện cho module của từng thành viên
-		private RoomsControl? _roomsControl;
-		private CustomersControl? _customersControl;
-		private BookingsControl? _bookingsControl;
-		private CheckInOutControl? _checkInOutControl;
-		private ReportsControl? _reportsControl;
+        // Các control của khối Thống kê booking (DASH03)
+        private Panel _panelBookingStats = null!;
+        private DateTimePicker _dtpBookingFrom = null!;
+        private DateTimePicker _dtpBookingTo = null!;
+        private Label _lblBookingSummary = null!;
+        private Panel _pnlBookingBarContainer = null!;
+        private Panel _segPending = null!;
+        private Panel _segConfirmed = null!;
+        private Panel _segCheckedIn = null!;
+        private Panel _segCompleted = null!;
+        private Panel _segCancelled = null!;
+        private Label _lblPendingCount = null!;
+        private Label _lblPendingPct = null!;
+        private Panel _pnlTrackPending = null!;
+        private Panel _pnlFillPending = null!;
+        private Label _lblConfirmedCount = null!;
+        private Label _lblConfirmedPct = null!;
+        private Panel _pnlTrackConfirmed = null!;
+        private Panel _pnlFillConfirmed = null!;
+        private Label _lblCheckedInCount = null!;
+        private Label _lblCheckedInPct = null!;
+        private Panel _pnlTrackCheckedIn = null!;
+        private Panel _pnlFillCheckedIn = null!;
+        private Label _lblCompletedCount = null!;
+        private Label _lblCompletedPct = null!;
+        private Panel _pnlTrackCompleted = null!;
+        private Panel _pnlFillCompleted = null!;
+        private Label _lblCancelledCount = null!;
+        private Label _lblCancelledPct = null!;
+        private Panel _pnlTrackCancelled = null!;
+        private Panel _pnlFillCancelled = null!;
+        private DataGridView _dgvDailyBookings = null!;
 
-		public MainForm()
-		{
-			InitializeComponent();
-			var dashboardRepo = new DashboardRepository();
-			_dashboardService = new DashboardService(dashboardRepo);
-		}
+        // Khai báo các UserControl đại diện cho module của từng thành viên
+        private RoomsControl? _roomsControl;
+        private CustomersControl? _customersControl;
+        private BookingsControl? _bookingsControl;
+        private CheckInOutControl? _checkInOutControl;
+        private ReportsControl? _reportsControl;
 
-		private void MainForm_Load(object sender, EventArgs e)
-		{
-			// 1. Hiển thị thông tin người đăng nhập từ UserSession
-			if (UserSession.IsLoggedIn)
-			{
-				string roleName = UserSession.IsManager ? "Quản lý (Manager)" : "Tiếp tân (Receptionist)";
-				lblUserGreeting.Text = $"Xin chào: {UserSession.CurrentUser?.FullName} | Vai trò: {roleName}";
-			}
-			else
-			{
-				lblUserGreeting.Text = "Chưa đăng nhập";
-			}
+        public MainForm()
+        {
+            InitializeComponent();
+            InitializeBookingStatsSection();
+            var dashboardRepo = new DashboardRepository();
+            _dashboardService = new DashboardService(dashboardRepo);
+        }
 
-			// 2. PHÂN QUYỀN (Role-Based Authorization):
-			// Nút Báo cáo & Doanh thu chỉ Quản lý mới được phép truy cập
-			btnNavReports.Visible = UserSession.IsManager;
-			
-			// Nạp dữ liệu thống kê ban đầu cho Dashboard
-			ShowDashboard();
-		}
+        private void InitializeBookingStatsSection()
+        {
+            int left = panelRoomStatusStats.Left;
+            int width = panelRoomStatusStats.Width;
+            int top = panelRoomStatusStats.Bottom + 14;
 
-		// Nạp số liệu thống kê thật từ database lên Dashboard (KPI + Thống kê trạng thái phòng DASH02)
-		private void LoadDashboardStats()
-		{
-			try
-			{
-				_latestStats = _dashboardService.GetStats();
-				lblCardRoomsValue.Text = _latestStats.TotalRooms.ToString();
-				lblCardAvailableValue.Text = _latestStats.AvailableRooms.ToString();
-				lblCardOccupiedValue.Text = _latestStats.OccupiedRooms.ToString();
-				lblCardBookingsValue.Text = _latestStats.TotalBookings.ToString();
+            _panelBookingStats = new Panel
+            {
+                Name = "panelBookingStats",
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                Location = new Point(left, top),
+                Size = new Size(width, 434)
+            };
 
-				RenderRoomStatusStats(_latestStats);
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show($"Không thể tải dữ liệu thống kê: {ex.Message}", "Lỗi dữ liệu",
-					MessageBoxButtons.OK, MessageBoxIcon.Warning);
-			}
-		}
+            int innerWidth = _panelBookingStats.ClientSize.Width - 36;
 
-		/// <summary>
-		/// Cập nhật panel Thống kê trạng thái phòng (DASH02) từ dữ liệu DashboardStats.
-		/// </summary>
-		private void RenderRoomStatusStats(DashboardStats stats)
-		{
-			int total = stats.TotalRooms;
-			lblOccupancySummary.Text =
-				$"Tỷ lệ lấp đầy: {stats.OccupancyRate:0.0}%  •  Sẵn sàng đón khách: {stats.AvailableRooms}/{total} phòng  •  Khách hàng: {stats.TotalCustomers}";
+            var lblTitle = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(24, 30, 54),
+                Location = new Point(18, 16),
+                Text = "THỐNG KÊ ĐẶT PHÒNG (BOOKING)"
+            };
 
-			var tiles = new (Label Count, Label Pct, Panel Fill, Panel Track, Panel Segment, int Value)[]
-			{
-				(lblStatusAvailableCount, lblStatusAvailablePct, pnlFillAvailable, pnlTrackAvailable, segAvailable, stats.AvailableRooms),
-				(lblStatusReservedCount, lblStatusReservedPct, pnlFillReserved, pnlTrackReserved, segReserved, stats.ReservedRooms),
-				(lblStatusOccupiedCount, lblStatusOccupiedPct, pnlFillOccupied, pnlTrackOccupied, segOccupied, stats.OccupiedRooms),
-				(lblStatusCleaningCount, lblStatusCleaningPct, pnlFillCleaning, pnlTrackCleaning, segCleaning, stats.CleaningRooms),
-				(lblStatusMaintenanceCount, lblStatusMaintenancePct, pnlFillMaintenance, pnlTrackMaintenance, segMaintenance, stats.MaintenanceRooms)
-			};
+            var btnGoToBookings = new Button
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                BackColor = Color.FromArgb(8, 126, 139),
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.White,
+                Location = new Point(_panelBookingStats.ClientSize.Width - 18 - 160, 12),
+                Size = new Size(160, 34),
+                Text = "Quản lý đặt phòng →",
+                UseVisualStyleBackColor = false
+            };
+            btnGoToBookings.FlatAppearance.BorderSize = 0;
+            btnGoToBookings.Click += (_, _) => btnNavBookings.PerformClick();
 
-			int barTotalWidth = pnlStatusBarContainer.ClientSize.Width;
-			int currentX = 0;
+            var lblFrom = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = Color.FromArgb(91, 107, 120),
+                Location = new Point(18, 58),
+                Text = "Từ:"
+            };
 
-			for (int i = 0; i < tiles.Length; i++)
-			{
-				var tile = tiles[i];
-				double ratio = total > 0 ? (double)tile.Value / total : 0.0;
-				double pct = Math.Round(ratio * 100.0, 1);
+            _dtpBookingFrom = new DateTimePicker
+            {
+                CustomFormat = "dd/MM/yyyy",
+                Font = new Font("Segoe UI", 9F),
+                Format = DateTimePickerFormat.Custom,
+                Location = new Point(50, 54),
+                Size = new Size(128, 25)
+            };
 
-				tile.Count.Text = tile.Value.ToString();
-				tile.Pct.Text = $"{pct:0.0}% tổng số phòng";
+            var lblTo = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = Color.FromArgb(91, 107, 120),
+                Location = new Point(192, 58),
+                Text = "Đến:"
+            };
 
-				int trackWidth = tile.Track.ClientSize.Width;
-				tile.Fill.Width = total > 0 && tile.Value > 0
-					? Math.Max(4, (int)Math.Round(trackWidth * ratio))
-					: 0;
+            _dtpBookingTo = new DateTimePicker
+            {
+                CustomFormat = "dd/MM/yyyy",
+                Font = new Font("Segoe UI", 9F),
+                Format = DateTimePickerFormat.Custom,
+                Location = new Point(234, 54),
+                Size = new Size(128, 25)
+            };
 
-				int segWidth = 0;
-				if (total > 0 && tile.Value > 0 && barTotalWidth > 0)
-				{
-					bool isLastNonZero = true;
-					for (int j = i + 1; j < tiles.Length; j++)
-					{
-						if (tiles[j].Value > 0)
-						{
-							isLastNonZero = false;
-							break;
-						}
-					}
+            var btnApplyFilter = new Button
+            {
+                BackColor = Color.White,
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(23, 43, 58),
+                Location = new Point(374, 53),
+                Size = new Size(76, 27),
+                Text = "Lọc",
+                UseVisualStyleBackColor = false
+            };
+            btnApplyFilter.FlatAppearance.BorderColor = Color.FromArgb(220, 228, 234);
+            btnApplyFilter.FlatAppearance.BorderSize = 1;
+            btnApplyFilter.Click += (_, _) => LoadBookingStats();
 
-					segWidth = isLastNonZero
-						? Math.Max(0, barTotalWidth - currentX)
-						: Math.Max(2, (int)Math.Round(barTotalWidth * ratio));
-				}
+            _dtpBookingFrom.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            _dtpBookingTo.Value = DateTime.Today;
+            _dtpBookingFrom.ValueChanged += (_, _) => { if (_bookingFilterReady) LoadBookingStats(); };
+            _dtpBookingTo.ValueChanged += (_, _) => { if (_bookingFilterReady) LoadBookingStats(); };
+            _bookingFilterReady = true;
 
-				tile.Segment.Location = new Point(currentX, 0);
-				tile.Segment.Size = new Size(segWidth, pnlStatusBarContainer.ClientSize.Height);
-				currentX += segWidth;
-			}
-		}
+            _lblBookingSummary = new Label
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Font = new Font("Segoe UI", 9.5F),
+                ForeColor = Color.FromArgb(91, 107, 120),
+                Location = new Point(18, 90),
+                Size = new Size(innerWidth, 24),
+                Text = "Tổng đơn trong kỳ: 0  •  Tỷ lệ hủy: 0.0%  •  Đang lưu trú: 0"
+            };
 
-		private void pnlStatusBarContainer_SizeChanged(object? sender, EventArgs e)
-		{
-			if (_latestStats != null)
-			{
-				RenderRoomStatusStats(_latestStats);
-			}
-		}
+            _segPending = new Panel { BackColor = Color.FromArgb(168, 102, 8), Location = Point.Empty, Size = new Size(0, 12) };
+            _segConfirmed = new Panel { BackColor = Color.FromArgb(40, 100, 165), Location = Point.Empty, Size = new Size(0, 12) };
+            _segCheckedIn = new Panel { BackColor = Color.FromArgb(8, 126, 139), Location = Point.Empty, Size = new Size(0, 12) };
+            _segCompleted = new Panel { BackColor = Color.FromArgb(33, 132, 91), Location = Point.Empty, Size = new Size(0, 12) };
+            _segCancelled = new Panel { BackColor = Color.FromArgb(185, 56, 56), Location = Point.Empty, Size = new Size(0, 12) };
 
-		private void btnRefreshDashboard_Click(object? sender, EventArgs e)
-		{
-			LoadDashboardStats();
-		}
+            _pnlBookingBarContainer = new Panel
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                BackColor = Color.FromArgb(237, 241, 244),
+                Location = new Point(18, 120),
+                Size = new Size(innerWidth, 12)
+            };
+            _pnlBookingBarContainer.Controls.AddRange(new Control[]
+            {
+                _segCancelled,
+                _segCompleted,
+                _segCheckedIn,
+                _segConfirmed,
+                _segPending
+            });
+            _pnlBookingBarContainer.SizeChanged += (_, _) =>
+            {
+                if (_latestBookingStats != null)
+                {
+                    RenderBookingStatusStats(_latestBookingStats);
+                }
+            };
 
-		private void btnGoToRooms_Click(object? sender, EventArgs e)
-		{
-			btnNavRooms.PerformClick();
-		}
+            var tlpBookingStatuses = new TableLayoutPanel
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                ColumnCount = 5,
+                Location = new Point(18, 142),
+                RowCount = 1,
+                Size = new Size(innerWidth, 112)
+            };
+            for (int i = 0; i < 5; i++)
+            {
+                tlpBookingStatuses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+            }
+            tlpBookingStatuses.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-		// Đổi màu nút Sidebar đang chọn
-		private void SetActiveTab(Button activeButton, string pageTitle)
-		{
-			btnNavDashboard.BackColor = _defaultNavColor;
-			btnNavRooms.BackColor = _defaultNavColor;
-			btnNavCustomers.BackColor = _defaultNavColor;
-			btnNavBookings.BackColor = _defaultNavColor;
-			btnNavCheckIn.BackColor = _defaultNavColor;
-			btnNavReports.BackColor = _defaultNavColor;
+            tlpBookingStatuses.Controls.Add(CreateBookingStatusTile(
+                "● Chờ xác nhận",
+                Color.FromArgb(255, 243, 216),
+                Color.FromArgb(168, 102, 8),
+                Color.FromArgb(246, 223, 170),
+                new Padding(0, 0, 6, 0),
+                out _lblPendingCount,
+                out _lblPendingPct,
+                out _pnlTrackPending,
+                out _pnlFillPending), 0, 0);
 
-			activeButton.BackColor = _activeNavColor;
-			lblPageTitle.Text = pageTitle;
-		}
+            tlpBookingStatuses.Controls.Add(CreateBookingStatusTile(
+                "● Đã xác nhận",
+                Color.FromArgb(232, 241, 252),
+                Color.FromArgb(40, 100, 165),
+                Color.FromArgb(200, 221, 247),
+                new Padding(4, 0, 4, 0),
+                out _lblConfirmedCount,
+                out _lblConfirmedPct,
+                out _pnlTrackConfirmed,
+                out _pnlFillConfirmed), 1, 0);
 
-		private void SetDashboardVisibility(bool visible)
-		{
-			tlpDashboardCards.Visible = visible;
-			panelRoomStatusStats.Visible = visible;
-			panelWelcome.Visible = visible;
-		}
+            tlpBookingStatuses.Controls.Add(CreateBookingStatusTile(
+                "● Đang lưu trú",
+                Color.FromArgb(226, 244, 246),
+                Color.FromArgb(8, 126, 139),
+                Color.FromArgb(191, 228, 232),
+                new Padding(4, 0, 4, 0),
+                out _lblCheckedInCount,
+                out _lblCheckedInPct,
+                out _pnlTrackCheckedIn,
+                out _pnlFillCheckedIn), 2, 0);
 
-		// Cơ chế điều hướng: Hiển thị Dashboard
-		private void ShowDashboard()
-		{
-			SetActiveTab(btnNavDashboard, "TỔNG QUAN HỆ THỐNG");
+            tlpBookingStatuses.Controls.Add(CreateBookingStatusTile(
+                "● Hoàn tất",
+                Color.FromArgb(229, 245, 236),
+                Color.FromArgb(33, 132, 91),
+                Color.FromArgb(203, 234, 217),
+                new Padding(4, 0, 4, 0),
+                out _lblCompletedCount,
+                out _lblCompletedPct,
+                out _pnlTrackCompleted,
+                out _pnlFillCompleted), 3, 0);
 
-			// Ẩn tất cả các UserControl con nếu đang mở
-			foreach (Control c in panelBody.Controls)
-			{
-				if (c is UserControl uc)
-				{
-					uc.Visible = false;
-				}
-			}
+            tlpBookingStatuses.Controls.Add(CreateBookingStatusTile(
+                "● Đã hủy",
+                Color.FromArgb(252, 233, 233),
+                Color.FromArgb(185, 56, 56),
+                Color.FromArgb(245, 202, 202),
+                new Padding(6, 0, 0, 0),
+                out _lblCancelledCount,
+                out _lblCancelledPct,
+                out _pnlTrackCancelled,
+                out _pnlFillCancelled), 4, 0);
 
-			// Hiện lại các thẻ thống kê của Dashboard
-			SetDashboardVisibility(true);
+            var lblDailyTitle = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(24, 30, 54),
+                Location = new Point(18, 264),
+                Text = "Số đơn đặt theo ngày trong kỳ"
+            };
 
-			LoadDashboardStats();
-		}
+            _dgvDailyBookings = new DataGridView
+            {
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                AllowUserToResizeRows = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                AutoGenerateColumns = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                BackgroundColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                Location = new Point(18, 286),
+                ReadOnly = true,
+                RowHeadersVisible = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                Size = new Size(innerWidth, 132)
+            };
+            _dgvDailyBookings.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(DailyBookingStat.StatDate),
+                HeaderText = "Ngày đặt",
+                DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" }
+            });
+            _dgvDailyBookings.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(DailyBookingStat.BookingCount),
+                HeaderText = "Số đơn đặt",
+                DefaultCellStyle = new DataGridViewCellStyle
+                {
+                    Alignment = DataGridViewContentAlignment.MiddleRight,
+                    Format = "N0"
+                }
+            });
 
-		// Cơ chế điều hướng: Nhúng một UserControl vào panelBody (Navigation Container Pattern)
-		private void ShowView(UserControl view, string pageTitle)
-		{
-			// Ẩn các thành phần của Dashboard
-			SetDashboardVisibility(false);
+            _panelBookingStats.Controls.AddRange(new Control[]
+            {
+                lblTitle,
+                btnGoToBookings,
+                lblFrom,
+                _dtpBookingFrom,
+                lblTo,
+                _dtpBookingTo,
+                btnApplyFilter,
+                _lblBookingSummary,
+                _pnlBookingBarContainer,
+                tlpBookingStatuses,
+                lblDailyTitle,
+                _dgvDailyBookings
+            });
 
-			// Ẩn các UserControl khác
-			foreach (Control c in panelBody.Controls)
-			{
-				if (c is UserControl uc && uc != view)
-				{
-					uc.Visible = false;
-				}
-			}
+            panelBody.Controls.Add(_panelBookingStats);
+            panelWelcome.Top = _panelBookingStats.Bottom + 14;
+        }
 
-			// Nếu UserControl chưa có trong panelBody thì thêm vào
-			if (!panelBody.Controls.Contains(view))
-			{
-				view.Dock = DockStyle.Fill;
-				panelBody.Controls.Add(view);
-			}
+        private static Panel CreateBookingStatusTile(
+            string title,
+            Color bgColor,
+            Color fgColor,
+            Color trackColor,
+            Padding margin,
+            out Label lblCount,
+            out Label lblPct,
+            out Panel pnlTrack,
+            out Panel pnlFill)
+        {
+            var tile = new Panel
+            {
+                BackColor = bgColor,
+                Dock = DockStyle.Fill,
+                Margin = margin
+            };
 
-			view.Visible = true;
-			view.BringToFront();
-		}
+            var lblTitle = new Label
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = fgColor,
+                Location = new Point(10, 8),
+                Size = new Size(128, 24),
+                Text = title
+            };
 
-		// 1. Click nút Tổng quan (Dashboard)
-		private void btnNavDashboard_Click(object sender, EventArgs e)
-		{
-			ShowDashboard();
-		}
+            lblCount = new Label
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Font = new Font("Segoe UI", 16.5F, FontStyle.Bold),
+                ForeColor = fgColor,
+                Location = new Point(10, 34),
+                Size = new Size(128, 34),
+                Text = "0"
+            };
 
-		// 2. Click nút Quản lý Phòng (Module TV02)
-		private void btnNavRooms_Click(object sender, EventArgs e)
-		{
-			_roomsControl ??= new RoomsControl();
-			SetActiveTab(btnNavRooms, "QUẢN LÝ PHÒNG (ROOMS)");
-			ShowView(_roomsControl, "QUẢN LÝ PHÒNG (ROOMS)");
-		}
+            lblPct = new Label
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Font = new Font("Segoe UI", 8F),
+                ForeColor = fgColor,
+                Location = new Point(10, 72),
+                Size = new Size(128, 24),
+                Text = "0.0% đơn trong kỳ"
+            };
 
-		// 3. Click nút Quản lý Khách hàng (Module TV02)
-		private void btnNavCustomers_Click(object sender, EventArgs e)
-		{
-			_customersControl ??= new CustomersControl();
-			SetActiveTab(btnNavCustomers, "QUẢN LÝ KHÁCH HÀNG (CUSTOMERS)");
-			ShowView(_customersControl, "QUẢN LÝ KHÁCH HÀNG (CUSTOMERS)");
-		}
+            pnlFill = new Panel
+            {
+                BackColor = fgColor,
+                Dock = DockStyle.Left,
+                Location = Point.Empty,
+                Size = new Size(0, 6)
+            };
 
-		// 4. Click nút Đặt phòng (Module TV03)
-		private void btnNavBookings_Click(object sender, EventArgs e)
-		{
-			_bookingsControl ??= new BookingsControl();
-			SetActiveTab(btnNavBookings, "ĐẶT PHÒNG - BOOKING");
-			ShowView(_bookingsControl, "ĐẶT PHÒNG - BOOKING");
-		}
+            pnlTrack = new Panel
+            {
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                BackColor = trackColor,
+                Location = new Point(10, 100),
+                Size = new Size(128, 6)
+            };
+            pnlTrack.Controls.Add(pnlFill);
 
-		// 5. Click nút Nhận / Trả phòng (Module TV03)
-		private void btnNavCheckIn_Click(object sender, EventArgs e)
-		{
-			_checkInOutControl ??= new CheckInOutControl();
-			SetActiveTab(btnNavCheckIn, "NHẬN VÀ TRẢ PHÒNG (CHECK-IN / OUT)");
-			ShowView(_checkInOutControl, "NHẬN VÀ TRẢ PHÒNG (CHECK-IN / OUT)");
-		}
+            tile.Controls.Add(pnlTrack);
+            tile.Controls.Add(lblPct);
+            tile.Controls.Add(lblCount);
+            tile.Controls.Add(lblTitle);
 
-		// 6. Click nút Báo cáo doanh thu (Module TV04)
-		private void btnNavReports_Click(object sender, EventArgs e)
-		{
-			_reportsControl ??= new ReportsControl();
-			SetActiveTab(btnNavReports, "BÁO CÁO DOANH THU (REPORTS & KPI)");
-			ShowView(_reportsControl, "BÁO CÁO DOANH THU (REPORTS & KPI)");
-		}
+            return tile;
+        }
 
-		// Xử lý sự kiện bấm Đăng xuất
-		private void btnLogout_Click(object sender, EventArgs e)
-		{
-			var confirm = MessageBox.Show(
-				"Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?",
-				"Xác nhận đăng xuất",
-				MessageBoxButtons.YesNo,
-				MessageBoxIcon.Question);
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+            // 1. Hiển thị thông tin người đăng nhập từ UserSession
+            if (UserSession.IsLoggedIn)
+            {
+                string roleName = UserSession.IsManager ? "Quản lý (Manager)" : "Tiếp tân (Receptionist)";
+                lblUserGreeting.Text = $"Xin chào: {UserSession.CurrentUser?.FullName} | Vai trò: {roleName}";
+            }
+            else
+            {
+                lblUserGreeting.Text = "Chưa đăng nhập";
+            }
 
-			if (confirm == DialogResult.Yes)
-			{
-				UserSession.Logout();
-				this.Close();
-			}
-		}
-	}
+            // 2. PHÂN QUYỀN (Role-Based Authorization):
+            // Nút Báo cáo & Doanh thu chỉ Quản lý mới được phép truy cập
+            btnNavReports.Visible = UserSession.IsManager;
+
+            // Nạp dữ liệu thống kê ban đầu cho Dashboard
+            ShowDashboard();
+        }
+
+        // Nạp số liệu thống kê thật từ database lên Dashboard (KPI + DASH02 + DASH03)
+        private void LoadDashboardStats()
+        {
+            try
+            {
+                _latestStats = _dashboardService.GetStats();
+                lblCardRoomsValue.Text = _latestStats.TotalRooms.ToString();
+                lblCardAvailableValue.Text = _latestStats.AvailableRooms.ToString();
+                lblCardOccupiedValue.Text = _latestStats.OccupiedRooms.ToString();
+                lblCardBookingsValue.Text = _latestStats.TotalBookings.ToString();
+
+                RenderRoomStatusStats(_latestStats);
+                LoadBookingStats();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể tải dữ liệu thống kê: {ex.Message}", "Lỗi dữ liệu",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void LoadBookingStats()
+        {
+            try
+            {
+                DateTime fromDate = _dtpBookingFrom.Value.Date;
+                DateTime toDate = _dtpBookingTo.Value.Date;
+
+                _latestBookingStats = _dashboardService.GetBookingStats(fromDate, toDate);
+                List<DailyBookingStat> trend = _dashboardService.GetDailyBookingTrend(fromDate, toDate);
+
+                RenderBookingStatusStats(_latestBookingStats);
+                _dgvDailyBookings.DataSource = trend;
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message, "Khoảng ngày không hợp lệ",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể tải thống kê booking: {ex.Message}", "Lỗi dữ liệu",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void RenderBookingStatusStats(BookingStatusStats stats)
+        {
+            int total = stats.TotalBookings;
+            _lblBookingSummary.Text =
+                $"Tổng đơn trong kỳ: {total:N0}  •  Tỷ lệ hủy: {stats.CancellationRate:0.0}%  •  Đang lưu trú: {stats.CheckedInCount:N0}";
+
+            var tiles = new (Label Count, Label Pct, Panel Fill, Panel Track, Panel Segment, int Value)[]
+            {
+                (_lblPendingCount, _lblPendingPct, _pnlFillPending, _pnlTrackPending, _segPending, stats.PendingCount),
+                (_lblConfirmedCount, _lblConfirmedPct, _pnlFillConfirmed, _pnlTrackConfirmed, _segConfirmed, stats.ConfirmedCount),
+                (_lblCheckedInCount, _lblCheckedInPct, _pnlFillCheckedIn, _pnlTrackCheckedIn, _segCheckedIn, stats.CheckedInCount),
+                (_lblCompletedCount, _lblCompletedPct, _pnlFillCompleted, _pnlTrackCompleted, _segCompleted, stats.CompletedCount),
+                (_lblCancelledCount, _lblCancelledPct, _pnlFillCancelled, _pnlTrackCancelled, _segCancelled, stats.CancelledCount)
+            };
+
+            int barTotalWidth = _pnlBookingBarContainer.ClientSize.Width;
+            int currentX = 0;
+
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                var tile = tiles[i];
+                double ratio = total > 0 ? (double)tile.Value / total : 0.0;
+                double pct = Math.Round(ratio * 100.0, 1);
+
+                tile.Count.Text = tile.Value.ToString("N0");
+                tile.Pct.Text = $"{pct:0.0}% đơn trong kỳ";
+
+                int trackWidth = tile.Track.ClientSize.Width;
+                tile.Fill.Width = total > 0 && tile.Value > 0
+                    ? Math.Max(4, (int)Math.Round(trackWidth * ratio))
+                    : 0;
+
+                int segWidth = 0;
+                if (total > 0 && tile.Value > 0 && barTotalWidth > 0)
+                {
+                    bool isLastNonZero = true;
+                    for (int j = i + 1; j < tiles.Length; j++)
+                    {
+                        if (tiles[j].Value > 0)
+                        {
+                            isLastNonZero = false;
+                            break;
+                        }
+                    }
+
+                    segWidth = isLastNonZero
+                        ? Math.Max(0, barTotalWidth - currentX)
+                        : Math.Max(2, (int)Math.Round(barTotalWidth * ratio));
+                }
+
+                tile.Segment.Location = new Point(currentX, 0);
+                tile.Segment.Size = new Size(segWidth, _pnlBookingBarContainer.ClientSize.Height);
+                currentX += segWidth;
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật panel Thống kê trạng thái phòng (DASH02) từ dữ liệu DashboardStats.
+        /// </summary>
+        private void RenderRoomStatusStats(DashboardStats stats)
+        {
+            int total = stats.TotalRooms;
+            lblOccupancySummary.Text =
+                $"Tỷ lệ lấp đầy: {stats.OccupancyRate:0.0}%  •  Sẵn sàng đón khách: {stats.AvailableRooms}/{total} phòng  •  Khách hàng: {stats.TotalCustomers}";
+
+            var tiles = new (Label Count, Label Pct, Panel Fill, Panel Track, Panel Segment, int Value)[]
+            {
+                (lblStatusAvailableCount, lblStatusAvailablePct, pnlFillAvailable, pnlTrackAvailable, segAvailable, stats.AvailableRooms),
+                (lblStatusReservedCount, lblStatusReservedPct, pnlFillReserved, pnlTrackReserved, segReserved, stats.ReservedRooms),
+                (lblStatusOccupiedCount, lblStatusOccupiedPct, pnlFillOccupied, pnlTrackOccupied, segOccupied, stats.OccupiedRooms),
+                (lblStatusCleaningCount, lblStatusCleaningPct, pnlFillCleaning, pnlTrackCleaning, segCleaning, stats.CleaningRooms),
+                (lblStatusMaintenanceCount, lblStatusMaintenancePct, pnlFillMaintenance, pnlTrackMaintenance, segMaintenance, stats.MaintenanceRooms)
+            };
+
+            int barTotalWidth = pnlStatusBarContainer.ClientSize.Width;
+            int currentX = 0;
+
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                var tile = tiles[i];
+                double ratio = total > 0 ? (double)tile.Value / total : 0.0;
+                double pct = Math.Round(ratio * 100.0, 1);
+
+                tile.Count.Text = tile.Value.ToString();
+                tile.Pct.Text = $"{pct:0.0}% tổng số phòng";
+
+                int trackWidth = tile.Track.ClientSize.Width;
+                tile.Fill.Width = total > 0 && tile.Value > 0
+                    ? Math.Max(4, (int)Math.Round(trackWidth * ratio))
+                    : 0;
+
+                int segWidth = 0;
+                if (total > 0 && tile.Value > 0 && barTotalWidth > 0)
+                {
+                    bool isLastNonZero = true;
+                    for (int j = i + 1; j < tiles.Length; j++)
+                    {
+                        if (tiles[j].Value > 0)
+                        {
+                            isLastNonZero = false;
+                            break;
+                        }
+                    }
+
+                    segWidth = isLastNonZero
+                        ? Math.Max(0, barTotalWidth - currentX)
+                        : Math.Max(2, (int)Math.Round(barTotalWidth * ratio));
+                }
+
+                tile.Segment.Location = new Point(currentX, 0);
+                tile.Segment.Size = new Size(segWidth, pnlStatusBarContainer.ClientSize.Height);
+                currentX += segWidth;
+            }
+        }
+
+        private void pnlStatusBarContainer_SizeChanged(object? sender, EventArgs e)
+        {
+            if (_latestStats != null)
+            {
+                RenderRoomStatusStats(_latestStats);
+            }
+        }
+
+        private void btnRefreshDashboard_Click(object? sender, EventArgs e)
+        {
+            LoadDashboardStats();
+        }
+
+        private void btnGoToRooms_Click(object? sender, EventArgs e)
+        {
+            btnNavRooms.PerformClick();
+        }
+
+        // Đổi màu nút Sidebar đang chọn
+        private void SetActiveTab(Button activeButton, string pageTitle)
+        {
+            btnNavDashboard.BackColor = _defaultNavColor;
+            btnNavRooms.BackColor = _defaultNavColor;
+            btnNavCustomers.BackColor = _defaultNavColor;
+            btnNavBookings.BackColor = _defaultNavColor;
+            btnNavCheckIn.BackColor = _defaultNavColor;
+            btnNavReports.BackColor = _defaultNavColor;
+
+            activeButton.BackColor = _activeNavColor;
+            lblPageTitle.Text = pageTitle;
+        }
+
+        private void SetDashboardVisibility(bool visible)
+        {
+            tlpDashboardCards.Visible = visible;
+            panelRoomStatusStats.Visible = visible;
+            if (_panelBookingStats != null)
+            {
+                _panelBookingStats.Visible = visible;
+            }
+            panelWelcome.Visible = visible;
+        }
+
+        // Cơ chế điều hướng: Hiển thị Dashboard
+        private void ShowDashboard()
+        {
+            SetActiveTab(btnNavDashboard, "TỔNG QUAN HỆ THỐNG");
+
+            // Ẩn tất cả các UserControl con nếu đang mở
+            foreach (Control c in panelBody.Controls)
+            {
+                if (c is UserControl uc)
+                {
+                    uc.Visible = false;
+                }
+            }
+
+            // Hiện lại các thẻ thống kê của Dashboard
+            SetDashboardVisibility(true);
+
+            LoadDashboardStats();
+        }
+
+        // Cơ chế điều hướng: Nhúng một UserControl vào panelBody (Navigation Container Pattern)
+        private void ShowView(UserControl view, string pageTitle)
+        {
+            // Ẩn các thành phần của Dashboard
+            SetDashboardVisibility(false);
+
+            // Ẩn các UserControl khác
+            foreach (Control c in panelBody.Controls)
+            {
+                if (c is UserControl uc && uc != view)
+                {
+                    uc.Visible = false;
+                }
+            }
+
+            // Nếu UserControl chưa có trong panelBody thì thêm vào
+            if (!panelBody.Controls.Contains(view))
+            {
+                view.Dock = DockStyle.Fill;
+                panelBody.Controls.Add(view);
+            }
+
+            view.Visible = true;
+            view.BringToFront();
+        }
+
+        // 1. Click nút Tổng quan (Dashboard)
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            ShowDashboard();
+        }
+
+        // 2. Click nút Quản lý Phòng (Module TV02)
+        private void btnNavRooms_Click(object sender, EventArgs e)
+        {
+            _roomsControl ??= new RoomsControl();
+            SetActiveTab(btnNavRooms, "QUẢN LÝ PHÒNG (ROOMS)");
+            ShowView(_roomsControl, "QUẢN LÝ PHÒNG (ROOMS)");
+        }
+
+        // 3. Click nút Quản lý Khách hàng (Module TV02)
+        private void btnNavCustomers_Click(object sender, EventArgs e)
+        {
+            _customersControl ??= new CustomersControl();
+            SetActiveTab(btnNavCustomers, "QUẢN LÝ KHÁCH HÀNG (CUSTOMERS)");
+            ShowView(_customersControl, "QUẢN LÝ KHÁCH HÀNG (CUSTOMERS)");
+        }
+
+        // 4. Click nút Đặt phòng (Module TV03)
+        private void btnNavBookings_Click(object sender, EventArgs e)
+        {
+            _bookingsControl ??= new BookingsControl();
+            SetActiveTab(btnNavBookings, "ĐẶT PHÒNG - BOOKING");
+            ShowView(_bookingsControl, "ĐẶT PHÒNG - BOOKING");
+        }
+
+        // 5. Click nút Nhận / Trả phòng (Module TV03)
+        private void btnNavCheckIn_Click(object sender, EventArgs e)
+        {
+            _checkInOutControl ??= new CheckInOutControl();
+            SetActiveTab(btnNavCheckIn, "NHẬN VÀ TRẢ PHÒNG (CHECK-IN / OUT)");
+            ShowView(_checkInOutControl, "NHẬN VÀ TRẢ PHÒNG (CHECK-IN / OUT)");
+        }
+
+        // 6. Click nút Báo cáo doanh thu (Module TV04)
+        private void btnNavReports_Click(object sender, EventArgs e)
+        {
+            _reportsControl ??= new ReportsControl();
+            SetActiveTab(btnNavReports, "BÁO CÁO DOANH THU (REPORTS & KPI)");
+            ShowView(_reportsControl, "BÁO CÁO DOANH THU (REPORTS & KPI)");
+        }
+
+        // Xử lý sự kiện bấm Đăng xuất
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            var confirm = MessageBox.Show(
+                "Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?",
+                "Xác nhận đăng xuất",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirm == DialogResult.Yes)
+            {
+                UserSession.Logout();
+                this.Close();
+            }
+        }
+    }
 }

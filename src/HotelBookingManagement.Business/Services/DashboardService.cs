@@ -1,7 +1,8 @@
-﻿using System;
-using HotelBookingManagement.Business.Interfaces;
+﻿using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Data.Interfaces;
+using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
+using System;
 
 namespace HotelBookingManagement.Business.Services;
 
@@ -13,8 +14,26 @@ public class DashboardService : IDashboardService
 	{
 		_repository = repository ?? throw new ArgumentNullException(nameof(repository));
 	}
+    public BookingStatusStats GetBookingStats(DateTime fromDate, DateTime toDate)
+    {
+        ValidateDateRange(fromDate, toDate);
+        return _repository.GetBookingStats(fromDate, toDate);
+    }
 
-	public DashboardStats GetStats()
+    public List<DailyBookingStat> GetDailyBookingTrend(DateTime fromDate, DateTime toDate)
+    {
+        ValidateDateRange(fromDate, toDate);
+        return _repository.GetDailyBookingTrend(fromDate, toDate);
+    }
+
+    private static void ValidateDateRange(DateTime fromDate, DateTime toDate)
+    {
+        if (fromDate.Date > toDate.Date)
+        {
+            throw new ArgumentException("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+        }
+    }
+    public DashboardStats GetStats()
 	{
 		return _repository.GetDashboardStats();
 	}
