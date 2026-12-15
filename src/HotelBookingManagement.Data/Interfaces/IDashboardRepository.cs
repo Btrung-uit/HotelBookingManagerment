@@ -7,5 +7,7 @@ namespace HotelBookingManagement.Data.Interfaces;
 
 public interface IDashboardRepository
 {
-	DashboardStats GetDashboardStats();
+    DashboardStats GetDashboardStats();
+    BookingStatusStats GetBookingStats(DateTime fromDate, DateTime toDate);
+    List<DailyBookingStat> GetDailyBookingTrend(DateTime fromDate, DateTime toDate);
 }
