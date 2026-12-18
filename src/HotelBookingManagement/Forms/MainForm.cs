@@ -58,6 +58,7 @@ namespace HotelBookingManagement.Forms
         private CustomersControl? _customersControl;
         private BookingsControl? _bookingsControl;
         private CheckInOutControl? _checkInOutControl;
+        private PaymentsControl? _paymentsControl;
         private ReportsControl? _reportsControl;
 
         public MainForm()
@@ -620,6 +621,7 @@ namespace HotelBookingManagement.Forms
             btnNavCustomers.BackColor = _defaultNavColor;
             btnNavBookings.BackColor = _defaultNavColor;
             btnNavCheckIn.BackColor = _defaultNavColor;
+            btnNavPayments.BackColor = _defaultNavColor;
             btnNavReports.BackColor = _defaultNavColor;
 
             activeButton.BackColor = _activeNavColor;
@@ -722,6 +724,15 @@ namespace HotelBookingManagement.Forms
         }
 
         // 6. Click nút Báo cáo doanh thu (Module TV04)
+        private void btnNavPayments_Click(object sender, EventArgs e)
+        {
+            const string title = "THANH TOÁN && HÓA ĐƠN";
+            _paymentsControl ??= new PaymentsControl();
+            SetActiveTab(btnNavPayments, title);
+            ShowView(_paymentsControl, title);
+            _paymentsControl.Reload();
+        }
+
         private void btnNavReports_Click(object sender, EventArgs e)
         {
             _reportsControl ??= new ReportsControl();

@@ -379,7 +379,8 @@ public class CheckInService : ICheckInService
     }
 
     // [TASK CO03] Thực hiện check-out: lưu ActualCheckOutAt, thu tiền thiếu, giữ MAINTENANCE nếu đang bảo trì
-    public bool ProcessCheckOut(int bookingId, DateTime actualCheckOutTime, decimal surcharge, string paymentMethod)
+    public bool ProcessCheckOut(int bookingId, DateTime actualCheckOutTime, decimal surcharge, string paymentMethod,
+        decimal? expectedBalance = null)
     {
         var booking = GetBookingForCheckIn(bookingId);
 
@@ -390,7 +391,13 @@ public class CheckInService : ICheckInService
 
         decimal finalBill = CalculateFinalBill(booking, actualCheckOutTime, surcharge);
         decimal paid = _paymentRepo.GetTotalPaidByBookingId(bookingId);
-        decimal remaining = Math.Max(0m, finalBill - paid);
+        decimal remaining = finalBill - paid;
+        if (remaining < 0)
+            throw new InvalidOperationException($"Đã thu dư {-remaining:N2} ₫. Cần xử lý trước khi trả phòng.");
+        if (expectedBalance.HasValue && remaining != expectedBalance.Value)
+            throw new InvalidOperationException("Số dư đã thay đổi. Vui lòng kiểm tra và xác nhận lại.");
+        if (remaining > 0)
+            PaymentService.Validate(remaining, remaining, paymentMethod);
 
         return _checkInRepo.ExecuteCheckOutTransaction(bookingId, finalBill, remaining, paymentMethod, actualCheckOutTime);
     }

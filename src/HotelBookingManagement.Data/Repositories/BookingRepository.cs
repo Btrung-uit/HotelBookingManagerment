@@ -477,15 +477,30 @@ public class BookingRepository : IBookingRepository
         return command.ExecuteNonQuery() > 0;
     }
 
+    public bool ConfirmPending(int bookingId)
+    {
+        const string sql = """
+            UPDATE dbo.Bookings SET Status = 'CONFIRMED'
+            WHERE BookingId = @id AND Status = 'PENDING';
+            """;
+        using var connection = DatabaseConnection.GetConnection();
+        using var command = new SqlCommand(sql, connection);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = bookingId;
+        connection.Open();
+        return command.ExecuteNonQuery() == 1;
+    }
+
     public bool UpdateStatus(int bookingId, string newStatus)
     {
         string normalizedStatus = newStatus.Trim().ToUpperInvariant();
         string query = normalizedStatus == "CANCELLED"
             ? @"
-                UPDATE dbo.Bookings
+                UPDATE dbo.Bookings WITH (UPDLOCK)
                 SET Status = 'CANCELLED'
                 WHERE BookingId = @BookingId
-                  AND Status IN ('PENDING', 'CONFIRMED');"
+                  AND Status IN ('PENDING', 'CONFIRMED')
+                  AND NOT EXISTS (SELECT 1 FROM dbo.Payments WHERE BookingId = @BookingId
+                                  AND Status = 'COMPLETED' AND Amount > 0);"
             : @"
                 UPDATE dbo.Bookings
                 SET Status = @Status

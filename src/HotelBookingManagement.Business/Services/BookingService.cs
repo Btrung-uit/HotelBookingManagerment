@@ -123,6 +123,12 @@ namespace HotelBookingManagement.Business.Services
                     return false;
                 }
 
+                if (PaymentService.Paid(currentBooking) > 0)
+                {
+                    errorMessage = "Cần xử lý khoản tiền đã thu trước khi hủy đặt phòng.";
+                    return false;
+                }
+
                 bool success = _bookingRepo.UpdateStatus(bookingId, "CANCELLED");
                 if (!success)
                 {

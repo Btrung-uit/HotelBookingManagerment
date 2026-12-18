@@ -242,19 +242,19 @@ public class CheckInRepository : ICheckInRepository
                 }
             }
 
-            if (amountToPay > 0)
-            {
-                const string insertPaymentSql = @"
-                    INSERT INTO dbo.Payments (BookingId, Amount, PaymentMethod, PaymentDate, Status)
-                    VALUES (@BookingId, @Amount, @PaymentMethod, @PaymentDate, 'COMPLETED');";
+            decimal remaining = finalTotalAmount - PaymentRepository.ReadPaid(connection, transaction, bookingId);
+            if (remaining < 0 || remaining != amountToPay)
+                throw new InvalidOperationException("Số dư đã thay đổi. Vui lòng kiểm tra và xác nhận lại.");
 
-                using var cmdPayment = new SqlCommand(insertPaymentSql, connection, transaction);
-                cmdPayment.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
-                cmdPayment.Parameters.Add("@Amount", SqlDbType.Decimal).Value = amountToPay;
-                cmdPayment.Parameters.Add("@PaymentMethod", SqlDbType.VarChar, 30).Value =
-                    string.IsNullOrWhiteSpace(paymentMethod) ? "CASH" : paymentMethod.Trim().ToUpperInvariant();
-                cmdPayment.Parameters.Add("@PaymentDate", SqlDbType.DateTime2).Value = actualCheckOutTime;
-                cmdPayment.ExecuteNonQuery();
+            if (remaining > 0)
+            {
+                PaymentRepository.Insert(new HotelBookingManagement.Models.Payment
+                {
+                    BookingId = bookingId,
+                    Amount = remaining,
+                    PaymentMethod = paymentMethod,
+                    PaymentDate = actualCheckOutTime
+                }, connection, transaction);
             }
 
             const string updateBookingSql = @"
