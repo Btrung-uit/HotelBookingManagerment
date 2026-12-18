@@ -977,6 +977,8 @@ Nếu không đủ thời gian, chỉ cần báo cáo dạng bảng.
 
 # 17. TEAM STRUCTURE
 
+Phân công cập nhật ngày 18/12/2026. TV01 tiếp nhận Payment và kiểm thử Payment/Invoice, TV03 tiếp nhận Dashboard/Report còn lại, TV02 tiếp nhận chuẩn hóa UI còn lại. Theo dõi Owner từng task trong [timeline nhóm](https://docs.google.com/spreadsheets/d/1yGsYUffg9vA8gsQ2gE1DiugGsMJ9MA_JmzzgwFhy874/edit?gid=545511042#gid=545511042).
+
 ## MEMBER 01 — TV01 / LEADER
 
 ### Owner
@@ -984,25 +986,23 @@ Nếu không đủ thời gian, chỉ cần báo cáo dạng bảng.
 - Architecture.
 - GitHub.
 - Authentication.
+- Payment và Invoice (PAY01–PAY05), gồm kiểm thử Payment/Invoice (TEST05).
 - Integration.
 - Database coordination.
 - Code review.
 - Report integration.
 - Demo.
 
-### Expected contribution
-
-Khoảng 21 task: giữ ownership foundation, authentication, integration và release; không ôm toàn bộ dashboard, tài liệu hoặc slide.
-
 ---
 
-## MEMBER 02 — TV02 / CUSTOMER & ROOM
+## MEMBER 02 — TV02 / CUSTOMER, ROOM & UI
 
 ### Owner
 
 - Customer.
 - Room Type.
 - Room.
+- Chuẩn hóa nút, form và thông báo lỗi/thành công (UI03, UI04, UI06).
 
 ### Deliverables
 
@@ -1013,15 +1013,11 @@ Khoảng 21 task: giữ ownership foundation, authentication, integration và re
 - Repository.
 - Service.
 - Shared model/repository contract cho Customer/Room.
-- Room statistics trên dashboard.
-
-### Expected contribution
-
-Khoảng 21 task.
+- Room statistics trên dashboard (DASH02) và chuẩn hóa DataGridView (UI05).
 
 ---
 
-## MEMBER 03 — TV03 / BOOKING & CHECK-IN/OUT
+## MEMBER 03 — TV03 / BOOKING, CHECK-IN/OUT & DASHBOARD
 
 ### Owner
 
@@ -1029,6 +1025,7 @@ Khoảng 21 task.
 - Booking Detail.
 - Room availability.
 - Booking conflict detection.
+- Thống kê doanh thu và màn hình báo cáo (DASH04–DASH05).
 
 ### Deliverables
 
@@ -1039,35 +1036,21 @@ Khoảng 21 task.
 - Service.
 - Tests.
 - Check-in / Check-out workflow.
-- Booking statistics trên dashboard.
-
-### Expected contribution
-
-Khoảng 22 task.
+- Booking statistics trên dashboard (DASH03).
 
 ---
 
-## MEMBER 04 — TV04 / PAYMENT, UI & PRESENTATION
+## MEMBER 04 — TV04 / DOCUMENTATION & PRESENTATION
 
 ### Owner
 
-- Payment.
-- Invoice.
-- UI design system và reusable controls.
-- Dashboard layout, revenue statistics và report screen.
-- Screenshots, documentation visual và slide.
+- Chụp ảnh UI và cập nhật README (DOC01).
+- Hoàn thiện ERD, sơ đồ kiến trúc và use case (DOC02).
+- Thiết kế slide demo và tham gia tổng duyệt (PRES02, PRES07).
 
-### Deliverables
+### Lịch sử phân công
 
-- Forms.
-- Services.
-- Calculation.
-- Tests.
-- Design assets và presentation.
-
-### Expected contribution
-
-Khoảng 20 task.
+UI01 (Design system) và DASH01 (Dashboard layout) đã hoàn thành. Timeline giữ TV04 ở cột Owner của hai task này để lưu phân công ban đầu. Cột căn cứ từ repo ghi nhận phần triển khai.
 
 ---
 
@@ -1345,6 +1328,8 @@ CO03 Update booking/room status
 
 ## I. Payment — 5 tasks
 
+Owner hiện tại của PAY01–PAY05 là TV01.
+
 ```text
 PAY01 Payment form
 PAY02 Payment validation
@@ -1356,6 +1341,8 @@ PAY05 Payment history
 ---
 
 ## J. Dashboard / Report — 5 tasks
+
+DASH01 đã hoàn thành và giữ Owner ban đầu là TV04. TV02 phụ trách DASH02. TV03 phụ trách DASH03 và tiếp nhận DASH04–DASH05.
 
 ```text
 DASH01 Dashboard layout
@@ -1369,6 +1356,8 @@ DASH05 Report screen
 
 ## K. UI/UX — 6 tasks
 
+UI01 đã hoàn thành và giữ Owner ban đầu là TV04. TV01 phụ trách UI02. TV02 phụ trách UI05 và tiếp nhận UI03, UI04, UI06.
+
 ```text
 UI01 Design system
 UI02 Main navigation
@@ -1381,6 +1370,8 @@ UI06 Error/success notifications
 ---
 
 ## L. Testing / Release — 8 tasks
+
+TV01 tiếp nhận TEST05 để kiểm thử Payment/Invoice cùng các task PAY01–PAY05.
 
 ```text
 TEST01 Customer tests
