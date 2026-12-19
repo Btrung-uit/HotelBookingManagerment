@@ -17,11 +17,19 @@ namespace HotelBookingManagement.Controls
         private RevenueSummary? _latestSummary;
         private List<DailyRevenueStat> _latestDailyTrend = new();
         private List<PaymentReportItem> _latestPaymentItems = new();
+        private DateTime? _loadedFromDate;
+        private DateTime? _loadedToDate;
         private bool _filterReady;
 
+        private FlowLayoutPanel _flpFilterBar = null!;
         private DateTimePicker _dtpFrom = null!;
         private DateTimePicker _dtpTo = null!;
+        private Button _btnFilter = null!;
+        private Button _btnThisMonth = null!;
+        private Button _btnLastMonth = null!;
+        private Button _btnExportCsv = null!;
 
+        private TableLayoutPanel _tlpKpi = null!;
         private Label _lblCompletedRevValue = null!;
         private Label _lblCompletedRevSub = null!;
         private Label _lblTxCountValue = null!;
@@ -31,14 +39,17 @@ namespace HotelBookingManagement.Controls
         private Label _lblRefundedRevValue = null!;
         private Label _lblRefundedRevSub = null!;
 
+        private Label _lblMethodHeader = null!;
         private Panel _pnlMethodBar = null!;
         private Panel _segCash = null!;
         private Panel _segTransfer = null!;
         private Panel _segCard = null!;
+        private TableLayoutPanel _tlpMethods = null!;
         private Label _lblCashValue = null!;
         private Label _lblTransferValue = null!;
         private Label _lblCardValue = null!;
 
+        private TabControl _tabReport = null!;
         private DataGridView _dgvDailyRevenue = null!;
         private DataGridView _dgvPaymentDetails = null!;
 
@@ -63,16 +74,32 @@ namespace HotelBookingManagement.Controls
         private void InitializeReportLayout()
         {
             panelContainer.Controls.Clear();
-            int innerWidth = panelContainer.ClientSize.Width - 32;
+            int innerWidth = Math.Max(200, panelContainer.ClientSize.Width - 32);
 
-            // 1. Thanh lọc ngày và thao tác nhanh
-            var lblFrom = new Label
+            // 1. Thanh lọc dùng FlowLayoutPanel tự xuống dòng khi thu nhỏ cửa sổ
+            _flpFilterBar = new FlowLayoutPanel
             {
                 AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                Location = new Point(16, 10),
+                Margin = Padding.Empty,
+                MaximumSize = new Size(innerWidth, 0),
+                MinimumSize = new Size(innerWidth, 34),
+                Padding = Padding.Empty,
+                Size = new Size(innerWidth, 34),
+                WrapContents = true
+            };
+
+            var lblFrom = new Label
+            {
+                AutoSize = false,
                 Font = new Font("Segoe UI", 9F),
                 ForeColor = Color.FromArgb(91, 107, 120),
-                Location = new Point(16, 17),
-                Text = "Từ:"
+                Margin = new Padding(0, 3, 4, 3),
+                Size = new Size(28, 28),
+                Text = "Từ:",
+                TextAlign = ContentAlignment.MiddleLeft
             };
 
             _dtpFrom = new DateTimePicker
@@ -80,17 +107,19 @@ namespace HotelBookingManagement.Controls
                 CustomFormat = "dd/MM/yyyy",
                 Font = new Font("Segoe UI", 9F),
                 Format = DateTimePickerFormat.Custom,
-                Location = new Point(46, 13),
-                Size = new Size(118, 25)
+                Margin = new Padding(0, 4, 10, 3),
+                Size = new Size(114, 25)
             };
 
             var lblTo = new Label
             {
-                AutoSize = true,
+                AutoSize = false,
                 Font = new Font("Segoe UI", 9F),
                 ForeColor = Color.FromArgb(91, 107, 120),
-                Location = new Point(174, 17),
-                Text = "Đến:"
+                Margin = new Padding(0, 3, 4, 3),
+                Size = new Size(34, 28),
+                Text = "Đến:",
+                TextAlign = ContentAlignment.MiddleLeft
             };
 
             _dtpTo = new DateTimePicker
@@ -98,21 +127,24 @@ namespace HotelBookingManagement.Controls
                 CustomFormat = "dd/MM/yyyy",
                 Font = new Font("Segoe UI", 9F),
                 Format = DateTimePickerFormat.Custom,
-                Location = new Point(214, 13),
-                Size = new Size(118, 25)
+                Margin = new Padding(0, 4, 10, 3),
+                Size = new Size(114, 25)
             };
 
-            var btnFilter = CreateActionButton("Lọc báo cáo", Color.FromArgb(13, 110, 253), Color.White, new Point(342, 12), new Size(96, 27));
-            btnFilter.Click += (_, _) => LoadReportData();
+            _btnFilter = CreateActionButton("Lọc báo cáo", Color.FromArgb(13, 110, 253), Color.White, new Size(96, 28));
+            _btnFilter.Margin = new Padding(0, 3, 8, 3);
+            _btnFilter.Click += (_, _) => LoadReportData();
 
-            var btnThisMonth = CreateOutlineButton("Tháng này", new Point(446, 12), new Size(86, 27));
-            btnThisMonth.Click += (_, _) =>
+            _btnThisMonth = CreateOutlineButton("Tháng này", new Size(86, 28));
+            _btnThisMonth.Margin = new Padding(0, 3, 8, 3);
+            _btnThisMonth.Click += (_, _) =>
             {
                 SetDateRange(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), DateTime.Today);
             };
 
-            var btnLastMonth = CreateOutlineButton("Tháng trước", new Point(538, 12), new Size(94, 27));
-            btnLastMonth.Click += (_, _) =>
+            _btnLastMonth = CreateOutlineButton("Tháng trước", new Size(94, 28));
+            _btnLastMonth.Margin = new Padding(0, 3, 8, 3);
+            _btnLastMonth.Click += (_, _) =>
             {
                 DateTime firstThisMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
                 DateTime firstLastMonth = firstThisMonth.AddMonths(-1);
@@ -120,10 +152,22 @@ namespace HotelBookingManagement.Controls
                 SetDateRange(firstLastMonth, lastDayLastMonth);
             };
 
-            var btnExportCsv = CreateActionButton("⬇ Xuất CSV", Color.FromArgb(33, 132, 91), Color.White,
-                new Point(panelContainer.ClientSize.Width - 16 - 104, 12), new Size(104, 27));
-            btnExportCsv.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnExportCsv.Click += (_, _) => ExportReportToCsv();
+            _btnExportCsv = CreateActionButton("⬇ Xuất CSV", Color.FromArgb(33, 132, 91), Color.White, new Size(104, 28));
+            _btnExportCsv.Margin = new Padding(0, 3, 0, 3);
+            _btnExportCsv.Enabled = false;
+            _btnExportCsv.Click += (_, _) => ExportReportToCsv();
+
+            _flpFilterBar.Controls.AddRange(new Control[]
+            {
+                lblFrom,
+                _dtpFrom,
+                lblTo,
+                _dtpTo,
+                _btnFilter,
+                _btnThisMonth,
+                _btnLastMonth,
+                _btnExportCsv
+            });
 
             _dtpFrom.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
             _dtpTo.Value = DateTime.Today;
@@ -132,7 +176,7 @@ namespace HotelBookingManagement.Controls
             _filterReady = true;
 
             // 2. Hàng 4 thẻ KPI doanh thu
-            var tlpKpi = new TableLayoutPanel
+            _tlpKpi = new TableLayoutPanel
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ColumnCount = 4,
@@ -142,11 +186,11 @@ namespace HotelBookingManagement.Controls
             };
             for (int i = 0; i < 4; i++)
             {
-                tlpKpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+                _tlpKpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             }
-            tlpKpi.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _tlpKpi.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            tlpKpi.Controls.Add(CreateKpiCard(
+            _tlpKpi.Controls.Add(CreateKpiCard(
                 "DOANH THU THỰC THU",
                 Color.FromArgb(33, 132, 91),
                 Color.White,
@@ -154,7 +198,7 @@ namespace HotelBookingManagement.Controls
                 out _lblCompletedRevValue,
                 out _lblCompletedRevSub), 0, 0);
 
-            tlpKpi.Controls.Add(CreateKpiCard(
+            _tlpKpi.Controls.Add(CreateKpiCard(
                 "GIAO DỊCH HOÀN TẤT",
                 Color.FromArgb(13, 110, 253),
                 Color.White,
@@ -162,7 +206,7 @@ namespace HotelBookingManagement.Controls
                 out _lblTxCountValue,
                 out _lblTxCountSub), 1, 0);
 
-            tlpKpi.Controls.Add(CreateKpiCard(
+            _tlpKpi.Controls.Add(CreateKpiCard(
                 "CHỜ THANH TOÁN",
                 Color.FromArgb(201, 106, 10),
                 Color.White,
@@ -170,7 +214,7 @@ namespace HotelBookingManagement.Controls
                 out _lblPendingRevValue,
                 out _lblPendingRevSub), 2, 0);
 
-            tlpKpi.Controls.Add(CreateKpiCard(
+            _tlpKpi.Controls.Add(CreateKpiCard(
                 "ĐÃ HOÀN TIỀN",
                 Color.FromArgb(185, 56, 56),
                 Color.White,
@@ -179,7 +223,7 @@ namespace HotelBookingManagement.Controls
                 out _lblRefundedRevSub), 3, 0);
 
             // 3. Cơ cấu doanh thu theo phương thức thanh toán
-            var lblMethodHeader = new Label
+            _lblMethodHeader = new Label
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -208,7 +252,7 @@ namespace HotelBookingManagement.Controls
                 }
             };
 
-            var tlpMethods = new TableLayoutPanel
+            _tlpMethods = new TableLayoutPanel
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ColumnCount = 3,
@@ -218,25 +262,25 @@ namespace HotelBookingManagement.Controls
             };
             for (int i = 0; i < 3; i++)
             {
-                tlpMethods.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+                _tlpMethods.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
             }
-            tlpMethods.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _tlpMethods.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            tlpMethods.Controls.Add(CreateMethodTile(
+            _tlpMethods.Controls.Add(CreateMethodTile(
                 "● Tiền mặt (CASH)",
                 Color.FromArgb(229, 245, 236),
                 Color.FromArgb(33, 132, 91),
                 new Padding(0, 0, 6, 0),
                 out _lblCashValue), 0, 0);
 
-            tlpMethods.Controls.Add(CreateMethodTile(
+            _tlpMethods.Controls.Add(CreateMethodTile(
                 "● Chuyển khoản (BANK_TRANSFER)",
                 Color.FromArgb(232, 241, 252),
                 Color.FromArgb(13, 110, 253),
                 new Padding(4, 0, 4, 0),
                 out _lblTransferValue), 1, 0);
 
-            tlpMethods.Controls.Add(CreateMethodTile(
+            _tlpMethods.Controls.Add(CreateMethodTile(
                 "● Thẻ tín dụng (CREDIT_CARD)",
                 Color.FromArgb(243, 236, 252),
                 Color.FromArgb(111, 66, 193),
@@ -244,7 +288,7 @@ namespace HotelBookingManagement.Controls
                 out _lblCardValue), 2, 0);
 
             // 4. Hai tab bảng dữ liệu báo cáo
-            var tabReport = new TabControl
+            _tabReport = new TabControl
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 Font = new Font("Segoe UI", 9F),
@@ -334,30 +378,50 @@ namespace HotelBookingManagement.Controls
             });
             tabDetails.Controls.Add(_dgvPaymentDetails);
 
-            tabReport.TabPages.Add(tabDaily);
-            tabReport.TabPages.Add(tabDetails);
+            _tabReport.TabPages.Add(tabDaily);
+            _tabReport.TabPages.Add(tabDetails);
 
             panelContainer.Controls.AddRange(new Control[]
             {
-                lblFrom,
-                _dtpFrom,
-                lblTo,
-                _dtpTo,
-                btnFilter,
-                btnThisMonth,
-                btnLastMonth,
-                btnExportCsv,
-                tlpKpi,
-                lblMethodHeader,
+                _flpFilterBar,
+                _tlpKpi,
+                _lblMethodHeader,
                 _pnlMethodBar,
-                tlpMethods,
-                tabReport
+                _tlpMethods,
+                _tabReport
             });
+
+            _flpFilterBar.SizeChanged += (_, _) => UpdateReportLayoutPositions();
+            panelContainer.SizeChanged += (_, _) =>
+            {
+                int updatedWidth = Math.Max(200, panelContainer.ClientSize.Width - 32);
+                _flpFilterBar.MaximumSize = new Size(updatedWidth, 0);
+                _flpFilterBar.MinimumSize = new Size(updatedWidth, 34);
+                UpdateReportLayoutPositions();
+            };
+
+            UpdateReportLayoutPositions();
+        }
+
+        private void UpdateReportLayoutPositions()
+        {
+            if (_flpFilterBar == null || _tlpKpi == null || _tabReport == null)
+            {
+                return;
+            }
+
+            _tlpKpi.Top = _flpFilterBar.Bottom + 8;
+            _lblMethodHeader.Top = _tlpKpi.Bottom + 8;
+            _pnlMethodBar.Top = _lblMethodHeader.Bottom + 4;
+            _tlpMethods.Top = _pnlMethodBar.Bottom + 6;
+            _tabReport.Top = _tlpMethods.Bottom + 8;
+            _tabReport.Height = Math.Max(120, panelContainer.ClientSize.Height - _tabReport.Top - 12);
         }
 
         private void SetDateRange(DateTime fromDate, DateTime toDate)
         {
             _filterReady = false;
+            _btnExportCsv.Enabled = false;
             _dtpFrom.Value = fromDate.Date;
             _dtpTo.Value = toDate.Date;
             _filterReady = true;
@@ -366,20 +430,38 @@ namespace HotelBookingManagement.Controls
 
         private void LoadReportData()
         {
+            _btnExportCsv.Enabled = false;
+
+            DateTime fromDate = _dtpFrom.Value.Date;
+            DateTime toDate = _dtpTo.Value.Date;
+
+            if (fromDate > toDate)
+            {
+                MessageBox.Show("Ngày bắt đầu không được lớn hơn ngày kết thúc.", "Khoảng ngày không hợp lệ",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
-                DateTime fromDate = _dtpFrom.Value.Date;
-                DateTime toDate = _dtpTo.Value.Date;
+                // Tải cả 3 phần vào biến tạm; chỉ cập nhật dữ liệu và kỳ báo cáo khi cả 3 thành công
+                RevenueSummary summary = _dashboardService.GetRevenueSummary(fromDate, toDate);
+                List<DailyRevenueStat> dailyTrend = _dashboardService.GetDailyRevenueTrend(fromDate, toDate);
+                List<PaymentReportItem> paymentItems = _dashboardService.GetPaymentReportItems(fromDate, toDate);
 
-                _latestSummary = _dashboardService.GetRevenueSummary(fromDate, toDate);
-                _latestDailyTrend = _dashboardService.GetDailyRevenueTrend(fromDate, toDate);
-                _latestPaymentItems = _dashboardService.GetPaymentReportItems(fromDate, toDate);
+                _latestSummary = summary;
+                _latestDailyTrend = dailyTrend;
+                _latestPaymentItems = paymentItems;
+                _loadedFromDate = fromDate;
+                _loadedToDate = toDate;
 
-                RenderSummary(_latestSummary);
-                RenderPaymentMethodBar(_latestSummary);
+                RenderSummary(summary);
+                RenderPaymentMethodBar(summary);
 
-                _dgvDailyRevenue.DataSource = _latestDailyTrend;
-                _dgvPaymentDetails.DataSource = _latestPaymentItems;
+                _dgvDailyRevenue.DataSource = dailyTrend;
+                _dgvPaymentDetails.DataSource = paymentItems;
+
+                _btnExportCsv.Enabled = true;
             }
             catch (ArgumentException ex)
             {
@@ -464,15 +546,15 @@ namespace HotelBookingManagement.Controls
 
         private void ExportReportToCsv()
         {
-            if (_latestSummary == null)
+            if (_latestSummary == null || !_loadedFromDate.HasValue || !_loadedToDate.HasValue || !_btnExportCsv.Enabled)
             {
-                MessageBox.Show("Chưa có dữ liệu báo cáo để xuất.", "Thông báo",
+                MessageBox.Show("Chưa có dữ liệu báo cáo hợp lệ để xuất.", "Thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            DateTime fromDate = _dtpFrom.Value.Date;
-            DateTime toDate = _dtpTo.Value.Date;
+            DateTime fromDate = _loadedFromDate.Value;
+            DateTime toDate = _loadedToDate.Value;
 
             using var dialog = new SaveFileDialog
             {
@@ -652,7 +734,7 @@ namespace HotelBookingManagement.Controls
             };
         }
 
-        private static Button CreateActionButton(string text, Color backColor, Color foreColor, Point location, Size size)
+        private static Button CreateActionButton(string text, Color backColor, Color foreColor, Size size)
         {
             var btn = new Button
             {
@@ -661,7 +743,6 @@ namespace HotelBookingManagement.Controls
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = foreColor,
-                Location = location,
                 Size = size,
                 Text = text,
                 UseVisualStyleBackColor = false
@@ -670,7 +751,7 @@ namespace HotelBookingManagement.Controls
             return btn;
         }
 
-        private static Button CreateOutlineButton(string text, Point location, Size size)
+        private static Button CreateOutlineButton(string text, Size size)
         {
             var btn = new Button
             {
@@ -679,7 +760,6 @@ namespace HotelBookingManagement.Controls
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = Color.FromArgb(23, 43, 58),
-                Location = location,
                 Size = size,
                 Text = text,
                 UseVisualStyleBackColor = false
