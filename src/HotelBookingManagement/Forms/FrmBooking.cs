@@ -1,6 +1,7 @@
 ﻿using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -41,8 +42,7 @@ namespace HotelBookingManagement.Forms
             txtCCCD.TextChanged += CustomerInput_TextChanged;
 
             // Bấm vào bất kỳ ô nào trên lưới cũng chọn cả dòng phòng
-            dgvDanhSachPhong.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvDanhSachPhong.MultiSelect = true;
+            DataGridViewStyler.ApplyStandardStyle(dgvDanhSachPhong, allowMultiSelect: true);
 
             // [TASK BOOK08] Tự động tính ước tính giá khi chọn hoặc bỏ chọn phòng
             dgvDanhSachPhong.SelectionChanged += (s, args) => UpdateEstimatedCost();
