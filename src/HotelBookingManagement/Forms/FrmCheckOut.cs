@@ -299,23 +299,29 @@ namespace HotelBookingManagement.Forms
             decimal remaining = Math.Max(0m, finalTotal - _currentPaidAmount);
 
             lblRoomChargeValue.Text = _currentBooking.ActualCheckInAt.HasValue
-                ? $"{roomCharge:N0} ₫ ({actualNights} đêm thực tế)"
-                : $"{roomCharge:N0} ₫ ({actualNights} đêm · theo lịch)";
-            lblFinalTotalValue.Text = $"{finalTotal:N0} ₫";
-            lblPaidValue.Text = $"{_currentPaidAmount:N0} ₫";
-            lblRemainingValue.Text = $"{remaining:N0} ₫";
+                ? $"{roomCharge:#,0.##} ₫ ({actualNights} đêm thực tế)"
+                : $"{roomCharge:#,0.##} ₫ ({actualNights} đêm · theo lịch)";
+            lblFinalTotalValue.Text = $"{finalTotal:#,0.##} ₫";
+            lblPaidValue.Text = $"{_currentPaidAmount:#,0.##} ₫";
+            lblRemainingValue.Text = $"{remaining:#,0.##} ₫";
             lblRemainingValue.ForeColor = remaining > 0
                 ? ColorTranslator.FromHtml("#B93838")
                 : ColorTranslator.FromHtml("#21845B");
 
             bool isValid = _checkInService.ValidateBookingForCheckOut(_currentBooking, dtpActualCheckOut.Value, out string errorMsg);
+            if (_currentPaidAmount > finalTotal)
+            {
+                SetValidationBanner(false, $"Đã thu dư {_currentPaidAmount - finalTotal:N2} ₫. Cần xử lý trước khi trả phòng.");
+                SetConfirmButtonEnabled(false);
+                return;
+            }
             if (isValid)
             {
                 string nightsLabel = _currentBooking.ActualCheckInAt.HasValue
                     ? $"{actualNights} đêm thực tế"
                     : $"{actualNights} đêm · tính theo ngày nhận dự kiến";
                 string note = remaining > 0
-                    ? $"Sẵn sàng trả phòng ({nightsLabel}). Khách cần thanh toán thêm {remaining:N0} ₫."
+                    ? $"Sẵn sàng trả phòng ({nightsLabel}). Khách cần thanh toán thêm {remaining:#,0.##} ₫."
                     : $"Sẵn sàng trả phòng ({nightsLabel}). Đơn đã thanh toán đủ tiền.";
                 SetValidationBanner(true, note);
                 SetConfirmButtonEnabled(true);
@@ -350,8 +356,8 @@ namespace HotelBookingManagement.Forms
                 $"• Khách hàng: {_currentBooking.Customer?.FullName}\n" +
                 $"• Phòng trả: {roomList}\n" +
                 $"• Giờ trả thực tế: {dtpActualCheckOut.Value:dd/MM/yyyy HH:mm}\n" +
-                $"• Tổng hóa đơn cuối kỳ: {finalTotal:N0} ₫\n" +
-                $"• Thu thêm khi trả phòng: {remaining:N0} ₫ ({cmbPaymentMethod.Text})\n\n" +
+                $"• Tổng hóa đơn cuối kỳ: {finalTotal:#,0.##} ₫\n" +
+                $"• Thu thêm khi trả phòng: {remaining:#,0.##} ₫ ({cmbPaymentMethod.Text})\n\n" +
                 roomStatusNote,
                 "Xác nhận trả phòng (Check-out)",
                 MessageBoxButtons.YesNo,
@@ -362,17 +368,19 @@ namespace HotelBookingManagement.Forms
 
             try
             {
-                bool success = _checkInService.ProcessCheckOut(_currentBooking.BookingId, dtpActualCheckOut.Value, surcharge, paymentMethodCode);
+                bool success = _checkInService.ProcessCheckOut(_currentBooking.BookingId, dtpActualCheckOut.Value, surcharge, paymentMethodCode, remaining);
                 if (success)
                 {
                     CheckOutSucceeded = true;
-                    MessageBox.Show(
+                    var showInvoice = MessageBox.Show(
                         $"Trả phòng thành công cho đơn #{_currentBooking.BookingId}!\n" +
-                        $"Tổng hóa đơn: {finalTotal:N0} ₫.\n" +
-                        roomStatusNote,
+                        $"Tổng hóa đơn: {finalTotal:#,0.##} ₫.\n" +
+                        roomStatusNote + "\n\nBạn có muốn xem hóa đơn?",
                         "Check-out thành công",
-                        MessageBoxButtons.OK,
+                        MessageBoxButtons.YesNo,
                         MessageBoxIcon.Information);
+                    if (showInvoice == DialogResult.Yes)
+                        FrmInvoice.Open(this, _currentBooking.BookingId);
                     DialogResult = DialogResult.OK;
                     Close();
                 }

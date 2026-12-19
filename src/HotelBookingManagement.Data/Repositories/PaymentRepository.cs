@@ -87,17 +87,58 @@ public class PaymentRepository : IPaymentRepository
         return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
     }
 
+    internal static decimal ReadPaid(SqlConnection connection, SqlTransaction transaction, int bookingId)
+    {
+        const string sql = """
+            SELECT ISNULL(SUM(Amount), 0) FROM dbo.Payments
+            WHERE BookingId = @id AND Status = 'COMPLETED';
+            """;
+        using var command = new SqlCommand(sql, connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = bookingId;
+        return Convert.ToDecimal(command.ExecuteScalar());
+    }
+
+    public int Collect(int bookingId, decimal expectedBalance, decimal amount, string method)
+    {
+        using var connection = DatabaseConnection.GetConnection();
+        connection.Open();
+        using var transaction = connection.BeginTransaction();
+        const string sql = """
+            SELECT TotalAmount FROM dbo.Bookings WITH (UPDLOCK)
+            WHERE BookingId = @id AND Status IN ('CONFIRMED', 'CHECKED_IN');
+            """;
+        using var command = new SqlCommand(sql, connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = bookingId;
+        if (command.ExecuteScalar() is not decimal total)
+            throw new InvalidOperationException("Đơn không còn đủ điều kiện thu tiền.");
+
+        decimal balance = total - ReadPaid(connection, transaction, bookingId);
+        if (balance != expectedBalance || amount <= 0 || amount > balance || decimal.Round(amount, 2) != amount)
+            throw new InvalidOperationException("Số dư đã thay đổi hoặc số tiền không hợp lệ. Vui lòng kiểm tra lại.");
+
+        int id = Insert(new Payment { BookingId = bookingId, Amount = amount, PaymentMethod = method },
+            connection, transaction);
+        transaction.Commit();
+        return id;
+    }
+
     public int Add(Payment payment)
     {
         if (payment == null) throw new ArgumentNullException(nameof(payment));
 
+        using var connection = DatabaseConnection.GetConnection();
+        connection.Open();
+        return Insert(payment, connection, null);
+    }
+
+    internal static int Insert(Payment payment, SqlConnection connection, SqlTransaction? transaction)
+    {
         const string query = @"
             INSERT INTO dbo.Payments (BookingId, Amount, PaymentMethod, PaymentDate, Status)
             VALUES (@BookingId, @Amount, @PaymentMethod, @PaymentDate, @Status);
             SELECT CAST(SCOPE_IDENTITY() AS int);";
 
-        using var connection = DatabaseConnection.GetConnection();
-        using var command = new SqlCommand(query, connection);
+        using var command = new SqlCommand(query, connection, transaction);
         command.Parameters.Add("@BookingId", SqlDbType.Int).Value = payment.BookingId;
         command.Parameters.Add("@Amount", SqlDbType.Decimal).Value = payment.Amount;
         command.Parameters.Add("@PaymentMethod", SqlDbType.VarChar, 30).Value =
@@ -107,7 +148,6 @@ public class PaymentRepository : IPaymentRepository
         command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value =
             string.IsNullOrWhiteSpace(payment.Status) ? "COMPLETED" : payment.Status.Trim().ToUpperInvariant();
 
-        connection.Open();
         return Convert.ToInt32(command.ExecuteScalar());
     }
 

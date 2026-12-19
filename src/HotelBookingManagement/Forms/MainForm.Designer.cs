@@ -42,6 +42,7 @@ namespace HotelBookingManagement.Forms
 			btnNavCustomers = new Button();
 			btnNavBookings = new Button();
 			btnNavCheckIn = new Button();
+			btnNavPayments = new Button();
 			btnNavReports = new Button();
 			lblSidebarFooter = new Label();
 			panelContent = new Panel();
@@ -192,6 +193,7 @@ namespace HotelBookingManagement.Forms
 			panelSidebar.Controls.Add(btnNavCustomers);
 			panelSidebar.Controls.Add(btnNavBookings);
 			panelSidebar.Controls.Add(btnNavCheckIn);
+			panelSidebar.Controls.Add(btnNavPayments);
 			panelSidebar.Controls.Add(btnNavReports);
 			panelSidebar.Controls.Add(lblSidebarFooter);
 			panelSidebar.Dock = DockStyle.Left;
@@ -292,17 +294,33 @@ namespace HotelBookingManagement.Forms
 			// 
 			// btnNavReports
 			// 
+			btnNavPayments.BackColor = Color.FromArgb(34, 40, 60);
+			btnNavPayments.Cursor = Cursors.Hand;
+			btnNavPayments.FlatAppearance.BorderSize = 0;
+			btnNavPayments.FlatStyle = FlatStyle.Flat;
+			btnNavPayments.Font = new Font("Segoe UI", 9.5F);
+			btnNavPayments.ForeColor = Color.Gainsboro;
+			btnNavPayments.Location = new Point(0, 280);
+			btnNavPayments.Name = "btnNavPayments";
+			btnNavPayments.Padding = new Padding(9, 0, 0, 0);
+			btnNavPayments.Size = new Size(230, 48);
+			btnNavPayments.TabIndex = 5;
+			btnNavPayments.UseMnemonic = false;
+			btnNavPayments.Text = "💳 Thanh toán & Hóa đơn";
+			btnNavPayments.TextAlign = ContentAlignment.MiddleLeft;
+			btnNavPayments.UseVisualStyleBackColor = false;
+			btnNavPayments.Click += btnNavPayments_Click;
 			btnNavReports.BackColor = Color.FromArgb(34, 40, 60);
 			btnNavReports.Cursor = Cursors.Hand;
 			btnNavReports.FlatAppearance.BorderSize = 0;
 			btnNavReports.FlatStyle = FlatStyle.Flat;
 			btnNavReports.Font = new Font("Segoe UI", 10.5F);
 			btnNavReports.ForeColor = Color.Gainsboro;
-			btnNavReports.Location = new Point(0, 280);
+			btnNavReports.Location = new Point(0, 333);
 			btnNavReports.Name = "btnNavReports";
 			btnNavReports.Padding = new Padding(20, 0, 0, 0);
 			btnNavReports.Size = new Size(230, 48);
-			btnNavReports.TabIndex = 5;
+			btnNavReports.TabIndex = 6;
 			btnNavReports.Text = "📈  Báo cáo doanh thu";
 			btnNavReports.TextAlign = ContentAlignment.MiddleLeft;
 			btnNavReports.UseVisualStyleBackColor = false;
@@ -1090,6 +1108,7 @@ namespace HotelBookingManagement.Forms
 		private Button btnNavCustomers;
 		private Button btnNavBookings;
 		private Button btnNavCheckIn;
+		private Button btnNavPayments;
 		private Button btnNavReports;
 		private Label lblSidebarFooter;
 		private Panel panelContent;
