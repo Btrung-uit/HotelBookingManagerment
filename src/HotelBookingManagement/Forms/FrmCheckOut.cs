@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 using Font = System.Drawing.Font;
 
 namespace HotelBookingManagement.Forms
@@ -47,14 +48,7 @@ namespace HotelBookingManagement.Forms
 
         private void StyleGrid()
         {
-            dgvRooms.EnableHeadersVisualStyles = false;
-            dgvRooms.ColumnHeadersDefaultCellStyle.BackColor = ColorTranslator.FromHtml("#EAF0F4");
-            dgvRooms.ColumnHeadersDefaultCellStyle.ForeColor = ColorTranslator.FromHtml("#263B4A");
-            dgvRooms.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            dgvRooms.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            dgvRooms.DefaultCellStyle.SelectionBackColor = ColorTranslator.FromHtml("#DDF3F3");
-            dgvRooms.DefaultCellStyle.SelectionForeColor = ColorTranslator.FromHtml("#172B3A");
-            dgvRooms.RowTemplate.Height = 35;
+            DataGridViewStyler.ApplyStandardStyle(dgvRooms);
         }
 
         private void WireEvents()

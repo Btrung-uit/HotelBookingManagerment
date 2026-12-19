@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Forms
 {
@@ -32,6 +33,8 @@ namespace HotelBookingManagement.Forms
 
 		private void FrmCustomerBookingHistory_Load(object? sender, EventArgs e)
 		{
+			DataGridViewStyler.ApplyStandardStyle(dgvBookings, dgvRooms, dgvPayments);
+
 			// Khởi tạo ComboBox lọc trạng thái
 			cboStatusFilter.Items.Clear();
 			cboStatusFilter.Items.Add("Tất cả trạng thái");
