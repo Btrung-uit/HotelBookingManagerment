@@ -20,6 +20,7 @@ namespace HotelBookingManagement.Controls
         private DateTime? _loadedFromDate;
         private DateTime? _loadedToDate;
         private bool _filterReady;
+        private bool _isUpdatingLayout;
 
         private FlowLayoutPanel _flpFilterBar = null!;
         private DateTimePicker _dtpFrom = null!;
@@ -74,6 +75,9 @@ namespace HotelBookingManagement.Controls
         private void InitializeReportLayout()
         {
             panelContainer.Controls.Clear();
+            panelContainer.AutoScroll = true;
+            panelContainer.AutoScrollMargin = new Size(0, 12);
+
             int innerWidth = Math.Max(200, panelContainer.ClientSize.Width - 32);
 
             // 1. Thanh lọc dùng FlowLayoutPanel tự xuống dòng khi thu nhỏ cửa sổ
@@ -178,7 +182,7 @@ namespace HotelBookingManagement.Controls
             // 2. Hàng 4 thẻ KPI doanh thu
             _tlpKpi = new TableLayoutPanel
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 ColumnCount = 4,
                 Location = new Point(16, 48),
                 RowCount = 1,
@@ -238,7 +242,7 @@ namespace HotelBookingManagement.Controls
 
             _pnlMethodBar = new Panel
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 BackColor = Color.FromArgb(237, 241, 244),
                 Location = new Point(16, 160),
                 Size = new Size(innerWidth, 10)
@@ -254,7 +258,7 @@ namespace HotelBookingManagement.Controls
 
             _tlpMethods = new TableLayoutPanel
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 ColumnCount = 3,
                 Location = new Point(16, 176),
                 RowCount = 1,
@@ -287,13 +291,13 @@ namespace HotelBookingManagement.Controls
                 new Padding(6, 0, 0, 0),
                 out _lblCardValue), 2, 0);
 
-            // 4. Hai tab bảng dữ liệu báo cáo
+            // 4. Hai tab bảng dữ liệu báo cáo (giữ chiều cao tối thiểu 220px để cuộn dọc được khi cửa sổ hẹp)
             _tabReport = new TabControl
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 Font = new Font("Segoe UI", 9F),
                 Location = new Point(16, 232),
-                Size = new Size(innerWidth, panelContainer.ClientSize.Height - 244)
+                Size = new Size(innerWidth, 220)
             };
 
             var tabDaily = new TabPage("Doanh thu theo ngày");
@@ -392,30 +396,49 @@ namespace HotelBookingManagement.Controls
             });
 
             _flpFilterBar.SizeChanged += (_, _) => UpdateReportLayoutPositions();
-            panelContainer.SizeChanged += (_, _) =>
-            {
-                int updatedWidth = Math.Max(200, panelContainer.ClientSize.Width - 32);
-                _flpFilterBar.MaximumSize = new Size(updatedWidth, 0);
-                _flpFilterBar.MinimumSize = new Size(updatedWidth, 34);
-                UpdateReportLayoutPositions();
-            };
+            panelContainer.SizeChanged += (_, _) => UpdateReportLayoutPositions();
 
             UpdateReportLayoutPositions();
         }
 
         private void UpdateReportLayoutPositions()
         {
-            if (_flpFilterBar == null || _tlpKpi == null || _tabReport == null)
+            if (_isUpdatingLayout || _flpFilterBar == null || _tlpKpi == null || _tabReport == null)
             {
                 return;
             }
 
-            _tlpKpi.Top = _flpFilterBar.Bottom + 8;
-            _lblMethodHeader.Top = _tlpKpi.Bottom + 8;
-            _pnlMethodBar.Top = _lblMethodHeader.Bottom + 4;
-            _tlpMethods.Top = _pnlMethodBar.Bottom + 6;
-            _tabReport.Top = _tlpMethods.Bottom + 8;
-            _tabReport.Height = Math.Max(120, panelContainer.ClientSize.Height - _tabReport.Top - 12);
+            _isUpdatingLayout = true;
+            try
+            {
+                int innerWidth = Math.Max(200, panelContainer.ClientSize.Width - 32);
+
+                _flpFilterBar.MaximumSize = new Size(innerWidth, 0);
+                _flpFilterBar.MinimumSize = new Size(innerWidth, 34);
+                _flpFilterBar.Width = innerWidth;
+
+                _tlpKpi.Top = _flpFilterBar.Bottom + 8;
+                _tlpKpi.Width = innerWidth;
+
+                _lblMethodHeader.Top = _tlpKpi.Bottom + 8;
+
+                _pnlMethodBar.Top = _lblMethodHeader.Bottom + 4;
+                _pnlMethodBar.Width = innerWidth;
+
+                _tlpMethods.Top = _pnlMethodBar.Bottom + 6;
+                _tlpMethods.Width = innerWidth;
+
+                _tabReport.Top = _tlpMethods.Bottom + 8;
+                _tabReport.Width = innerWidth;
+
+                int contentTopInVirtual = _tabReport.Top - panelContainer.AutoScrollPosition.Y;
+                int availableHeight = panelContainer.ClientSize.Height - contentTopInVirtual - 12;
+                _tabReport.Height = Math.Max(220, availableHeight);
+            }
+            finally
+            {
+                _isUpdatingLayout = false;
+            }
         }
 
         private void SetDateRange(DateTime fromDate, DateTime toDate)
