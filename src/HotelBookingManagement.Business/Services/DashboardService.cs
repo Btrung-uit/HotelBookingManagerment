@@ -33,8 +33,27 @@ public class DashboardService : IDashboardService
             throw new ArgumentException("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
         }
     }
+
+    public RevenueSummary GetRevenueSummary(DateTime fromDate, DateTime toDate)
+    {
+        ValidateDateRange(fromDate, toDate);
+        return _repository.GetRevenueSummary(fromDate, toDate);
+    }
+
+    public List<DailyRevenueStat> GetDailyRevenueTrend(DateTime fromDate, DateTime toDate)
+    {
+        ValidateDateRange(fromDate, toDate);
+        return _repository.GetDailyRevenueTrend(fromDate, toDate);
+    }
+
+    public List<PaymentReportItem> GetPaymentReportItems(DateTime fromDate, DateTime toDate)
+    {
+        ValidateDateRange(fromDate, toDate);
+        return _repository.GetPaymentReportItems(fromDate, toDate);
+    }
     public DashboardStats GetStats()
 	{
 		return _repository.GetDashboardStats();
 	}
+
 }
