@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Controls
 {
@@ -110,6 +111,7 @@ namespace HotelBookingManagement.Controls
                 BorderStyle = BorderStyle.None,
                 RowHeadersVisible = false
             };
+            DataGridViewStyler.ApplyStandardStyle(_dgvBookings);
 
             host.Controls.Add(_dgvBookings);
             host.Controls.Add(topBar);

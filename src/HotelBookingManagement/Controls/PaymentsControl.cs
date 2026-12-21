@@ -1,6 +1,7 @@
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Controls;
 
@@ -47,6 +48,7 @@ public class PaymentsControl : UserControl
         for (int i = 0; i < 4; i++)
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        DataGridViewStyler.ApplyStandardStyle(_grid);
         layout.Controls.Add(Row(_id, search, all, _confirm, _invoice));
         layout.Controls.Add(_summary);
         layout.Controls.Add(Row(Caption("Số tiền (₫)"), _amount, _method, _collect));

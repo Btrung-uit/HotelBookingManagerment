@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
+using HotelBookingManagement.UI;
 using Font = System.Drawing.Font;
 
 namespace HotelBookingManagement.Controls
@@ -152,13 +153,7 @@ namespace HotelBookingManagement.Controls
                 RowHeadersVisible = false,
                 EnableHeadersVisualStyles = false
             };
-            _dgvBookings.ColumnHeadersDefaultCellStyle.BackColor = ColorTranslator.FromHtml("#EAF0F4");
-            _dgvBookings.ColumnHeadersDefaultCellStyle.ForeColor = ColorTranslator.FromHtml("#263B4A");
-            _dgvBookings.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            _dgvBookings.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            _dgvBookings.DefaultCellStyle.SelectionBackColor = ColorTranslator.FromHtml("#DDF3F3");
-            _dgvBookings.DefaultCellStyle.SelectionForeColor = ColorTranslator.FromHtml("#172B3A");
-            _dgvBookings.RowTemplate.Height = 40;
+            DataGridViewStyler.ApplyStandardStyle(_dgvBookings);
             _dgvBookings.CellDoubleClick += DgvBookings_CellDoubleClick;
 
             panelContainer.Controls.Add(_dgvBookings);

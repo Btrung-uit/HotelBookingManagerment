@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement
 {
@@ -63,6 +64,7 @@ namespace HotelBookingManagement
                 BackgroundColor = Color.White,
                 RowHeadersVisible = false
             };
+            DataGridViewStyler.ApplyStandardStyle(_dgvBookings);
 
             this.Controls.Add(_dgvBookings);
             this.Controls.Add(_panelTop);
