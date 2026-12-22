@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Forms
 {
@@ -36,6 +37,7 @@ namespace HotelBookingManagement.Forms
 
 		private void FrmRoomType_Load(object? sender, EventArgs e)
 		{
+			DataGridViewStyler.ApplyStandardStyle(dgvRoomTypes);
 			dgvRoomTypes.AutoGenerateColumns = false;
 			colPricePerNight.DefaultCellStyle.Format = "N0";
 			colPricePerNight.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;

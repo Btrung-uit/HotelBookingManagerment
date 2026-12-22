@@ -8,6 +8,7 @@ using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Controls
 {
@@ -741,7 +742,7 @@ namespace HotelBookingManagement.Controls
 
         private static DataGridView CreateStyledGrid()
         {
-            return new DataGridView
+            var grid = new DataGridView
             {
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
@@ -755,6 +756,8 @@ namespace HotelBookingManagement.Controls
                 RowHeadersVisible = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect
             };
+            DataGridViewStyler.ApplyStandardStyle(grid);
+            return grid;
         }
 
         private static Button CreateActionButton(string text, Color backColor, Color foreColor, Size size)

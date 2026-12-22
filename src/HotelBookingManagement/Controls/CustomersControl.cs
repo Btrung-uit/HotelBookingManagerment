@@ -7,6 +7,7 @@ using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Controls
 {
@@ -35,6 +36,8 @@ namespace HotelBookingManagement.Controls
 
 		private void CustomersControl_Load(object? sender, EventArgs e)
 		{
+			DataGridViewStyler.ApplyStandardStyle(dgvCustomers);
+
 			// Ngăn DataGridView tự động sinh cột từ navigation properties (như Bookings)
 			dgvCustomers.AutoGenerateColumns = false;
 
