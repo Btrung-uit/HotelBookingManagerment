@@ -16,6 +16,7 @@ namespace HotelBookingManagement.Controls
         private Button _btnOpenBookingList = null!;
         private Button _btnCancelSelected = null!;
         private Button _btnRefresh = null!;
+        private bool _isLoaded;
 
         public BookingsControl()
         {
@@ -42,7 +43,7 @@ namespace HotelBookingManagement.Controls
                 Text = "+ Tạo Đặt Phòng Mới",
                 Size = new Size(170, 38),
                 Location = new Point(12, 11),
-                BackColor = Color.FromArgb(37, 99, 235),
+                BackColor = ColorTranslator.FromHtml("#087E8B"),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -56,7 +57,7 @@ namespace HotelBookingManagement.Controls
                 Text = "Mở Cửa Sổ Quản Lý",
                 Size = new Size(160, 38),
                 Location = new Point(192, 11),
-                BackColor = Color.FromArgb(15, 118, 110),
+                BackColor = ColorTranslator.FromHtml("#205574"),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -70,7 +71,7 @@ namespace HotelBookingManagement.Controls
                 Text = "Hủy Đơn Đang Chọn",
                 Size = new Size(165, 38),
                 Location = new Point(362, 11),
-                BackColor = Color.FromArgb(220, 38, 38),
+                BackColor = ColorTranslator.FromHtml("#B93838"),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -84,13 +85,13 @@ namespace HotelBookingManagement.Controls
                 Text = "Làm mới",
                 Size = new Size(105, 38),
                 Location = new Point(537, 11),
-                BackColor = Color.FromArgb(226, 232, 240),
-                ForeColor = Color.FromArgb(30, 41, 59),
+                BackColor = Color.White,
+                ForeColor = ColorTranslator.FromHtml("#172B3A"),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
                 Cursor = Cursors.Hand
             };
-            _btnRefresh.FlatAppearance.BorderSize = 0;
+            _btnRefresh.FlatAppearance.BorderColor = ColorTranslator.FromHtml("#DCE4EA");
             _btnRefresh.Click += (s, e) => LoadBookingsToGrid();
 
             topBar.Controls.Add(_btnOpenCreateBooking);
@@ -106,15 +107,37 @@ namespace HotelBookingManagement.Controls
                 MultiSelect = false,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
                 BackgroundColor = Color.White,
                 BorderStyle = BorderStyle.None,
-                RowHeadersVisible = false
+                RowHeadersVisible = false,
+                EnableHeadersVisualStyles = false
             };
+            _dgvBookings.ColumnHeadersDefaultCellStyle.BackColor = ColorTranslator.FromHtml("#EAF0F4");
+            _dgvBookings.ColumnHeadersDefaultCellStyle.ForeColor = ColorTranslator.FromHtml("#263B4A");
+            _dgvBookings.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            _dgvBookings.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            _dgvBookings.DefaultCellStyle.SelectionBackColor = ColorTranslator.FromHtml("#DDF3F3");
+            _dgvBookings.DefaultCellStyle.SelectionForeColor = ColorTranslator.FromHtml("#172B3A");
+            _dgvBookings.RowTemplate.Height = 38;
 
             host.Controls.Add(_dgvBookings);
             host.Controls.Add(topBar);
 
-            this.Load += (s, e) => LoadBookingsToGrid();
+            this.Load += (s, e) =>
+            {
+                _isLoaded = true;
+                LoadBookingsToGrid();
+            };
+
+            // Tự động làm mới dữ liệu mỗi khi chuyển sang tab Đặt phòng
+            this.VisibleChanged += (s, e) =>
+            {
+                if (this.Visible && _isLoaded)
+                {
+                    LoadBookingsToGrid();
+                }
+            };
         }
 
         private void BtnOpenCreateBooking_Click(object? sender, EventArgs e)
@@ -189,6 +212,7 @@ namespace HotelBookingManagement.Controls
                 {
                     _dgvBookings.Columns["TotalAmount"]!.HeaderText = "Tổng Tiền (VNĐ)";
                     _dgvBookings.Columns["TotalAmount"]!.DefaultCellStyle.Format = "N0";
+                    _dgvBookings.Columns["TotalAmount"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 }
                 if (_dgvBookings.Columns["Status"] != null) _dgvBookings.Columns["Status"]!.HeaderText = "Trạng Thái";
             }

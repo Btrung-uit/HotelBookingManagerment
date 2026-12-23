@@ -42,8 +42,11 @@ namespace HotelBookingManagement.Business.Services
                     throw new InvalidOperationException($"Không tìm thấy phòng mã #{roomId}!");
 
                 var status = room.Status?.Trim().ToUpperInvariant();
-                if (status == "MAINTENANCE" || status == "OCCUPIED")
-                    throw new InvalidOperationException($"Phòng {room.RoomNumber} hiện đang ở trạng thái {status}, không thể đặt!");
+                if (status == "MAINTENANCE")
+                    throw new InvalidOperationException($"Phòng {room.RoomNumber} hiện đang bảo trì (MAINTENANCE), không thể đặt!");
+
+                if (status == "OCCUPIED" && newBooking.CheckInDate.Date <= DateTime.Today)
+                    throw new InvalidOperationException($"Phòng {room.RoomNumber} hiện đang có khách sử dụng (OCCUPIED), không thể đặt nhận ngay hôm nay!");
 
                 if (_bookingRepo.HasOverlappingBooking(roomId, newBooking.CheckInDate, newBooking.CheckOutDate))
                     throw new InvalidOperationException($"Phòng {room.RoomNumber} vừa có người đặt trong khoảng thời gian này. Vui lòng làm mới danh sách phòng!");
@@ -52,21 +55,49 @@ namespace HotelBookingManagement.Business.Services
             return _bookingRepo.CreateBooking(newBooking, selectedRoomIds);
         }
 
-        // --- TASK BOOK04: Lấy danh sách phòng trống ---
+        // --- TASK BOOK04: Lấy danh sách phòng trống (xử lý độc lập tại tầng Booking, không sửa RoomRepository) ---
         public List<Room> GetAvailableRooms(DateTime checkInDate, DateTime checkOutDate, int roomTypeId)
         {
-            int? filterTypeId = roomTypeId > 0 ? roomTypeId : null;
-            return _roomRepo.GetAvailableRoomsByDateRange(checkInDate, checkOutDate, filterTypeId).ToList();
+            if (checkOutDate.Date <= checkInDate.Date)
+                return new List<Room>();
+
+            var bookedRoomIds = _bookingRepo
+                .GetBookedRoomIdsByDateRange(checkInDate, checkOutDate)
+                .ToHashSet();
+
+            return _roomRepo.GetAll()
+                .Where(r =>
+                {
+                    if (roomTypeId > 0 && r.RoomTypeId != roomTypeId)
+                        return false;
+
+                    var status = r.Status?.Trim().ToUpperInvariant();
+                    if (status == "MAINTENANCE")
+                        return false;
+
+                    if (status == "OCCUPIED" && checkInDate.Date <= DateTime.Today)
+                        return false;
+
+                    return !bookedRoomIds.Contains(r.RoomId);
+                })
+                .ToList();
         }
 
         // --- TASK BOOK05: Kiểm tra phòng có trống trong khoảng ngày không ---
         public bool IsRoomAvailable(int roomId, DateTime checkInDate, DateTime checkOutDate)
         {
-            if (roomId <= 0 || checkOutDate <= checkInDate)
+            if (roomId <= 0 || checkOutDate.Date <= checkInDate.Date)
                 return false;
 
             var room = _roomRepo.GetById(roomId);
-            if (room == null || !string.Equals(room.Status, "AVAILABLE", StringComparison.OrdinalIgnoreCase))
+            if (room == null)
+                return false;
+
+            var status = room.Status?.Trim().ToUpperInvariant();
+            if (status == "MAINTENANCE")
+                return false;
+
+            if (status == "OCCUPIED" && checkInDate.Date <= DateTime.Today)
                 return false;
 
             return !_bookingRepo.HasOverlappingBooking(roomId, checkInDate, checkOutDate);

@@ -276,6 +276,22 @@ public class CheckInRepository : ICheckInRepository
                 }
             }
 
+            DateTime effectiveCheckIn = actualCheckInAt ?? checkInDate;
+            int actualNights = Math.Max(1, (actualCheckOutTime.Date - effectiveCheckIn.Date).Days);
+
+            const string updateDetailsSql = @"
+                UPDATE dbo.BookingDetails
+                SET NumberOfNights = @ActualNights,
+                    Subtotal = PricePerNight * @ActualNights
+                WHERE BookingId = @BookingId;";
+
+            using (var cmdUpdateDetails = new SqlCommand(updateDetailsSql, connection, transaction))
+            {
+                cmdUpdateDetails.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
+                cmdUpdateDetails.Parameters.Add("@ActualNights", SqlDbType.Int).Value = actualNights;
+                cmdUpdateDetails.ExecuteNonQuery();
+            }
+
             const string updateRoomSql = @"
                 UPDATE dbo.Rooms
                 SET Status = 'CLEANING'

@@ -260,9 +260,14 @@ public class BookingRepository : IBookingRepository
                     roomStatus = reader.GetString(1).Trim().ToUpperInvariant();
                 }
 
-                if (roomStatus == "MAINTENANCE" || roomStatus == "OCCUPIED")
+                if (roomStatus == "MAINTENANCE")
                 {
-                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang ở trạng thái {roomStatus}, không thể đặt!");
+                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang bảo trì (MAINTENANCE), không thể đặt!");
+                }
+
+                if (roomStatus == "OCCUPIED" && booking.CheckInDate.Date <= DateTime.Today)
+                {
+                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang có khách sử dụng (OCCUPIED), không thể đặt nhận ngay hôm nay!");
                 }
 
                 using (var cmdOverlap = new SqlCommand(overlapSql, connection, transaction))
@@ -378,9 +383,14 @@ public class BookingRepository : IBookingRepository
                     pricePerNight = reader.GetDecimal(2);
                 }
 
-                if (roomStatus == "MAINTENANCE" || roomStatus == "OCCUPIED")
+                if (roomStatus == "MAINTENANCE")
                 {
-                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang ở trạng thái {roomStatus}, không thể đặt!");
+                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang bảo trì (MAINTENANCE), không thể đặt!");
+                }
+
+                if (roomStatus == "OCCUPIED" && newBooking.CheckInDate.Date <= DateTime.Today)
+                {
+                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang có khách sử dụng (OCCUPIED), không thể đặt nhận ngay hôm nay!");
                 }
 
                 using (var cmdOverlap = new SqlCommand(overlapCheckQuery, conn, transaction))

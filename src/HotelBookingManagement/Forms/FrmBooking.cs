@@ -4,6 +4,8 @@ using HotelBookingManagement.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace HotelBookingManagement.Forms
@@ -25,8 +27,22 @@ namespace HotelBookingManagement.Forms
             _bookingService = new BookingService();
         }
 
+        private void StyleRoomGrid()
+        {
+            dgvDanhSachPhong.EnableHeadersVisualStyles = false;
+            dgvDanhSachPhong.ColumnHeadersDefaultCellStyle.BackColor = ColorTranslator.FromHtml("#EAF0F4");
+            dgvDanhSachPhong.ColumnHeadersDefaultCellStyle.ForeColor = ColorTranslator.FromHtml("#263B4A");
+            dgvDanhSachPhong.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            dgvDanhSachPhong.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            dgvDanhSachPhong.DefaultCellStyle.SelectionBackColor = ColorTranslator.FromHtml("#DDF3F3");
+            dgvDanhSachPhong.DefaultCellStyle.SelectionForeColor = ColorTranslator.FromHtml("#172B3A");
+            dgvDanhSachPhong.RowTemplate.Height = 36;
+        }
+
         private void FrmBooking_Load(object sender, EventArgs e)
         {
+            StyleRoomGrid();
+
             // [TASK BOOK03] Thiết lập mặc định ngày và khóa ngày quá khứ
             dtpCheckIn.MinDate = DateTime.Today;
             dtpCheckIn.Value = DateTime.Today;
@@ -54,6 +70,7 @@ namespace HotelBookingManagement.Forms
             // Tải luôn danh sách phòng trống cho ngày mặc định
             LoadAvailableRooms();
         }
+
         private void CustomerInput_TextChanged(object? sender, EventArgs e)
         {
             if (_currentCustomerId > 0 && _currentCustomer != null)
@@ -116,6 +133,7 @@ namespace HotelBookingManagement.Forms
                 txtHoTen.Focus();
             }
         }
+
         private void ClearRoomSelectionForNewDates()
         {
             _isRoomListFresh = false;
@@ -183,6 +201,7 @@ namespace HotelBookingManagement.Forms
             cmbLoaiPhong.ValueMember = "Key";
             cmbLoaiPhong.SelectedIndex = 0;
         }
+
         private void LoadAvailableRooms()
         {
             try
@@ -190,13 +209,13 @@ namespace HotelBookingManagement.Forms
                 DateTime checkIn = dtpCheckIn.Value.Date;
                 DateTime checkOut = dtpCheckOut.Value.Date;
 
-                int? selectedRoomTypeId = null;
+                int selectedRoomTypeId = 0;
                 if (cmbLoaiPhong.SelectedValue is int typeId && typeId > 0)
                 {
                     selectedRoomTypeId = typeId;
                 }
 
-                var availableRooms = _roomService.GetAvailableRoomsByDateRange(checkIn, checkOut, selectedRoomTypeId).ToList();
+                var availableRooms = _bookingService.GetAvailableRooms(checkIn, checkOut, selectedRoomTypeId);
 
                 var displayList = availableRooms.Select(r => new
                 {
@@ -217,11 +236,17 @@ namespace HotelBookingManagement.Forms
                 if (dgvDanhSachPhong.Columns["TypeName"] != null) dgvDanhSachPhong.Columns["TypeName"]!.HeaderText = "Loại Phòng";
                 if (dgvDanhSachPhong.Columns["PricePerNight"] != null)
                 {
-                    dgvDanhSachPhong.Columns["PricePerNight"]!.HeaderText = "Giá/Đêm";
+                    dgvDanhSachPhong.Columns["PricePerNight"]!.HeaderText = "Giá/Đêm (VNĐ)";
                     dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Format = "N0";
+                    dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 }
-                if (dgvDanhSachPhong.Columns["Floor"] != null) dgvDanhSachPhong.Columns["Floor"]!.HeaderText = "Tầng";
+                if (dgvDanhSachPhong.Columns["Floor"] != null)
+                {
+                    dgvDanhSachPhong.Columns["Floor"]!.HeaderText = "Tầng";
+                    dgvDanhSachPhong.Columns["Floor"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                }
                 if (dgvDanhSachPhong.Columns["Status"] != null) dgvDanhSachPhong.Columns["Status"]!.HeaderText = "Trạng Thái";
+
                 _isRoomListFresh = true;
                 UpdateEstimatedCost();
             }
@@ -241,6 +266,7 @@ namespace HotelBookingManagement.Forms
                 MessageBox.Show("Rất tiếc, không còn phòng trống nào trong khoảng thời gian này!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
+
         private void btnTaoBooking_Click(object sender, EventArgs e)
         {
             try
@@ -257,10 +283,10 @@ namespace HotelBookingManagement.Forms
                     btnKiemTraPhong.Focus();
                     return;
                 }
+
                 // 1. Kiểm tra chọn phòng trên DataGridView
                 if (dgvDanhSachPhong.SelectedRows.Count == 0)
                 {
-                   
                     MessageBox.Show("Vui lòng chọn ít nhất một phòng từ danh sách!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -390,8 +416,6 @@ namespace HotelBookingManagement.Forms
             }
         }
 
-
-
         private void btnHuy_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -400,6 +424,7 @@ namespace HotelBookingManagement.Forms
         private void dgvDanhSachPhong_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
         }
+
         // ==========================================
         // TASK BOOK08: ƯỚC TÍNH GIÁ BOOKING
         // ==========================================
@@ -448,7 +473,5 @@ namespace HotelBookingManagement.Forms
 
             lblUocTinhGia.Text = $"Ước tính giá ({countedRoomIds.Count} phòng × {nights} đêm): {estimatedCost:N0} VNĐ";
         }
-
     }
-
 }
