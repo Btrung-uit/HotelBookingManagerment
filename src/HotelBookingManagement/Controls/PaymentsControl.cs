@@ -48,7 +48,6 @@ public class PaymentsControl : UserControl
         for (int i = 0; i < 4; i++)
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        AppFormStyler.ApplyControlDefaults(this);
         DataGridViewStyler.ApplyStandardStyle(_grid);
         AppButtonStyler.Apply(_collect, AppButtonVariant.Primary);
         AppButtonStyler.Apply(AppButtonVariant.Success, _confirm);
@@ -59,6 +58,7 @@ public class PaymentsControl : UserControl
         layout.Controls.Add(Row(Caption("Từ"), _from, Caption("Đến"), _to, filter));
         layout.Controls.Add(_grid);
         Controls.Add(layout);
+        AppFormStyler.ApplyControlDefaults(this);
 
         search.Click += (_, _) => Reload();
         filter.Click += (_, _) => Reload();
@@ -188,15 +188,17 @@ public class PaymentsControl : UserControl
         {
             PaymentService.Validate(_amount.Value, _booking.TotalAmount - PaymentService.Paid(_booking), method);
             string prompt = $"Xác nhận thu {_amount.Value:N2} ₫ bằng {_method.Text} cho đơn #{_booking.BookingId}?";
-            if (MessageBox.Show(this, prompt, "Thu tiền", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-            _collect.Enabled = false;
-            int id = _service.Collect(_booking, _amount.Value, method);
-            MessageBox.Show(this, $"Đã ghi nhận giao dịch #{id}.", "Thanh toán");
+            if (!AppNotification.Confirm(this, prompt, "Xác nhận thu tiền")) return;
+            using (AppButtonStyler.BeginLoading(_collect, "Đang xử lý..."))
+            {
+                int id = _service.Collect(_booking, _amount.Value, method);
+                AppNotification.ShowSuccess(this, $"Đã ghi nhận giao dịch #{id}.");
+            }
             _from.Checked = _to.Checked = false;
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Thu tiền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            AppNotification.ShowWarning(this, $"{ex.Message}\nVui lòng kiểm tra lại số tiền và phương thức thanh toán.", "Thu tiền thất bại");
         }
         Reload();
     }

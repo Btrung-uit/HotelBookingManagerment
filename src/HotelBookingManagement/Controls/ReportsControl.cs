@@ -472,6 +472,7 @@ namespace HotelBookingManagement.Controls
 
             try
             {
+                using var loading = AppButtonStyler.BeginLoading(_btnFilter, "Đang tải...");
                 // Tải cả 3 phần vào biến tạm; chỉ cập nhật dữ liệu và kỳ báo cáo khi cả 3 thành công
                 RevenueSummary summary = _dashboardService.GetRevenueSummary(fromDate, toDate);
                 List<DailyRevenueStat> dailyTrend = _dashboardService.GetDailyRevenueTrend(fromDate, toDate);

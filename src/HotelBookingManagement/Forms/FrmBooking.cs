@@ -21,6 +21,7 @@ namespace HotelBookingManagement.Forms
         public FrmBooking()
         {
             InitializeComponent();
+            StartPosition = FormStartPosition.CenterParent;
             _customerService = new CustomerService();
             _roomService = new RoomService();
             _bookingService = new BookingService();
