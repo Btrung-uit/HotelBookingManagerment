@@ -57,6 +57,38 @@ public class RoomServiceTests
 	}
 
 	[Fact]
+	public void UpdateRoomType_Valid_UpdatesAndPersistsNewValues()
+	{
+		int id = SeedRoomType("Standard", 2, 500_000m);
+
+		bool updated = _service.UpdateRoomType(new RoomType
+		{
+			RoomTypeId = id,
+			Name = "Standard Plus",
+			Capacity = 3,
+			PricePerNight = 650_000m
+		});
+
+		Assert.True(updated);
+		var saved = _service.GetRoomTypeById(id);
+		Assert.NotNull(saved);
+		Assert.Equal("Standard Plus", saved!.Name);
+		Assert.Equal(3, saved.Capacity);
+		Assert.Equal(650_000m, saved.PricePerNight);
+	}
+
+	[Fact]
+	public void DeleteRoomType_Unused_RemovesRoomType()
+	{
+		int id = SeedRoomType("Temporary", 2, 400_000m);
+
+		bool deleted = _service.DeleteRoomType(id);
+
+		Assert.True(deleted);
+		Assert.Null(_service.GetRoomTypeById(id));
+	}
+
+	[Fact]
 	public void CreateRoom_Valid_NormalizesRoomNumberAndReturnsId()
 	{
 		int typeId = SeedRoomType();
@@ -112,6 +144,18 @@ public class RoomServiceTests
 		int roomId = _service.CreateRoom(new Room { RoomNumber = "201", RoomTypeId = typeId, Floor = 2, Status = status });
 
 		Assert.Throws<InvalidOperationException>(() => _service.DeleteRoom(roomId));
+	}
+
+	[Fact]
+	public void DeleteRoom_Available_RemovesRoom()
+	{
+		int typeId = SeedRoomType();
+		int roomId = _service.CreateRoom(new Room { RoomNumber = "202", RoomTypeId = typeId, Floor = 2, Status = "AVAILABLE" });
+
+		bool deleted = _service.DeleteRoom(roomId);
+
+		Assert.True(deleted);
+		Assert.Null(_service.GetRoomById(roomId));
 	}
 
 	[Theory]

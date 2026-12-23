@@ -117,12 +117,24 @@ public class CustomerServiceTests
 	{
 		var customer = CreateValidCustomer("1");
 		_service.CreateCustomer(customer, out _);
-		customer.FullName = "Nguyễn Văn Đã Sửa";
 
-		bool ok = _service.UpdateCustomer(customer, out string error);
+		var updatedCustomer = new Customer
+		{
+			CustomerId = customer.CustomerId,
+			FullName = "Nguyễn Văn Đã Sửa",
+			Phone = customer.Phone,
+			IdentityNumber = customer.IdentityNumber,
+			Email = customer.Email,
+			Address = customer.Address,
+			DateOfBirth = customer.DateOfBirth
+		};
+
+		bool ok = _service.UpdateCustomer(updatedCustomer, out string error);
 
 		Assert.True(ok, error);
-		Assert.Equal("Nguyễn Văn Đã Sửa", _service.GetCustomerById(customer.CustomerId)?.FullName);
+		var saved = _customerRepo.GetById(customer.CustomerId);
+		Assert.NotNull(saved);
+		Assert.Equal("Nguyễn Văn Đã Sửa", saved!.FullName);
 	}
 
 	[Fact]
@@ -136,6 +148,7 @@ public class CustomerServiceTests
 
 		Assert.False(ok);
 		Assert.False(string.IsNullOrWhiteSpace(error));
+		Assert.NotNull(_service.GetCustomerById(customer.CustomerId));
 	}
 
 	[Fact]
