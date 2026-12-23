@@ -4,6 +4,7 @@ using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Data.Repositories;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Forms
 {
@@ -24,6 +25,9 @@ namespace HotelBookingManagement.Forms
 			MaximizeBox = false;
 			AcceptButton = btnLogin;
 			CancelButton = btnExit;
+			AppFormStyler.ApplyFormDefaults(this);
+			AppButtonStyler.Apply(btnLogin, AppButtonVariant.Primary, preserveFont: true);
+			AppButtonStyler.Apply(btnExit, AppButtonVariant.Secondary, preserveFont: true);
 		}
 
 		private void btnLogin_Click(object sender, EventArgs e)
@@ -37,8 +41,10 @@ namespace HotelBookingManagement.Forms
 			if (_authService.Login(username, password, out string errorMessage))
 			{
 				// Đăng nhập thành công -> Thông báo chào mừng
-				MessageBox.Show($"Đăng nhập thành công!\nXin chào: {UserSession.CurrentUser?.FullName}\nVai trò: {UserSession.CurrentUser?.Role}", "Hệ thống quản lý khách sạn",
-					MessageBoxButtons.OK, MessageBoxIcon.Information);
+				AppNotification.ShowSuccess(
+					this,
+					$"Đăng nhập thành công!\nXin chào: {UserSession.CurrentUser?.FullName}\nVai trò: {UserSession.CurrentUser?.Role}",
+					"Hệ thống quản lý khách sạn");
 
 				// Đánh dấu kết quả OK và đóng Login Form để chuyển sang form chính
 				this.DialogResult = DialogResult.OK;

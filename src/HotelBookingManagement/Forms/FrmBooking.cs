@@ -28,6 +28,10 @@ namespace HotelBookingManagement.Forms
 
         private void FrmBooking_Load(object sender, EventArgs e)
         {
+            AppFormStyler.ApplyFormDefaults(this, centerParent: true);
+            AppButtonStyler.Apply(btnTaoBooking, AppButtonVariant.Primary);
+            AppButtonStyler.Apply(AppButtonVariant.Secondary, btnChonKhachCu, btnKiemTraPhong, btnHuy);
+
             // [TASK BOOK03] Thiết lập mặc định ngày và khóa ngày quá khứ
             dtpCheckIn.MinDate = DateTime.Today;
             dtpCheckIn.Value = DateTime.Today;

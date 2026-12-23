@@ -153,6 +153,9 @@ namespace HotelBookingManagement.Controls
                 RowHeadersVisible = false,
                 EnableHeadersVisualStyles = false
             };
+            AppButtonStyler.Apply(_btnOpenCheckIn, AppButtonVariant.Primary);
+            AppButtonStyler.Apply(_btnOpenCheckOut, AppButtonVariant.Success);
+            AppButtonStyler.Apply(_btnRefresh, AppButtonVariant.Secondary);
             DataGridViewStyler.ApplyStandardStyle(_dgvBookings);
             _dgvBookings.CellDoubleClick += DgvBookings_CellDoubleClick;
 

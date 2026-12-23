@@ -52,6 +52,9 @@ namespace HotelBookingManagement
 
             _panelTop.Controls.Add(_btnRefresh);
             _panelTop.Controls.Add(_btnCancel);
+            AppFormStyler.ApplyFormDefaults(this, centerParent: true);
+            AppButtonStyler.Apply(_btnRefresh, AppButtonVariant.Secondary);
+            AppButtonStyler.Apply(_btnCancel, AppButtonVariant.Danger);
 
             _dgvBookings = new DataGridView
             {

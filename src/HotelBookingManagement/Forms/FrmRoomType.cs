@@ -37,6 +37,11 @@ namespace HotelBookingManagement.Forms
 
 		private void FrmRoomType_Load(object? sender, EventArgs e)
 		{
+			AppFormStyler.ApplyFormDefaults(this, centerParent: true);
+			AppButtonStyler.Apply(btnAdd, AppButtonVariant.Primary);
+			AppButtonStyler.Apply(btnUpdate, AppButtonVariant.Success);
+			AppButtonStyler.Apply(btnDelete, AppButtonVariant.Danger);
+			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnClose);
 			DataGridViewStyler.ApplyStandardStyle(dgvRoomTypes);
 			dgvRoomTypes.AutoGenerateColumns = false;
 			colPricePerNight.DefaultCellStyle.Format = "N0";

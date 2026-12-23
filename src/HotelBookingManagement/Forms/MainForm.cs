@@ -8,6 +8,7 @@ using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Controls;
 using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Forms
 {
@@ -65,6 +66,9 @@ namespace HotelBookingManagement.Forms
         {
             InitializeComponent();
             InitializeBookingStatsSection();
+            AppButtonStyler.Apply(btnLogout, AppButtonVariant.Danger);
+            AppButtonStyler.Apply(btnRefreshDashboard, AppButtonVariant.Secondary);
+            AppButtonStyler.Apply(btnGoToRooms, AppButtonVariant.Primary);
             var dashboardRepo = new DashboardRepository();
             _dashboardService = new DashboardService(dashboardRepo);
         }
@@ -743,13 +747,10 @@ namespace HotelBookingManagement.Forms
         // Xử lý sự kiện bấm Đăng xuất
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            var confirm = MessageBox.Show(
+            if (AppNotification.Confirm(
+                this,
                 "Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?",
-                "Xác nhận đăng xuất",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirm == DialogResult.Yes)
+                "Xác nhận đăng xuất"))
             {
                 UserSession.Logout();
                 this.Close();

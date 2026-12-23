@@ -31,6 +31,9 @@ namespace HotelBookingManagement.Forms
 
         private void StyleGrid()
         {
+            AppFormStyler.ApplyFormDefaults(this, centerParent: true);
+            AppButtonStyler.Apply(btnConfirmCheckIn, AppButtonVariant.Primary);
+            AppButtonStyler.Apply(AppButtonVariant.Secondary, btnSearch, btnCancel);
             DataGridViewStyler.ApplyStandardStyle(dgvRooms);
         }
 

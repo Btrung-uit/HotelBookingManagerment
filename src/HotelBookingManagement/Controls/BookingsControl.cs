@@ -98,6 +98,9 @@ namespace HotelBookingManagement.Controls
             topBar.Controls.Add(_btnOpenBookingList);
             topBar.Controls.Add(_btnCancelSelected);
             topBar.Controls.Add(_btnRefresh);
+            AppButtonStyler.Apply(_btnOpenCreateBooking, AppButtonVariant.Primary);
+            AppButtonStyler.Apply(_btnCancelSelected, AppButtonVariant.Danger);
+            AppButtonStyler.Apply(AppButtonVariant.Secondary, _btnOpenBookingList, _btnRefresh);
 
             _dgvBookings = new DataGridView
             {

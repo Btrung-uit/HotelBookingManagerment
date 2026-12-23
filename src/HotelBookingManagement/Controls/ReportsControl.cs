@@ -137,10 +137,12 @@ namespace HotelBookingManagement.Controls
             };
 
             _btnFilter = CreateActionButton("Lọc báo cáo", Color.FromArgb(13, 110, 253), Color.White, new Size(96, 28));
+            AppButtonStyler.Apply(_btnFilter, AppButtonVariant.Primary);
             _btnFilter.Margin = new Padding(0, 3, 8, 3);
             _btnFilter.Click += (_, _) => LoadReportData();
 
             _btnThisMonth = CreateOutlineButton("Tháng này", new Size(86, 28));
+            AppButtonStyler.Apply(_btnThisMonth, AppButtonVariant.Secondary);
             _btnThisMonth.Margin = new Padding(0, 3, 8, 3);
             _btnThisMonth.Click += (_, _) =>
             {
@@ -148,6 +150,7 @@ namespace HotelBookingManagement.Controls
             };
 
             _btnLastMonth = CreateOutlineButton("Tháng trước", new Size(94, 28));
+            AppButtonStyler.Apply(_btnLastMonth, AppButtonVariant.Secondary);
             _btnLastMonth.Margin = new Padding(0, 3, 8, 3);
             _btnLastMonth.Click += (_, _) =>
             {
@@ -158,6 +161,7 @@ namespace HotelBookingManagement.Controls
             };
 
             _btnExportCsv = CreateActionButton("⬇ Xuất CSV", Color.FromArgb(33, 132, 91), Color.White, new Size(104, 28));
+            AppButtonStyler.Apply(_btnExportCsv, AppButtonVariant.Success);
             _btnExportCsv.Margin = new Padding(0, 3, 0, 3);
             _btnExportCsv.Enabled = false;
             _btnExportCsv.Click += (_, _) => ExportReportToCsv();

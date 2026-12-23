@@ -36,6 +36,11 @@ namespace HotelBookingManagement.Controls
 
 		private void CustomersControl_Load(object? sender, EventArgs e)
 		{
+			AppFormStyler.ApplyControlDefaults(this);
+			AppButtonStyler.Apply(btnAdd, AppButtonVariant.Primary);
+			AppButtonStyler.Apply(btnUpdate, AppButtonVariant.Success);
+			AppButtonStyler.Apply(btnDelete, AppButtonVariant.Danger);
+			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnBookingHistory, btnSearch, btnRefresh);
 			DataGridViewStyler.ApplyStandardStyle(dgvCustomers);
 
 			// Ngăn DataGridView tự động sinh cột từ navigation properties (như Bookings)
@@ -232,11 +237,10 @@ namespace HotelBookingManagement.Controls
 		{
 			if (!int.TryParse(txtCustomerId.Text, out int customerId) || customerId <= 0)
 			{
-				MessageBox.Show(
+				AppNotification.ShowWarning(
+					this,
 					"Vui lòng chọn một khách hàng từ danh sách bên phải để xóa!",
-					"Chưa chọn khách hàng",
-					MessageBoxButtons.OK,
-					MessageBoxIcon.Warning);
+					"Chưa chọn khách hàng");
 				return;
 			}
 

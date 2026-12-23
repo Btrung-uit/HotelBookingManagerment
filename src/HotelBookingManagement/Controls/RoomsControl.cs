@@ -38,6 +38,11 @@ namespace HotelBookingManagement.Controls
 
 		private void RoomsControl_Load(object? sender, EventArgs e)
 		{
+			AppFormStyler.ApplyControlDefaults(this);
+			AppButtonStyler.Apply(btnAdd, AppButtonVariant.Primary);
+			AppButtonStyler.Apply(AppButtonVariant.Success, btnUpdate, btnSetAvailable, btnFinishMaintenance);
+			AppButtonStyler.Apply(AppButtonVariant.Danger, btnDelete, btnSetMaintenance);
+			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnManageRoomTypes, btnSearch, btnResetFilter);
 			DataGridViewStyler.ApplyStandardStyle(dgvRooms);
 
 			// Ngăn DataGridView tự động sinh cột từ navigation properties

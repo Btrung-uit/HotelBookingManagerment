@@ -33,6 +33,8 @@ namespace HotelBookingManagement.Forms
 
 		private void FrmCustomerBookingHistory_Load(object? sender, EventArgs e)
 		{
+			AppFormStyler.ApplyFormDefaults(this, centerParent: true);
+			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnRefresh, btnClose);
 			DataGridViewStyler.ApplyStandardStyle(dgvBookings, dgvRooms, dgvPayments);
 
 			// Khởi tạo ComboBox lọc trạng thái

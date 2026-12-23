@@ -48,7 +48,11 @@ public class PaymentsControl : UserControl
         for (int i = 0; i < 4; i++)
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        AppFormStyler.ApplyControlDefaults(this);
         DataGridViewStyler.ApplyStandardStyle(_grid);
+        AppButtonStyler.Apply(_collect, AppButtonVariant.Primary);
+        AppButtonStyler.Apply(AppButtonVariant.Success, _confirm);
+        AppButtonStyler.Apply(AppButtonVariant.Secondary, search, all, filter, _invoice);
         layout.Controls.Add(Row(_id, search, all, _confirm, _invoice));
         layout.Controls.Add(_summary);
         layout.Controls.Add(Row(Caption("Số tiền (₫)"), _amount, _method, _collect));
@@ -81,7 +85,7 @@ public class PaymentsControl : UserControl
         {
             if (_booking == null) return;
             string prompt = $"Xác nhận đặt phòng cho đơn #{_booking.BookingId} của {_booking.Customer?.FullName}?";
-            if (MessageBox.Show(this, prompt, "Xác nhận đặt phòng", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (!AppNotification.Confirm(this, prompt, "Xác nhận đặt phòng"))
                 return;
             try
             {
@@ -89,7 +93,7 @@ public class PaymentsControl : UserControl
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Xác nhận đặt phòng");
+                AppNotification.ShowError(this, ex.Message, "Xác nhận đặt phòng");
             }
             Reload();
         };
