@@ -374,7 +374,10 @@ namespace HotelBookingManagement.Forms
 
                 if (result != null && result.BookingId > 0)
                 {
-                    MessageBox.Show($"Tạo Booking thành công!\nMã đơn: #{result.BookingId}\nTổng tiền: {result.TotalAmount:N0} VNĐ", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppNotification.ShowSuccess(
+                        this,
+                        $"Mã đơn: #{result.BookingId}  •  Tổng tiền: {result.TotalAmount:N0} VNĐ",
+                        "Tạo Booking thành công");
 
                     _currentCustomerId = -1;
                     _currentCustomer = null;
@@ -386,12 +389,12 @@ namespace HotelBookingManagement.Forms
                 }
                 else
                 {
-                    MessageBox.Show("Lưu dữ liệu thất bại, vui lòng kiểm tra lại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppNotification.ShowError(this, "Lưu dữ liệu thất bại. Vui lòng kiểm tra lại thông tin và thử lại.", "Lỗi tạo đặt phòng");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi tạo đặt phòng: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppNotification.ShowError(this, $"Lỗi khi tạo đặt phòng: {ex.Message}\nVui lòng kiểm tra dữ liệu và thử lại.", "Lỗi tạo đặt phòng");
             }
         }
 

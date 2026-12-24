@@ -348,7 +348,8 @@ namespace HotelBookingManagement.Forms
                 ? "Đơn đặt phòng sẽ chuyển sang COMPLETED; phòng đang sử dụng chuyển sang CLEANING và phòng đang bảo trì giữ nguyên MAINTENANCE."
                 : "Đơn đặt phòng sẽ chuyển sang COMPLETED và các phòng trên sẽ chuyển sang Đang dọn (CLEANING).";
 
-            var confirm = MessageBox.Show(
+            if (!AppNotification.Confirm(
+                this,
                 $"Xác nhận trả phòng cho đơn #{_currentBooking.BookingId}?\n" +
                 $"• Khách hàng: {_currentBooking.Customer?.FullName}\n" +
                 $"• Phòng trả: {roomList}\n" +
@@ -356,11 +357,7 @@ namespace HotelBookingManagement.Forms
                 $"• Tổng hóa đơn cuối kỳ: {finalTotal:#,0.##} ₫\n" +
                 $"• Thu thêm khi trả phòng: {remaining:#,0.##} ₫ ({cmbPaymentMethod.Text})\n\n" +
                 roomStatusNote,
-                "Xác nhận trả phòng (Check-out)",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirm != DialogResult.Yes)
+                "Xác nhận trả phòng (Check-out)"))
                 return;
 
             try
@@ -369,23 +366,26 @@ namespace HotelBookingManagement.Forms
                 if (success)
                 {
                     CheckOutSucceeded = true;
-                    var showInvoice = MessageBox.Show(
+                    AppNotification.ShowSuccess(
+                        Owner ?? this,
+                        $"Đơn #{_currentBooking.BookingId} • Tổng hóa đơn: {finalTotal:#,0.##} ₫.",
+                        "Trả phòng thành công");
+                    if (AppNotification.Confirm(
+                        this,
                         $"Trả phòng thành công cho đơn #{_currentBooking.BookingId}!\n" +
                         $"Tổng hóa đơn: {finalTotal:#,0.##} ₫.\n" +
                         roomStatusNote + "\n\nBạn có muốn xem hóa đơn?",
-                        "Check-out thành công",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Information);
-                    if (showInvoice == DialogResult.Yes)
+                        "Xem hóa đơn"))
+                    {
                         FrmInvoice.Open(this, _currentBooking.BookingId);
+                    }
                     DialogResult = DialogResult.OK;
                     Close();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể hoàn tất trả phòng:\n{ex.Message}",
-                    "Lỗi trả phòng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppNotification.ShowWarning(this, $"Không thể hoàn tất trả phòng:\n{ex.Message}", "Lỗi trả phòng");
                 LoadSpecificBooking(_currentBooking.BookingId);
             }
         }

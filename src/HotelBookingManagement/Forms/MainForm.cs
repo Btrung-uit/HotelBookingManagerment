@@ -423,6 +423,22 @@ namespace HotelBookingManagement.Forms
 
             // Nạp dữ liệu thống kê ban đầu cho Dashboard
             ShowDashboard();
+
+            // Hiển thị lời chào dạng toast sau khi MainForm đã sẵn sàng để người dùng có thời gian đọc
+            if (UserSession.IsLoggedIn)
+            {
+                Shown += OnMainFormShownShowGreeting;
+            }
+        }
+
+        private void OnMainFormShownShowGreeting(object? sender, EventArgs e)
+        {
+            Shown -= OnMainFormShownShowGreeting;
+            if (!UserSession.IsLoggedIn) return;
+            AppNotification.ShowSuccess(
+                this,
+                $"Xin chào {UserSession.CurrentUser?.FullName} ({UserSession.CurrentUser?.Role})!",
+                "Đăng nhập thành công");
         }
 
         // Nạp số liệu thống kê thật từ database lên Dashboard (KPI + DASH02 + DASH03)

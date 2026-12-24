@@ -262,17 +262,14 @@ namespace HotelBookingManagement.Forms
                 return;
 
             string roomList = string.Join(", ", _currentBooking.BookingDetails.Select(d => d.Room?.RoomNumber ?? d.RoomId.ToString()));
-            var confirm = MessageBox.Show(
+            if (!AppNotification.Confirm(
+                this,
                 $"Xác nhận nhận phòng cho đơn #{_currentBooking.BookingId}?\n" +
                 $"• Khách hàng: {_currentBooking.Customer?.FullName}\n" +
                 $"• Phòng bàn giao: {roomList}\n" +
                 $"• Giờ nhận thực tế: {dtpActualCheckIn.Value:dd/MM/yyyy HH:mm}\n\n" +
                 "Trạng thái các phòng trên sẽ chuyển sang Đang sử dụng (OCCUPIED).",
-                "Xác nhận nhận phòng (Check-in)",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirm != DialogResult.Yes)
+                "Xác nhận nhận phòng (Check-in)"))
                 return;
 
             try
@@ -281,19 +278,17 @@ namespace HotelBookingManagement.Forms
                 if (success)
                 {
                     CheckInSucceeded = true;
-                    MessageBox.Show(
-                        $"Nhận phòng thành công cho đơn #{_currentBooking.BookingId}!\nCác phòng [{roomList}] đã chuyển sang trạng thái Đang sử dụng.",
-                        "Check-in thành công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    AppNotification.ShowSuccess(
+                        Owner ?? this,
+                        $"Đơn #{_currentBooking.BookingId} • Phòng [{roomList}] đã chuyển sang Đang sử dụng.",
+                        "Nhận phòng thành công");
                     DialogResult = DialogResult.OK;
                     Close();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể hoàn tất nhận phòng:\n{ex.Message}",
-                    "Lỗi nhận phòng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppNotification.ShowWarning(this, $"Không thể hoàn tất nhận phòng:\n{ex.Message}", "Lỗi nhận phòng");
                 LoadSpecificBooking(_currentBooking.BookingId);
             }
         }
