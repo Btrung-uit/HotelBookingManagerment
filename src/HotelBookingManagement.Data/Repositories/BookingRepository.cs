@@ -223,6 +223,7 @@ public class BookingRepository : IBookingRepository
             throw new ArgumentException("Không xác định được nhân viên tạo đơn đặt phòng!", nameof(booking));
         }
 
+        bool requiresReadyRoom = booking.CheckInDate.Date == DateTime.Today;
         using var connection = DatabaseConnection.GetConnection();
         connection.Open();
         using var transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted);
@@ -260,10 +261,7 @@ public class BookingRepository : IBookingRepository
                     roomStatus = reader.GetString(1).Trim().ToUpperInvariant();
                 }
 
-                if (roomStatus == "MAINTENANCE" || roomStatus == "OCCUPIED")
-                {
-                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang ở trạng thái {roomStatus}, không thể đặt!");
-                }
+                EnsureRoomCanBeBooked(roomNumber, roomStatus, requiresReadyRoom);
 
                 using (var cmdOverlap = new SqlCommand(overlapSql, connection, transaction))
                 {
@@ -332,6 +330,7 @@ public class BookingRepository : IBookingRepository
         if (newBooking.CreatedBy <= 0)
             throw new InvalidOperationException("Không xác định được nhân viên tạo đơn đặt phòng!");
 
+        bool requiresReadyRoom = newBooking.CheckInDate.Date == DateTime.Today;
         var distinctRoomIds = selectedRoomIds.Distinct().OrderBy(id => id).ToList();
 
         using var conn = DatabaseConnection.GetConnection();
@@ -378,10 +377,7 @@ public class BookingRepository : IBookingRepository
                     pricePerNight = reader.GetDecimal(2);
                 }
 
-                if (roomStatus == "MAINTENANCE" || roomStatus == "OCCUPIED")
-                {
-                    throw new InvalidOperationException($"Phòng {roomNumber} hiện đang ở trạng thái {roomStatus}, không thể đặt!");
-                }
+                EnsureRoomCanBeBooked(roomNumber, roomStatus, requiresReadyRoom);
 
                 using (var cmdOverlap = new SqlCommand(overlapCheckQuery, conn, transaction))
                 {
@@ -449,6 +445,19 @@ public class BookingRepository : IBookingRepository
         {
             transaction.Rollback();
             throw;
+        }
+    }
+
+    private static void EnsureRoomCanBeBooked(string roomNumber, string roomStatus, bool requiresReadyRoom)
+    {
+        if (requiresReadyRoom && roomStatus != "AVAILABLE")
+        {
+            throw new InvalidOperationException($"Phòng {roomNumber} chưa sẵn sàng bàn giao hôm nay ({roomStatus}). Vui lòng kiểm tra lại danh sách và chọn phòng khác.");
+        }
+
+        if (roomStatus is "MAINTENANCE" or "OCCUPIED")
+        {
+            throw new InvalidOperationException($"Phòng {roomNumber} hiện đang ở trạng thái {roomStatus}, không thể đặt!");
         }
     }
 

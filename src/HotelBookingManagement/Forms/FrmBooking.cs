@@ -243,7 +243,10 @@ namespace HotelBookingManagement.Forms
 
             if (dgvDanhSachPhong.Rows.Count == 0)
             {
-                MessageBox.Show("Rất tiếc, không còn phòng trống nào trong khoảng thời gian này!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string message = dtpCheckIn.Value.Date == DateTime.Today
+                    ? "Không có phòng sẵn sàng bàn giao hôm nay cho khoảng ngày đã chọn."
+                    : "Rất tiếc, không còn phòng trống nào trong khoảng thời gian này!";
+                AppNotification.ShowInfo(this, message);
             }
         }
         private void btnTaoBooking_Click(object sender, EventArgs e)

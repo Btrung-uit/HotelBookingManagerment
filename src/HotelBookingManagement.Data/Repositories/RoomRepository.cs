@@ -116,6 +116,7 @@ public class RoomRepository : IRoomRepository
 			FROM dbo.Rooms r
 			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
 			WHERE r.Status NOT IN ('MAINTENANCE', 'OCCUPIED')
+			  AND (@RequiresReadyRoom = 0 OR r.Status = 'AVAILABLE')
 			  AND (@RoomTypeId IS NULL OR r.RoomTypeId = @RoomTypeId)
 			  AND r.RoomId NOT IN (
 			      SELECT bd.RoomId
@@ -132,6 +133,7 @@ public class RoomRepository : IRoomRepository
 
 		command.Parameters.Add("@CheckIn", SqlDbType.DateTime2).Value = checkIn;
 		command.Parameters.Add("@CheckOut", SqlDbType.DateTime2).Value = checkOut;
+		command.Parameters.Add("@RequiresReadyRoom", SqlDbType.Bit).Value = checkIn.Date == DateTime.Today;
 		command.Parameters.Add("@RoomTypeId", SqlDbType.Int).Value = (object?)roomTypeId ?? DBNull.Value;
 
 		connection.Open();
