@@ -8,8 +8,8 @@ namespace HotelBookingManagement.Controls;
 public class PaymentsControl : UserControl
 {
     private readonly PaymentService _service = new();
-    private readonly TextBox _id = new() { Width = 120, PlaceholderText = "Mã booking" };
-    private readonly Label _summary = new() { AutoSize = true, Padding = new Padding(6, 12, 6, 12) };
+    private readonly TextBox _id = new() { Width = 120, PlaceholderText = "Mã đơn", AccessibleName = "Mã đơn đặt phòng" };
+    private readonly Label _summary = new() { AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(12, 6, 8, 8) };
     private readonly NumericUpDown _amount = new()
     {
         ThousandsSeparator = true, DecimalPlaces = 2, Maximum = 9999999999999999.99m, Width = 175
@@ -33,7 +33,6 @@ public class PaymentsControl : UserControl
     {
         Font = new Font("Segoe UI", 10);
         BackColor = Color.White;
-        Padding = new Padding(16);
         AutoScroll = true;
         _method.Items.AddRange(["Tiền mặt", "Chuyển khoản", "Thẻ"]);
         _method.SelectedIndex = 0;
@@ -42,7 +41,7 @@ public class PaymentsControl : UserControl
         var filter = ActionButton("Lọc lịch sử");
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, MinimumSize = new Size(620, 385)
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (int i = 0; i < 4; i++)
@@ -52,10 +51,10 @@ public class PaymentsControl : UserControl
         AppButtonStyler.Apply(_collect, AppButtonVariant.Primary);
         AppButtonStyler.Apply(AppButtonVariant.Success, _confirm);
         AppButtonStyler.Apply(AppButtonVariant.Secondary, search, all, filter, _invoice);
-        layout.Controls.Add(Row(_id, search, all, _confirm, _invoice));
+        layout.Controls.Add(AppToolbar.Create(_id, search, all, _confirm, _invoice));
         layout.Controls.Add(_summary);
-        layout.Controls.Add(Row(Caption("Số tiền (₫)"), _amount, _method, _collect));
-        layout.Controls.Add(Row(Caption("Từ"), _from, Caption("Đến"), _to, filter));
+        layout.Controls.Add(AppToolbar.Create(Caption("Số tiền (₫)"), _amount, _method, _collect));
+        layout.Controls.Add(AppToolbar.Create(Caption("Từ"), _from, Caption("Đến"), _to, filter));
         layout.Controls.Add(_grid);
         Controls.Add(layout);
         AppFormStyler.ApplyControlDefaults(this);
@@ -78,8 +77,22 @@ public class PaymentsControl : UserControl
         _grid.CellDoubleClick += (_, args) =>
         {
             if (args.RowIndex < 0) return;
-            _id.Text = _grid.Rows[args.RowIndex].Cells["Booking"].Value?.ToString() ?? "";
-            Reload();
+            string id = _grid.Rows[args.RowIndex].Cells["Booking"].Value?.ToString() ?? "";
+            BeginInvoke(() =>
+            {
+                if (IsDisposed || !Visible) return;
+                _id.Text = id;
+                Reload();
+            });
+        };
+        _grid.CellFormatting += (_, args) =>
+        {
+            if (args.RowIndex < 0 || _grid.Columns[args.ColumnIndex].DataPropertyName != "TrạngThái" ||
+                args.Value is not string status)
+                return;
+
+            args.Value = StatusCellStyler.FormatPayment(args.CellStyle, status);
+            args.FormattingApplied = true;
         };
         _confirm.Click += (_, _) =>
         {
@@ -105,13 +118,6 @@ public class PaymentsControl : UserControl
         ClearSelection();
     }
 
-    private static FlowLayoutPanel Row(params Control[] controls)
-    {
-        var row = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
-        row.Controls.AddRange(controls);
-        return row;
-    }
-
     private static Label Caption(string text) => new() { Text = text, AutoSize = true, Padding = new Padding(0, 5, 0, 0) };
 
     private static Button ActionButton(string text) => new()
@@ -132,7 +138,7 @@ public class PaymentsControl : UserControl
         _booking = null;
         _amount.Value = 0;
         _collect.Enabled = _invoice.Enabled = _amount.Enabled = _method.Enabled = false;
-        _summary.Text = "Nhập mã booking hoặc nhấp đúp vào giao dịch để xem chi tiết.";
+        _summary.Text = "Nhập mã đơn hoặc nhấp đúp vào một giao dịch để xem chi tiết.";
     }
 
     public void Reload()
@@ -144,14 +150,17 @@ public class PaymentsControl : UserControl
             if (!string.IsNullOrWhiteSpace(_id.Text))
             {
                 if (!int.TryParse(_id.Text.Trim().TrimStart('#'), out int id) || id <= 0)
-                    throw new InvalidOperationException("Mã booking phải là số nguyên dương.");
+                    throw new InvalidOperationException("Mã đơn phải là số nguyên dương.");
                 _booking = _service.Find(id);
                 decimal paid = PaymentService.Paid(_booking);
                 decimal balance = _booking.TotalAmount - paid;
                 string status = balance < 0 ? "Thu dư" : balance == 0 ? "Đã thanh toán" :
                     paid > 0 ? "Thanh toán một phần" : "Chưa thanh toán";
-                _summary.Text = $"#{id}   ·   {_booking.Customer?.FullName}   ·   {_booking.Status}   ·   {status}\n" +
-                    $"Tổng  {_booking.TotalAmount:N2} ₫     Đã thu  {paid:N2} ₫     Còn lại  {balance:N2} ₫";
+                string bookingStatus = BookingStatusText.Format(_booking.Status);
+                _summary.Text = $"#{id}   ·   {_booking.Customer?.FullName}   ·   {bookingStatus}";
+                _summary.Text += _booking.Status == "CANCELLED"
+                    ? $"\nĐã hoàn  {_booking.Payments.Where(p => p.Status == "REFUNDED").Sum(p => p.Amount):N2} ₫"
+                    : $"   ·   {status}\nTổng  {_booking.TotalAmount:N2} ₫     Đã thu  {paid:N2} ₫     Còn lại  {balance:N2} ₫";
                 _confirm.Visible = _booking.Status == "PENDING";
                 _invoice.Enabled = _booking.Status == "COMPLETED";
                 _collect.Enabled = _amount.Enabled = _method.Enabled =
@@ -166,8 +175,11 @@ public class PaymentsControl : UserControl
                 Tiền = p.Amount, HìnhThức = FrmInvoice.MethodName(p.PaymentMethod), TrạngThái = p.Status
             }).ToList();
             _grid.Columns["Ngày"]!.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+            _grid.Columns["Ngày"]!.HeaderText = "Ngày thanh toán";
+            _grid.Columns["Booking"]!.HeaderText = "Mã đơn";
             _grid.Columns["Ngày"]!.FillWeight = 190;
             _grid.Columns["Tiền"]!.DefaultCellStyle.Format = "N2";
+            _grid.Columns["Tiền"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             _grid.Columns["Tiền"]!.HeaderText = "Số tiền (₫)";
             _grid.Columns["Tiền"]!.FillWeight = 150;
             _grid.Columns["HìnhThức"]!.HeaderText = "Hình thức";

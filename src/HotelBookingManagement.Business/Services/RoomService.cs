@@ -159,7 +159,7 @@ public class RoomService : IRoomService
 			throw new InvalidOperationException($"Không tìm thấy phòng có mã #{room.RoomId} để cập nhật.");
 		}
 
-		// Bảo toàn trạng thái hiện tại của phòng; không cập nhật Status trong thao tác sửa thông tin phòng (chỉ đổi qua UpdateRoomStatus)
+		// Bảo toàn trạng thái phòng khi sửa thông tin. Các thao tác trạng thái đi qua ApplyStatusAction.
 		room.Status = existing.Status;
 
 		ValidateRoom(room, isUpdate: true);
@@ -251,41 +251,33 @@ public class RoomService : IRoomService
 
 	#region ROOM03 - Quản lý Trạng thái phòng (Room Status Management & Transition)
 
-	public bool UpdateRoomStatus(int roomId, string newStatus)
+	public bool CanApplyStatusAction(string currentStatus, RoomStatusAction action) => action switch
+	{
+		RoomStatusAction.FinishCleaning => currentStatus == "CLEANING",
+		RoomStatusAction.ReportMaintenance => currentStatus is "AVAILABLE" or "RESERVED" or "OCCUPIED" or "CLEANING",
+		RoomStatusAction.FinishMaintenance => currentStatus == "MAINTENANCE",
+		_ => false
+	};
+
+	public bool ApplyStatusAction(int roomId, string expectedStatus, RoomStatusAction action, string? maintenanceNote = null)
 	{
 		if (roomId <= 0)
 		{
 			throw new ArgumentException("Mã phòng không hợp lệ.");
 		}
 
-		if (string.IsNullOrWhiteSpace(newStatus))
-		{
-			throw new ArgumentException("Trạng thái phòng mới không được để trống.");
-		}
+		if (!CanApplyStatusAction(expectedStatus, action))
+			throw new InvalidOperationException("Thao tác này không phù hợp với trạng thái của phòng.");
 
-		newStatus = newStatus.Trim().ToUpperInvariant();
-		if (!ValidStatuses.Contains(newStatus))
-		{
-			throw new ArgumentException($"Trạng thái '{newStatus}' không hợp lệ.");
-		}
+		bool reportingMaintenance = action == RoomStatusAction.ReportMaintenance;
+		string? note = reportingMaintenance && !string.IsNullOrWhiteSpace(maintenanceNote)
+			? maintenanceNote.Trim()
+			: null;
+		if (note?.Length > 255)
+			throw new ArgumentException("Lý do bảo trì tối đa 255 ký tự.");
 
-		var currentRoom = _roomRepository.GetById(roomId);
-		if (currentRoom == null)
-		{
-			throw new InvalidOperationException($"Không tìm thấy phòng có mã #{roomId}.");
-		}
-
-		if (string.Equals(currentRoom.Status, newStatus, StringComparison.OrdinalIgnoreCase))
-		{
-			return true; // Trạng thái đã trùng khớp, không cần cập nhật
-		}
-
-		if (!ValidateStatusTransition(currentRoom.Status, newStatus, out string errorMessage))
-		{
-			throw new InvalidOperationException(errorMessage);
-		}
-
-		return _roomRepository.UpdateStatus(roomId, newStatus);
+		string newStatus = reportingMaintenance ? "MAINTENANCE" : "AVAILABLE";
+		return _roomRepository.UpdateStatus(roomId, expectedStatus, newStatus, note);
 	}
 
 	public bool ValidateStatusTransition(string currentStatus, string newStatus, out string errorMessage)
@@ -375,6 +367,7 @@ public class RoomService : IRoomService
 		return allRooms.Where(r =>
 			r.RoomNumber.Contains(term, StringComparison.OrdinalIgnoreCase) ||
 			(r.Description != null && r.Description.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+			(r.StatusNote != null && r.StatusNote.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
 			(r.RoomType != null && r.RoomType.Name.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
 			r.Status.Contains(term, StringComparison.OrdinalIgnoreCase));
 	}

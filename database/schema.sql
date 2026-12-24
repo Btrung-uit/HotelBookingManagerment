@@ -68,6 +68,7 @@ create table dbo.Rooms
     Floor int not null,
     Status varchar(20) not null constraint DF_Rooms_Status default 'AVAILABLE',
     Description nvarchar(255) null,
+    StatusNote nvarchar(255) null,
 
     constraint PK_Rooms primary key clustered (RoomId),
     constraint UQ_Rooms_RoomNumber unique (RoomNumber),

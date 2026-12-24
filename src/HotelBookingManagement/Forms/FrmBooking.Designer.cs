@@ -37,6 +37,9 @@
             txtHoTen = new TextBox();
             label1 = new Label();
             groupBox2 = new GroupBox();
+            lblCheckIn = new Label();
+            lblCheckOut = new Label();
+            lblRoomType = new Label();
             dtpCheckOut = new DateTimePicker();
             btnKiemTraPhong = new Button();
             cmbLoaiPhong = new ComboBox();
@@ -59,40 +62,40 @@
             groupBox1.Controls.Add(btnChonKhachCu);
             groupBox1.Controls.Add(txtHoTen);
             groupBox1.Controls.Add(label1);
-            groupBox1.Location = new Point(22, 48);
+            groupBox1.Location = new Point(22, 16);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(354, 214);
+            groupBox1.Size = new Size(368, 216);
             groupBox1.TabIndex = 0;
             groupBox1.TabStop = false;
-            groupBox1.Text = "Thông tin Khách hàng";
+            groupBox1.Text = "Thông tin khách hàng";
             // 
             // txtCCCD
             // 
-            txtCCCD.Location = new Point(16, 143);
+            txtCCCD.Location = new Point(14, 141);
             txtCCCD.Name = "txtCCCD";
-            txtCCCD.Size = new Size(199, 23);
+            txtCCCD.Size = new Size(338, 23);
             txtCCCD.TabIndex = 6;
             // 
             // txtSDT
             // 
-            txtSDT.Location = new Point(16, 94);
+            txtSDT.Location = new Point(14, 91);
             txtSDT.Name = "txtSDT";
-            txtSDT.Size = new Size(199, 23);
+            txtSDT.Size = new Size(338, 23);
             txtSDT.TabIndex = 5;
             // 
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(15, 122);
+            label3.Location = new Point(14, 122);
             label3.Name = "label3";
             label3.Size = new Size(80, 15);
             label3.TabIndex = 4;
-            label3.Text = "CCCD/CMND";
+            label3.Text = "CCCD / Hộ chiếu";
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(16, 78);
+            label2.Location = new Point(14, 72);
             label2.Name = "label2";
             label2.Size = new Size(76, 15);
             label2.TabIndex = 3;
@@ -100,25 +103,25 @@
             // 
             // btnChonKhachCu
             // 
-            btnChonKhachCu.Location = new Point(216, 175);
+            btnChonKhachCu.Location = new Point(214, 174);
             btnChonKhachCu.Name = "btnChonKhachCu";
-            btnChonKhachCu.Size = new Size(118, 23);
-            btnChonKhachCu.TabIndex = 2;
-            btnChonKhachCu.Text = "Chọn Khách Cũ";
+            btnChonKhachCu.Size = new Size(138, 28);
+            btnChonKhachCu.TabIndex = 7;
+            btnChonKhachCu.Text = "Tìm khách đã lưu";
             btnChonKhachCu.UseVisualStyleBackColor = true;
             btnChonKhachCu.Click += btnChonKhachCu_Click;
             // 
             // txtHoTen
             // 
-            txtHoTen.Location = new Point(15, 47);
+            txtHoTen.Location = new Point(14, 41);
             txtHoTen.Name = "txtHoTen";
-            txtHoTen.Size = new Size(200, 23);
+            txtHoTen.Size = new Size(338, 23);
             txtHoTen.TabIndex = 1;
             // 
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(15, 29);
+            label1.Location = new Point(14, 22);
             label1.Name = "label1";
             label1.Size = new Size(43, 15);
             label1.TabIndex = 0;
@@ -130,81 +133,109 @@
             groupBox2.Controls.Add(btnKiemTraPhong);
             groupBox2.Controls.Add(cmbLoaiPhong);
             groupBox2.Controls.Add(dtpCheckIn);
-            groupBox2.Location = new Point(411, 48);
+            groupBox2.Controls.Add(lblCheckIn);
+            groupBox2.Controls.Add(lblCheckOut);
+            groupBox2.Controls.Add(lblRoomType);
+            groupBox2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            groupBox2.Location = new Point(410, 16);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(365, 214);
+            groupBox2.Size = new Size(368, 216);
             groupBox2.TabIndex = 1;
             groupBox2.TabStop = false;
-            groupBox2.Text = "Thông tin Đặt phòng";
+            groupBox2.Text = "Lịch lưu trú";
+            //
+            // Labels for the stay dates and room type
+            //
+            lblCheckIn.AutoSize = true;
+            lblCheckIn.Location = new Point(14, 22);
+            lblCheckIn.Text = "Ngày nhận phòng";
+            lblCheckOut.AutoSize = true;
+            lblCheckOut.Location = new Point(14, 72);
+            lblCheckOut.Text = "Ngày trả phòng";
+            lblRoomType.AutoSize = true;
+            lblRoomType.Location = new Point(14, 122);
+            lblRoomType.Text = "Loại phòng";
             // 
             // dtpCheckOut
             // 
-            dtpCheckOut.Location = new Point(14, 78);
+            dtpCheckOut.Location = new Point(14, 91);
             dtpCheckOut.Name = "dtpCheckOut";
-            dtpCheckOut.Size = new Size(200, 23);
-            dtpCheckOut.TabIndex = 3;
+            dtpCheckOut.Size = new Size(338, 23);
+            dtpCheckOut.TabIndex = 1;
+            dtpCheckOut.Format = DateTimePickerFormat.Custom;
+            dtpCheckOut.CustomFormat = "dd/MM/yyyy";
+            dtpCheckOut.AccessibleName = "Ngày trả phòng";
             // 
             // btnKiemTraPhong
             // 
-            btnKiemTraPhong.Location = new Point(213, 175);
+            btnKiemTraPhong.Location = new Point(214, 174);
             btnKiemTraPhong.Name = "btnKiemTraPhong";
-            btnKiemTraPhong.Size = new Size(137, 23);
-            btnKiemTraPhong.TabIndex = 2;
-            btnKiemTraPhong.Text = "Kiểm Tra Phòng Trống";
+            btnKiemTraPhong.Size = new Size(138, 28);
+            btnKiemTraPhong.TabIndex = 3;
+            btnKiemTraPhong.Text = "Tìm phòng trống";
             btnKiemTraPhong.UseVisualStyleBackColor = true;
             btnKiemTraPhong.Click += btnKiemTraPhong_Click;
             // 
             // cmbLoaiPhong
             // 
             cmbLoaiPhong.FormattingEnabled = true;
-            cmbLoaiPhong.Location = new Point(14, 119);
+            cmbLoaiPhong.Location = new Point(14, 141);
             cmbLoaiPhong.Name = "cmbLoaiPhong";
-            cmbLoaiPhong.Size = new Size(121, 23);
-            cmbLoaiPhong.TabIndex = 1;
+            cmbLoaiPhong.Size = new Size(338, 23);
+            cmbLoaiPhong.TabIndex = 2;
+            cmbLoaiPhong.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbLoaiPhong.AccessibleName = "Loại phòng";
             // 
             // dtpCheckIn
             // 
-            dtpCheckIn.Location = new Point(14, 37);
+            dtpCheckIn.Location = new Point(14, 41);
             dtpCheckIn.Name = "dtpCheckIn";
-            dtpCheckIn.Size = new Size(200, 23);
+            dtpCheckIn.Size = new Size(338, 23);
             dtpCheckIn.TabIndex = 0;
+            dtpCheckIn.Format = DateTimePickerFormat.Custom;
+            dtpCheckIn.CustomFormat = "dd/MM/yyyy";
+            dtpCheckIn.AccessibleName = "Ngày nhận phòng";
             // 
             // dgvDanhSachPhong
             // 
             dgvDanhSachPhong.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvDanhSachPhong.Location = new Point(22, 287);
+            dgvDanhSachPhong.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvDanhSachPhong.Location = new Point(22, 246);
             dgvDanhSachPhong.Name = "dgvDanhSachPhong";
-            dgvDanhSachPhong.Size = new Size(354, 139);
+            dgvDanhSachPhong.Size = new Size(756, 174);
             dgvDanhSachPhong.TabIndex = 2;
             dgvDanhSachPhong.CellContentClick += dgvDanhSachPhong_CellContentClick;
             // 
             // btnTaoBooking
             // 
-            btnTaoBooking.Location = new Point(471, 377);
+            btnTaoBooking.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnTaoBooking.Location = new Point(650, 434);
             btnTaoBooking.Name = "btnTaoBooking";
-            btnTaoBooking.Size = new Size(96, 23);
+            btnTaoBooking.Size = new Size(128, 30);
             btnTaoBooking.TabIndex = 4;
-            btnTaoBooking.Text = "Tạo Booking";
+            btnTaoBooking.Text = "Tạo đặt phòng";
             btnTaoBooking.UseVisualStyleBackColor = true;
             btnTaoBooking.Click += btnTaoBooking_Click;
             // 
             // btnHuy
             // 
-            btnHuy.Location = new Point(651, 377);
+            btnHuy.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnHuy.Location = new Point(544, 434);
             btnHuy.Name = "btnHuy";
-            btnHuy.Size = new Size(75, 23);
+            btnHuy.Size = new Size(94, 30);
             btnHuy.TabIndex = 5;
-            btnHuy.Text = "Hủy";
+            btnHuy.Text = "Đóng";
             btnHuy.UseVisualStyleBackColor = true;
             btnHuy.Click += btnHuy_Click;
             // 
             // lblUocTinhGia
             // 
-            lblUocTinhGia.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblUocTinhGia.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblUocTinhGia.AutoEllipsis = true;
-            lblUocTinhGia.Location = new Point(411, 344);
+            lblUocTinhGia.Location = new Point(22, 434);
             lblUocTinhGia.Name = "lblUocTinhGia";
-            lblUocTinhGia.Size = new Size(365, 23);
+            lblUocTinhGia.Size = new Size(510, 30);
+            lblUocTinhGia.TextAlign = ContentAlignment.MiddleLeft;
             lblUocTinhGia.TabIndex = 6;
             lblUocTinhGia.Text = "Ước tính giá: 0 VNĐ";
             // 
@@ -212,16 +243,20 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(800, 480);
+            MinimumSize = new Size(816, 500);
             Controls.Add(lblUocTinhGia);
             Controls.Add(btnHuy);
             Controls.Add(btnTaoBooking);
             Controls.Add(dgvDanhSachPhong);
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "FrmBooking";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "FrmBooking";
+            Text = "Tạo đặt phòng";
             Load += FrmBooking_Load;
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
@@ -238,6 +273,9 @@
         private Label label1;
         private Button btnChonKhachCu;
         private GroupBox groupBox2;
+        private Label lblCheckIn;
+        private Label lblCheckOut;
+        private Label lblRoomType;
         private Button btnKiemTraPhong;
         private ComboBox cmbLoaiPhong;
         private DateTimePicker dtpCheckIn;

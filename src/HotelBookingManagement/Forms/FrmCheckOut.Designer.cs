@@ -94,7 +94,7 @@ namespace HotelBookingManagement.Forms
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(345, 28);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "TRẢ PHÒNG & THANH TOÁN (CHECK-OUT)";
+            lblTitle.Text = "Trả phòng và thanh toán";
 
             // lblSubtitle
             lblSubtitle.AutoSize = true;
@@ -284,7 +284,7 @@ namespace HotelBookingManagement.Forms
             lblPlannedDatesTitle.Name = "lblPlannedDatesTitle";
             lblPlannedDatesTitle.Size = new Size(118, 17);
             lblPlannedDatesTitle.TabIndex = 9;
-            lblPlannedDatesTitle.Text = "Lịch đặt ban đầu:";
+            lblPlannedDatesTitle.Text = "Giờ nhận phòng:";
 
             lblPlannedDatesValue.AutoSize = true;
             lblPlannedDatesValue.Font = new Font("Segoe UI", 10F);

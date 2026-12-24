@@ -248,7 +248,7 @@ public class CustomerServiceTests
 		public IEnumerable<Booking> GetByDateRange(DateTime startDate, DateTime endDate) => _bookings;
 		public int CreateBookingWithDetails(Booking booking, IEnumerable<BookingDetail> details) => 1;
 		public bool UpdateStatus(int bookingId, string newStatus) => true;
-		public bool CancelBooking(int bookingId) => true;
+		public bool CancelBooking(int bookingId, decimal confirmedRefund) => true;
 		public bool IsRoomAvailable(int roomId, DateTime checkIn, DateTime checkOut, int? excludeBookingId = null) => true;
 		public IEnumerable<BookingDetail> GetBookingDetails(int bookingId) => Enumerable.Empty<BookingDetail>();
 		public bool HasOverlappingBooking(int roomId, DateTime checkInDate, DateTime checkOutDate, int? excludeBookingId = null) => false;

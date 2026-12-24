@@ -119,7 +119,7 @@ public class CheckInRepository : ICheckInRepository
 
             const string updateRoomSql = @"
                 UPDATE dbo.Rooms
-                SET Status = 'OCCUPIED'
+                SET Status = 'OCCUPIED', StatusNote = NULL
                 WHERE RoomId = @RoomId;";
 
             foreach (int roomId in roomIds)
@@ -278,7 +278,7 @@ public class CheckInRepository : ICheckInRepository
 
             const string updateRoomSql = @"
                 UPDATE dbo.Rooms
-                SET Status = 'CLEANING'
+                SET Status = 'CLEANING', StatusNote = NULL
                 WHERE RoomId = @RoomId
                   AND Status = 'OCCUPIED';";
 

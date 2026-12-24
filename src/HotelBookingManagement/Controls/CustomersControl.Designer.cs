@@ -24,10 +24,6 @@ namespace HotelBookingManagement.Controls
 			DataGridViewCellStyle dgvDefaultStyle = new DataGridViewCellStyle();
 			DataGridViewCellStyle dgvAltStyle = new DataGridViewCellStyle();
 
-			panelTopHeader = new Panel();
-			lblHeader = new Label();
-			lblSub = new Label();
-
 			panelMainContent = new Panel();
 			panelLeftForm = new Panel();
 			grpCustomerInfo = new GroupBox();
@@ -56,8 +52,7 @@ namespace HotelBookingManagement.Controls
 
 			panelRightGrid = new Panel();
 			grpCustomerList = new GroupBox();
-			panelSearchHeader = new Panel();
-			lblSearch = new Label();
+			panelSearchHeader = new FlowLayoutPanel();
 			txtSearch = new TextBox();
 			btnSearch = new Button();
 			btnRefresh = new Button();
@@ -74,7 +69,6 @@ namespace HotelBookingManagement.Controls
 			colAddress = new DataGridViewTextBoxColumn();
 			colCreatedAt = new DataGridViewTextBoxColumn();
 
-			panelTopHeader.SuspendLayout();
 			panelMainContent.SuspendLayout();
 			panelLeftForm.SuspendLayout();
 			grpCustomerInfo.SuspendLayout();
@@ -86,52 +80,15 @@ namespace HotelBookingManagement.Controls
 			SuspendLayout();
 
 			//
-			// panelTopHeader
-			//
-			panelTopHeader.BackColor = Color.White;
-			panelTopHeader.Controls.Add(lblHeader);
-			panelTopHeader.Controls.Add(lblSub);
-			panelTopHeader.Dock = DockStyle.Top;
-			panelTopHeader.Location = new Point(0, 0);
-			panelTopHeader.Name = "panelTopHeader";
-			panelTopHeader.Padding = new Padding(20, 12, 20, 12);
-			panelTopHeader.Size = new Size(1100, 75);
-			panelTopHeader.TabIndex = 0;
-
-			//
-			// lblHeader
-			//
-			lblHeader.AutoSize = true;
-			lblHeader.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
-			lblHeader.ForeColor = Color.FromArgb(24, 30, 54);
-			lblHeader.Location = new Point(18, 10);
-			lblHeader.Name = "lblHeader";
-			lblHeader.Size = new Size(410, 31);
-			lblHeader.TabIndex = 0;
-			lblHeader.Text = "👥 QUẢN LÝ KHÁCH HÀNG (CUSTOMERS)";
-
-			//
-			// lblSub
-			//
-			lblSub.AutoSize = true;
-			lblSub.Font = new Font("Segoe UI", 9.5F);
-			lblSub.ForeColor = Color.FromArgb(108, 117, 125);
-			lblSub.Location = new Point(20, 43);
-			lblSub.Name = "lblSub";
-			lblSub.Size = new Size(620, 21);
-			lblSub.TabIndex = 1;
-			lblSub.Text = "Module TV02: Thêm mới, cập nhật, tra cứu thông tin khách hàng và lịch sử lưu trú";
-
-			//
 			// panelMainContent
 			//
 			panelMainContent.BackColor = Color.FromArgb(244, 246, 249);
 			panelMainContent.Controls.Add(panelRightGrid);
 			panelMainContent.Controls.Add(panelLeftForm);
 			panelMainContent.Dock = DockStyle.Fill;
-			panelMainContent.Location = new Point(0, 75);
+			panelMainContent.Location = new Point(0, 0);
 			panelMainContent.Name = "panelMainContent";
-			panelMainContent.Padding = new Padding(15);
+			panelMainContent.Padding = new Padding(0);
 			panelMainContent.Size = new Size(1100, 605);
 			panelMainContent.TabIndex = 1;
 
@@ -141,9 +98,11 @@ namespace HotelBookingManagement.Controls
 			panelLeftForm.BackColor = Color.Transparent;
 			panelLeftForm.Controls.Add(grpCustomerInfo);
 			panelLeftForm.Dock = DockStyle.Left;
+			panelLeftForm.AutoScroll = true;
+			panelLeftForm.AutoScrollMinSize = new Size(0, 575);
 			panelLeftForm.Location = new Point(15, 15);
 			panelLeftForm.Name = "panelLeftForm";
-			panelLeftForm.Size = new Size(380, 575);
+			panelLeftForm.Size = new Size(324, 575);
 			panelLeftForm.TabIndex = 0;
 
 			//
@@ -165,13 +124,13 @@ namespace HotelBookingManagement.Controls
 			grpCustomerInfo.Controls.Add(lblFullName);
 			grpCustomerInfo.Controls.Add(txtCustomerId);
 			grpCustomerInfo.Controls.Add(lblCustomerId);
-			grpCustomerInfo.Dock = DockStyle.Fill;
+			grpCustomerInfo.Dock = DockStyle.Top;
 			grpCustomerInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			grpCustomerInfo.ForeColor = Color.FromArgb(24, 30, 54);
 			grpCustomerInfo.Location = new Point(0, 0);
 			grpCustomerInfo.Name = "grpCustomerInfo";
 			grpCustomerInfo.Padding = new Padding(12);
-			grpCustomerInfo.Size = new Size(380, 575);
+			grpCustomerInfo.Size = new Size(324, 575);
 			grpCustomerInfo.TabIndex = 0;
 			grpCustomerInfo.TabStop = false;
 			grpCustomerInfo.Text = "  Thông tin khách hàng  ";
@@ -198,7 +157,7 @@ namespace HotelBookingManagement.Controls
 			txtCustomerId.Location = new Point(16, 54);
 			txtCustomerId.Name = "txtCustomerId";
 			txtCustomerId.ReadOnly = true;
-			txtCustomerId.Size = new Size(346, 29);
+			txtCustomerId.Size = new Size(285, 29);
 			txtCustomerId.TabIndex = 1;
 			txtCustomerId.Text = "(Tự động sinh)";
 
@@ -223,7 +182,7 @@ namespace HotelBookingManagement.Controls
 			txtFullName.MaxLength = 100;
 			txtFullName.Name = "txtFullName";
 			txtFullName.PlaceholderText = "Nhập họ tên đầy đủ...";
-			txtFullName.Size = new Size(346, 29);
+			txtFullName.Size = new Size(285, 29);
 			txtFullName.TabIndex = 3;
 
 			//
@@ -247,7 +206,7 @@ namespace HotelBookingManagement.Controls
 			txtPhone.MaxLength = 15;
 			txtPhone.Name = "txtPhone";
 			txtPhone.PlaceholderText = "10 đến 15 chữ số (duy nhất)...";
-			txtPhone.Size = new Size(346, 29);
+			txtPhone.Size = new Size(285, 29);
 			txtPhone.TabIndex = 5;
 
 			//
@@ -271,7 +230,7 @@ namespace HotelBookingManagement.Controls
 			txtIdentityNumber.MaxLength = 20;
 			txtIdentityNumber.Name = "txtIdentityNumber";
 			txtIdentityNumber.PlaceholderText = "Số CCCD hoặc Hộ chiếu (duy nhất)...";
-			txtIdentityNumber.Size = new Size(346, 29);
+			txtIdentityNumber.Size = new Size(285, 29);
 			txtIdentityNumber.TabIndex = 7;
 
 			//
@@ -295,7 +254,7 @@ namespace HotelBookingManagement.Controls
 			txtEmail.MaxLength = 100;
 			txtEmail.Name = "txtEmail";
 			txtEmail.PlaceholderText = "customer@example.com (tùy chọn)";
-			txtEmail.Size = new Size(346, 29);
+			txtEmail.Size = new Size(285, 29);
 			txtEmail.TabIndex = 9;
 
 			//
@@ -320,7 +279,7 @@ namespace HotelBookingManagement.Controls
 			dtpDateOfBirth.Name = "dtpDateOfBirth";
 			dtpDateOfBirth.ShowCheckBox = true;
 			dtpDateOfBirth.Checked = false;
-			dtpDateOfBirth.Size = new Size(346, 29);
+			dtpDateOfBirth.Size = new Size(285, 29);
 			dtpDateOfBirth.TabIndex = 11;
 
 			//
@@ -346,7 +305,7 @@ namespace HotelBookingManagement.Controls
 			txtAddress.Name = "txtAddress";
 			txtAddress.PlaceholderText = "Địa chỉ cư trú khách hàng (tùy chọn)...";
 			txtAddress.ScrollBars = ScrollBars.Vertical;
-			txtAddress.Size = new Size(346, 56);
+			txtAddress.Size = new Size(285, 56);
 			txtAddress.TabIndex = 13;
 
 			//
@@ -359,7 +318,7 @@ namespace HotelBookingManagement.Controls
 			panelActionButtons.Controls.Add(btnAdd);
 			panelActionButtons.Location = new Point(16, 452);
 			panelActionButtons.Name = "panelActionButtons";
-			panelActionButtons.Size = new Size(346, 115);
+			panelActionButtons.Size = new Size(285, 115);
 			panelActionButtons.TabIndex = 14;
 
 			//
@@ -373,9 +332,9 @@ namespace HotelBookingManagement.Controls
 			btnAdd.ForeColor = Color.White;
 			btnAdd.Location = new Point(0, 2);
 			btnAdd.Name = "btnAdd";
-			btnAdd.Size = new Size(165, 34);
+			btnAdd.Size = new Size(138, 34);
 			btnAdd.TabIndex = 0;
-			btnAdd.Text = "➕ Thêm mới";
+			btnAdd.Text = "Thêm mới";
 			btnAdd.UseVisualStyleBackColor = false;
 			btnAdd.Click += btnAdd_Click;
 
@@ -388,11 +347,11 @@ namespace HotelBookingManagement.Controls
 			btnUpdate.FlatStyle = FlatStyle.Flat;
 			btnUpdate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
 			btnUpdate.ForeColor = Color.White;
-			btnUpdate.Location = new Point(181, 2);
+			btnUpdate.Location = new Point(147, 2);
 			btnUpdate.Name = "btnUpdate";
-			btnUpdate.Size = new Size(165, 34);
+			btnUpdate.Size = new Size(138, 34);
 			btnUpdate.TabIndex = 1;
-			btnUpdate.Text = "✏️ Cập nhật";
+			btnUpdate.Text = "Cập nhật";
 			btnUpdate.UseVisualStyleBackColor = false;
 			btnUpdate.Click += btnUpdate_Click;
 
@@ -407,9 +366,9 @@ namespace HotelBookingManagement.Controls
 			btnDelete.ForeColor = Color.White;
 			btnDelete.Location = new Point(0, 40);
 			btnDelete.Name = "btnDelete";
-			btnDelete.Size = new Size(165, 34);
+			btnDelete.Size = new Size(138, 34);
 			btnDelete.TabIndex = 2;
-			btnDelete.Text = "🗑️ Xóa";
+			btnDelete.Text = "Xóa";
 			btnDelete.UseVisualStyleBackColor = false;
 			btnDelete.Click += btnDelete_Click;
 
@@ -422,11 +381,11 @@ namespace HotelBookingManagement.Controls
 			btnClear.FlatStyle = FlatStyle.Flat;
 			btnClear.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
 			btnClear.ForeColor = Color.White;
-			btnClear.Location = new Point(181, 40);
+			btnClear.Location = new Point(147, 40);
 			btnClear.Name = "btnClear";
-			btnClear.Size = new Size(165, 34);
+			btnClear.Size = new Size(138, 34);
 			btnClear.TabIndex = 3;
-			btnClear.Text = "🔄 Làm mới";
+			btnClear.Text = "Làm mới";
 			btnClear.UseVisualStyleBackColor = false;
 			btnClear.Click += btnClear_Click;
 
@@ -441,9 +400,9 @@ namespace HotelBookingManagement.Controls
 			btnBookingHistory.ForeColor = Color.White;
 			btnBookingHistory.Location = new Point(0, 78);
 			btnBookingHistory.Name = "btnBookingHistory";
-			btnBookingHistory.Size = new Size(346, 35);
+			btnBookingHistory.Size = new Size(285, 34);
 			btnBookingHistory.TabIndex = 4;
-			btnBookingHistory.Text = "📜 Lịch sử đặt phòng (CUS05)";
+			btnBookingHistory.Text = "Lịch sử đặt phòng";
 			btnBookingHistory.UseVisualStyleBackColor = false;
 			btnBookingHistory.Click += btnBookingHistory_Click;
 
@@ -464,6 +423,7 @@ namespace HotelBookingManagement.Controls
 			//
 			grpCustomerList.BackColor = Color.White;
 			grpCustomerList.Controls.Add(dgvCustomers);
+			grpCustomerList.Controls.Add(lblTotalCount);
 			grpCustomerList.Controls.Add(panelSearchHeader);
 			grpCustomerList.Dock = DockStyle.Fill;
 			grpCustomerList.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -479,28 +439,20 @@ namespace HotelBookingManagement.Controls
 			//
 			// panelSearchHeader
 			//
-			panelSearchHeader.Controls.Add(lblTotalCount);
-			panelSearchHeader.Controls.Add(btnRefresh);
-			panelSearchHeader.Controls.Add(btnSearch);
 			panelSearchHeader.Controls.Add(txtSearch);
-			panelSearchHeader.Controls.Add(lblSearch);
+			panelSearchHeader.Controls.Add(btnSearch);
+			panelSearchHeader.Controls.Add(btnRefresh);
 			panelSearchHeader.Dock = DockStyle.Top;
+			panelSearchHeader.AutoSize = true;
+			panelSearchHeader.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+			panelSearchHeader.Padding = new Padding(6, 6, 0, 6);
 			panelSearchHeader.Location = new Point(12, 35);
 			panelSearchHeader.Name = "panelSearchHeader";
 			panelSearchHeader.Size = new Size(656, 50);
 			panelSearchHeader.TabIndex = 0;
 
 			//
-			// lblSearch
 			//
-			lblSearch.AutoSize = true;
-			lblSearch.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-			lblSearch.ForeColor = Color.FromArgb(73, 80, 87);
-			lblSearch.Location = new Point(4, 14);
-			lblSearch.Name = "lblSearch";
-			lblSearch.Size = new Size(73, 20);
-			lblSearch.TabIndex = 0;
-			lblSearch.Text = "Tìm kiếm:";
 
 			//
 			// txtSearch
@@ -509,8 +461,10 @@ namespace HotelBookingManagement.Controls
 			txtSearch.Font = new Font("Segoe UI", 9.5F);
 			txtSearch.Location = new Point(78, 10);
 			txtSearch.Name = "txtSearch";
+			txtSearch.PlaceholderText = "Tên, SĐT, CCCD";
+			txtSearch.AccessibleName = "Tìm khách hàng";
 			txtSearch.PlaceholderText = "Nhập Họ tên, Số điện thoại hoặc CCCD/Hộ chiếu...";
-			txtSearch.Size = new Size(228, 29);
+			txtSearch.Size = new Size(126, 29);
 			txtSearch.TabIndex = 1;
 			txtSearch.KeyDown += txtSearch_KeyDown;
 
@@ -525,9 +479,9 @@ namespace HotelBookingManagement.Controls
 			btnSearch.ForeColor = Color.White;
 			btnSearch.Location = new Point(312, 9);
 			btnSearch.Name = "btnSearch";
-			btnSearch.Size = new Size(95, 31);
+			btnSearch.Size = new Size(65, 31);
 			btnSearch.TabIndex = 2;
-			btnSearch.Text = "🔍 Tìm kiếm";
+			btnSearch.Text = "Tìm";
 			btnSearch.UseVisualStyleBackColor = false;
 			btnSearch.Click += btnSearch_Click;
 
@@ -542,24 +496,24 @@ namespace HotelBookingManagement.Controls
 			btnRefresh.ForeColor = Color.White;
 			btnRefresh.Location = new Point(413, 9);
 			btnRefresh.Name = "btnRefresh";
-			btnRefresh.Size = new Size(80, 31);
+			btnRefresh.Size = new Size(73, 31);
 			btnRefresh.TabIndex = 3;
-			btnRefresh.Text = "🔄 Tải lại";
+			btnRefresh.Text = "Tải lại";
 			btnRefresh.UseVisualStyleBackColor = false;
 			btnRefresh.Click += btnRefresh_Click;
 
 			//
 			// lblTotalCount
 			//
-			lblTotalCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+			lblTotalCount.Dock = DockStyle.Bottom;
 			lblTotalCount.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
 			lblTotalCount.ForeColor = Color.FromArgb(108, 117, 125);
 			lblTotalCount.Location = new Point(500, 14);
 			lblTotalCount.Name = "lblTotalCount";
-			lblTotalCount.Size = new Size(150, 23);
+			lblTotalCount.Size = new Size(300, 30);
 			lblTotalCount.TabIndex = 4;
 			lblTotalCount.Text = "Tổng số: 0 khách hàng";
-			lblTotalCount.TextAlign = ContentAlignment.MiddleRight;
+			lblTotalCount.TextAlign = ContentAlignment.MiddleLeft;
 
 			//
 			// dgvCustomers
@@ -630,6 +584,7 @@ namespace HotelBookingManagement.Controls
 			//
 			// colSTT
 			//
+			colSTT.Visible = false;
 			colSTT.HeaderText = "STT";
 			colSTT.MinimumWidth = 45;
 			colSTT.Name = "colSTT";
@@ -641,6 +596,7 @@ namespace HotelBookingManagement.Controls
 			// colCustomerId
 			//
 			colCustomerId.DataPropertyName = "CustomerId";
+			colCustomerId.Visible = false;
 			colCustomerId.HeaderText = "Mã KH";
 			colCustomerId.MinimumWidth = 60;
 			colCustomerId.Name = "colCustomerId";
@@ -661,7 +617,7 @@ namespace HotelBookingManagement.Controls
 			// colPhone
 			//
 			colPhone.DataPropertyName = "Phone";
-			colPhone.HeaderText = "Số điện thoại";
+			colPhone.HeaderText = "Điện thoại";
 			colPhone.MinimumWidth = 110;
 			colPhone.Name = "colPhone";
 			colPhone.ReadOnly = true;
@@ -681,6 +637,7 @@ namespace HotelBookingManagement.Controls
 			// colEmail
 			//
 			colEmail.DataPropertyName = "Email";
+			colEmail.Visible = false;
 			colEmail.HeaderText = "Email";
 			colEmail.MinimumWidth = 130;
 			colEmail.Name = "colEmail";
@@ -701,6 +658,7 @@ namespace HotelBookingManagement.Controls
 			// colAddress
 			//
 			colAddress.DataPropertyName = "Address";
+			colAddress.Visible = false;
 			colAddress.HeaderText = "Địa chỉ";
 			colAddress.MinimumWidth = 150;
 			colAddress.Name = "colAddress";
@@ -724,13 +682,11 @@ namespace HotelBookingManagement.Controls
 			AutoScaleMode = AutoScaleMode.Font;
 			BackColor = Color.FromArgb(244, 246, 249);
 			Controls.Add(panelMainContent);
-			Controls.Add(panelTopHeader);
+
 			Name = "CustomersControl";
 			Size = new Size(1100, 680);
 			Load += CustomersControl_Load;
 
-			panelTopHeader.ResumeLayout(false);
-			panelTopHeader.PerformLayout();
 			panelMainContent.ResumeLayout(false);
 			panelLeftForm.ResumeLayout(false);
 			grpCustomerInfo.ResumeLayout(false);
@@ -745,10 +701,6 @@ namespace HotelBookingManagement.Controls
 		}
 
 		#endregion
-
-		private Panel panelTopHeader;
-		private Label lblHeader;
-		private Label lblSub;
 
 		private Panel panelMainContent;
 		private Panel panelLeftForm;
@@ -778,8 +730,7 @@ namespace HotelBookingManagement.Controls
 
 		private Panel panelRightGrid;
 		private GroupBox grpCustomerList;
-		private Panel panelSearchHeader;
-		private Label lblSearch;
+		private FlowLayoutPanel panelSearchHeader;
 		private TextBox txtSearch;
 		private Button btnSearch;
 		private Button btnRefresh;

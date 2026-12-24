@@ -54,9 +54,9 @@ public interface IRoomRepository
 	bool Update(Room room);
 
 	/// <summary>
-	/// Cập nhật nhanh trạng thái phòng (AVAILABLE, RESERVED, OCCUPIED, CLEANING, MAINTENANCE)
+	/// Cập nhật trạng thái và ghi chú nếu trạng thái phòng vẫn khớp với dữ liệu đã chọn.
 	/// </summary>
-	bool UpdateStatus(int roomId, string newStatus);
+	bool UpdateStatus(int roomId, string expectedStatus, string newStatus, string? statusNote);
 
 	/// <summary>
 	/// Xóa phòng theo mã ID

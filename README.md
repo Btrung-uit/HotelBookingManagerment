@@ -214,6 +214,8 @@ HotelBookingManagement/
    ```
    *Script sẽ nạp danh mục loại phòng, các phòng mẫu, tài khoản quản trị và dữ liệu khách hàng thử nghiệm.*
 
+Nếu dùng cơ sở dữ liệu đã tạo từ phiên bản cũ, chạy [migration ghi chú trạng thái phòng](database/migrations/add_room_status_note.sql) trước khi mở ứng dụng.
+
 ---
 
 ## Configuration (Cấu hình)
@@ -503,6 +505,8 @@ Ensure your workstation meets the following prerequisites before building:
    -- Execute file: database/seed.sql
    ```
    *This populates initial room classifications, demo rooms, operator accounts, and sample guests.*
+
+For an existing database, run the [room status note migration](database/migrations/add_room_status_note.sql) before opening the application.
 
 ---
 

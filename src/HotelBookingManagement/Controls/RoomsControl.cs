@@ -21,6 +21,7 @@ namespace HotelBookingManagement.Controls
 		private readonly IRoomService _roomService;
 		private List<RoomType> _allRoomTypes = new();
 		private bool _isLoadingFilters = false;
+		private Room? _selectedRoom;
 		private static readonly CultureInfo VnCulture = new("vi-VN");
 
 		public RoomsControl() : this(new RoomService())
@@ -44,6 +45,7 @@ namespace HotelBookingManagement.Controls
 			AppButtonStyler.Apply(AppButtonVariant.Danger, btnDelete, btnSetMaintenance);
 			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnManageRoomTypes, btnSearch, btnResetFilter);
 			DataGridViewStyler.ApplyStandardStyle(dgvRooms);
+			dgvRooms.CurrentCellChanged += (_, _) => UpdateSelectedRoom();
 
 			// Ngăn DataGridView tự động sinh cột từ navigation properties
 			dgvRooms.AutoGenerateColumns = false;
@@ -77,11 +79,11 @@ namespace HotelBookingManagement.Controls
 			// Khởi tạo ComboBox lọc trạng thái trên thanh công cụ (ROOM05)
 			_isLoadingFilters = true;
 			cboFilterStatus.Items.Clear();
-			cboFilterStatus.Items.Add(new ComboBoxItem(null, "-- Tất cả trạng thái phòng --"));
-			cboFilterStatus.Items.Add(new ComboBoxItem("AVAILABLE", "🟢 Sẵn sàng (AVAILABLE)"));
-			cboFilterStatus.Items.Add(new ComboBoxItem("OCCUPIED", "🔴 Đang có khách (OCCUPIED)"));
-			cboFilterStatus.Items.Add(new ComboBoxItem("RESERVED", "🔵 Đã đặt trước (RESERVED)"));
-			cboFilterStatus.Items.Add(new ComboBoxItem("CLEANING", "🟡 Đang dọn dẹp (CLEANING)"));
+			cboFilterStatus.Items.Add(new ComboBoxItem(null, "Mọi trạng thái"));
+			cboFilterStatus.Items.Add(new ComboBoxItem("AVAILABLE", "Phòng trống"));
+			cboFilterStatus.Items.Add(new ComboBoxItem("OCCUPIED", "Đang sử dụng"));
+			cboFilterStatus.Items.Add(new ComboBoxItem("RESERVED", "Đã đặt"));
+			cboFilterStatus.Items.Add(new ComboBoxItem("CLEANING", "Đang dọn"));
 			cboFilterStatus.Items.Add(new ComboBoxItem("MAINTENANCE", "⚪ Đang bảo trì (MAINTENANCE)"));
 			cboFilterStatus.SelectedIndex = 0;
 			_isLoadingFilters = false;
@@ -110,7 +112,7 @@ namespace HotelBookingManagement.Controls
 				// Nạp ComboBox lọc loại phòng
 				_isLoadingFilters = true;
 				cboFilterType.Items.Clear();
-				cboFilterType.Items.Add(new ComboBoxItem(null, "-- Tất cả loại phòng --"));
+				cboFilterType.Items.Add(new ComboBoxItem(null, "Mọi loại phòng"));
 				foreach (var rt in _allRoomTypes)
 				{
 					cboFilterType.Items.Add(new ComboBoxItem(rt.RoomTypeId, rt.Name));
@@ -133,7 +135,7 @@ namespace HotelBookingManagement.Controls
 			{
 				_isLoadingFilters = true;
 				cboFilterFloor.Items.Clear();
-				cboFilterFloor.Items.Add(new ComboBoxItem(null, "-- Tất cả các tầng --"));
+				cboFilterFloor.Items.Add(new ComboBoxItem(null, "Mọi tầng"));
 
 				var floors = _roomService.GetDistinctFloors();
 				foreach (var floor in floors)
@@ -152,6 +154,8 @@ namespace HotelBookingManagement.Controls
 		/// <summary>
 		/// Nạp danh sách phòng dựa trên từ khóa tìm kiếm (ROOM04) và bộ lọc đa tiêu chí (ROOM05)
 		/// </summary>
+		public void Reload() => LoadRooms();
+
 		private void LoadRooms()
 		{
 			if (_isLoadingFilters) return;
@@ -188,8 +192,12 @@ namespace HotelBookingManagement.Controls
 					rooms = _roomService.FilterRooms(filterTypeId, filterStatus, filterFloor);
 				}
 
+				int? selectedId = _selectedRoom?.RoomId;
 				var list = rooms.ToList();
 				dgvRooms.DataSource = list;
+				int rowIndex = list.FindIndex(room => room.RoomId == selectedId);
+				dgvRooms.CurrentCell = rowIndex >= 0 ? dgvRooms.Rows[rowIndex].Cells[colRoomNumber.Index] : null;
+				UpdateSelectedRoom();
 
 				UpdateStatusSummary();
 			}
@@ -207,12 +215,12 @@ namespace HotelBookingManagement.Controls
 			try
 			{
 				var (total, available, reserved, occupied, cleaning, maintenance) = _roomService.GetRoomStatusSummary();
-				lblSummaryAll.Text = $"📊 Tổng: {total}";
-				lblSummaryAvailable.Text = $"🟢 Trống: {available}";
-				lblSummaryOccupied.Text = $"🔴 Đang ở: {occupied}";
-				lblSummaryReserved.Text = $"🔵 Đã đặt: {reserved}";
-				lblSummaryCleaning.Text = $"🟡 Dọn dẹp: {cleaning}";
-				lblSummaryMaintenance.Text = $"⚪ Bảo trì: {maintenance}";
+				lblSummaryAll.Text = $"Tổng {total}";
+				lblSummaryAvailable.Text = $"Trống {available}";
+				lblSummaryOccupied.Text = $"Đang ở {occupied}";
+				lblSummaryReserved.Text = $"Đã đặt {reserved}";
+				lblSummaryCleaning.Text = $"Đang dọn {cleaning}";
+				lblSummaryMaintenance.Text = $"Bảo trì {maintenance}";
 			}
 			catch
 			{
@@ -297,17 +305,15 @@ namespace HotelBookingManagement.Controls
 		}
 
 		/// <summary>
-		/// Khi click một dòng trên bảng -> Nạp thông tin phòng vào Form
+		/// Đồng bộ thông tin và thao tác cho cả chọn bằng chuột lẫn bàn phím.
 		/// </summary>
-		private void dgvRooms_CellClick(object? sender, DataGridViewCellEventArgs e)
+		private void UpdateSelectedRoom()
 		{
-			if (e.RowIndex < 0 || e.RowIndex >= dgvRooms.Rows.Count) return;
-
-			var row = dgvRooms.Rows[e.RowIndex];
-			if (row.DataBoundItem is Room room)
-			{
+			_selectedRoom = dgvRooms.CurrentRow?.DataBoundItem as Room;
+			if (_selectedRoom is Room room)
 				PopulateForm(room);
-			}
+			else
+				ResetForm(focus: false);
 		}
 
 		private void PopulateForm(Room room)
@@ -316,6 +322,7 @@ namespace HotelBookingManagement.Controls
 			txtRoomNumber.Text = room.RoomNumber;
 			numFloor.Value = Math.Max(numFloor.Minimum, Math.Min(numFloor.Maximum, room.Floor));
 			txtDescription.Text = room.Description ?? string.Empty;
+			UpdateStatusActions(room);
 
 			// Chọn Loại phòng tương ứng trong ComboBox
 			for (int i = 0; i < cboRoomType.Items.Count; i++)
@@ -338,15 +345,17 @@ namespace HotelBookingManagement.Controls
 			}
 		}
 
-		private void ResetForm()
+		private void ResetForm(bool focus = true)
 		{
+			_selectedRoom = null;
 			txtRoomId.Clear();
 			txtRoomNumber.Clear();
 			numFloor.Value = 1;
 			if (cboRoomType.Items.Count > 0) cboRoomType.SelectedIndex = 0;
 			cboStatus.SelectedIndex = 0;
 			txtDescription.Clear();
-			txtRoomNumber.Focus();
+			UpdateStatusActions(null);
+			if (focus) txtRoomNumber.Focus();
 		}
 
 		#region Thao tác CRUD (ROOM02 & ROOM06)
@@ -487,6 +496,7 @@ namespace HotelBookingManagement.Controls
 
 		private void btnClear_Click(object? sender, EventArgs e)
 		{
+			dgvRooms.CurrentCell = null;
 			ResetForm();
 		}
 
@@ -513,64 +523,54 @@ namespace HotelBookingManagement.Controls
 
 		private void btnSetAvailable_Click(object? sender, EventArgs e)
 		{
-			QuickUpdateStatus("AVAILABLE", "Chuyển trạng thái phòng sang: SẴN SÀNG ĐÓN KHÁCH (AVAILABLE)?");
+			QuickUpdateStatus(RoomStatusAction.FinishCleaning, "Xác nhận đã dọn phòng?");
 		}
 
 		private void btnSetMaintenance_Click(object? sender, EventArgs e)
 		{
-			QuickUpdateStatus("MAINTENANCE", "Báo hỏng phòng và chuyển trạng thái sang: ĐANG BẢO TRÌ (MAINTENANCE)?");
+			QuickUpdateStatus(RoomStatusAction.ReportMaintenance, "Chuyển phòng sang bảo trì?");
 		}
 
 		private void btnFinishMaintenance_Click(object? sender, EventArgs e)
 		{
-			QuickUpdateStatus("AVAILABLE", "Hoàn tất bảo trì và đưa phòng trở lại trạng thái: SẴN SÀNG (AVAILABLE)?");
+			QuickUpdateStatus(RoomStatusAction.FinishMaintenance, "Xác nhận đã bảo trì xong?");
 		}
 
-		private void QuickUpdateStatus(string targetStatus, string confirmPrompt)
+		private void UpdateStatusActions(Room? room)
 		{
-			if (!int.TryParse(txtRoomId.Text, out int id) || id <= 0)
-			{
-				MessageBox.Show("Vui lòng chọn một căn phòng từ danh sách để cập nhật trạng thái.", "Chưa chọn phòng", MessageBoxButtons.OK, MessageBoxIcon.Information);
+			string status = room?.Status ?? string.Empty;
+			btnSetAvailable.Enabled = _roomService.CanApplyStatusAction(status, RoomStatusAction.FinishCleaning);
+			btnSetMaintenance.Enabled = _roomService.CanApplyStatusAction(status, RoomStatusAction.ReportMaintenance);
+			btnFinishMaintenance.Enabled = _roomService.CanApplyStatusAction(status, RoomStatusAction.FinishMaintenance);
+			bool showCurrentNote = !string.IsNullOrWhiteSpace(room?.StatusNote) || status == "MAINTENANCE";
+			txtStatusNote.Visible = showCurrentNote || btnSetMaintenance.Enabled;
+			txtStatusNote.ReadOnly = showCurrentNote;
+			txtStatusNote.Text = room?.StatusNote ?? string.Empty;
+			txtStatusNote.PlaceholderText = showCurrentNote ? "Không có ghi chú trạng thái" : "Lý do báo bảo trì (tùy chọn)";
+		}
+
+		private void QuickUpdateStatus(RoomStatusAction action, string confirmPrompt)
+		{
+			if (_selectedRoom is not Room room || !_roomService.CanApplyStatusAction(room.Status, action))
 				return;
-			}
 
-			string roomNum = txtRoomNumber.Text.Trim();
-			var confirm = MessageBox.Show(
-				$"{confirmPrompt}\n\nPhòng được chọn: {roomNum}",
-				"Xác nhận cập nhật trạng thái nhanh",
-				MessageBoxButtons.YesNo,
-				MessageBoxIcon.Question);
+			var confirm = $"{confirmPrompt}\n\nPhòng {room.RoomNumber}";
+			if (!AppNotification.Confirm(this, confirm, "Xác nhận trạng thái phòng"))
+				return;
 
-			if (confirm == DialogResult.Yes)
+			try
 			{
-				try
-				{
-					bool updated = _roomService.UpdateRoomStatus(id, targetStatus);
-					if (updated)
-					{
-						MessageBox.Show(
-							$"Đã cập nhật trạng thái phòng '{roomNum}' sang {targetStatus} thành công!",
-							"Thành công",
-							MessageBoxButtons.OK,
-							MessageBoxIcon.Information);
-
-						LoadRooms();
-
-						// Đồng bộ lại ComboBox trạng thái trên form
-						for (int i = 0; i < cboStatus.Items.Count; i++)
-						{
-							if (cboStatus.Items[i] is ComboBoxItem item && item.Value is string st && string.Equals(st, targetStatus, StringComparison.OrdinalIgnoreCase))
-							{
-								cboStatus.SelectedIndex = i;
-								break;
-							}
-						}
-					}
-				}
-				catch (Exception ex)
-				{
-					MessageBox.Show(ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				}
+				string? maintenanceNote = txtStatusNote.ReadOnly ? null : txtStatusNote.Text;
+				bool updated = _roomService.ApplyStatusAction(room.RoomId, room.Status, action, maintenanceNote);
+				LoadRooms();
+				if (updated)
+					AppNotification.ShowSuccess(this, $"Đã cập nhật trạng thái phòng {room.RoomNumber}.");
+				else
+					AppNotification.ShowWarning(this, "Trạng thái phòng đã thay đổi. Vui lòng kiểm tra danh sách và chọn lại thao tác.");
+			}
+			catch (Exception ex)
+			{
+				AppNotification.ShowWarning(this, ex.Message, "Không thể chuyển trạng thái");
 			}
 		}
 

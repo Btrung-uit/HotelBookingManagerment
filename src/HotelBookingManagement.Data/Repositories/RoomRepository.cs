@@ -17,7 +17,7 @@ public class RoomRepository : IRoomRepository
 	{
 		var list = new List<Room>();
 		const string query = @"
-			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description,
+			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description, r.StatusNote,
 			       rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight, rt.Description AS RoomTypeDescription
 			FROM dbo.Rooms r
 			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
@@ -39,7 +39,7 @@ public class RoomRepository : IRoomRepository
 	public Room? GetById(int roomId)
 	{
 		const string query = @"
-			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description,
+			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description, r.StatusNote,
 			       rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight, rt.Description AS RoomTypeDescription
 			FROM dbo.Rooms r
 			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
@@ -57,7 +57,7 @@ public class RoomRepository : IRoomRepository
 	public Room? GetByRoomNumber(string roomNumber)
 	{
 		const string query = @"
-			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description,
+			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description, r.StatusNote,
 			       rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight, rt.Description AS RoomTypeDescription
 			FROM dbo.Rooms r
 			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
@@ -76,7 +76,7 @@ public class RoomRepository : IRoomRepository
 	{
 		var list = new List<Room>();
 		const string query = @"
-			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description,
+			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description, r.StatusNote,
 			       rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight, rt.Description AS RoomTypeDescription
 			FROM dbo.Rooms r
 			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
@@ -111,7 +111,7 @@ public class RoomRepository : IRoomRepository
 	{
 		var list = new List<Room>();
 		const string query = @"
-			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description,
+			SELECT r.RoomId, r.RoomNumber, r.RoomTypeId, r.Floor, r.Status, r.Description, r.StatusNote,
 			       rt.Name AS RoomTypeName, rt.Capacity, rt.PricePerNight, rt.Description AS RoomTypeDescription
 			FROM dbo.Rooms r
 			INNER JOIN dbo.RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
@@ -190,18 +190,29 @@ public class RoomRepository : IRoomRepository
 		return command.ExecuteNonQuery() > 0;
 	}
 
-	public bool UpdateStatus(int roomId, string newStatus)
+	public bool UpdateStatus(int roomId, string expectedStatus, string newStatus, string? statusNote)
 	{
 		const string query = @"
 			UPDATE dbo.Rooms
-			SET Status = @Status
-			WHERE RoomId = @RoomId;";
+			SET Status = CASE
+			        WHEN @Status = 'AVAILABLE' AND EXISTS (
+			            SELECT 1
+			            FROM dbo.BookingDetails d
+			            INNER JOIN dbo.Bookings b ON b.BookingId = d.BookingId
+			            WHERE d.RoomId = @RoomId AND b.Status = 'CHECKED_IN'
+			        ) THEN 'OCCUPIED'
+			        ELSE @Status
+			    END,
+			    StatusNote = @StatusNote
+			WHERE RoomId = @RoomId AND Status = @ExpectedStatus;";
 
 		using var connection = DatabaseConnection.GetConnection();
 		using var command = new SqlCommand(query, connection);
 
 		command.Parameters.Add("@RoomId", SqlDbType.Int).Value = roomId;
-		command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = newStatus.Trim().ToUpperInvariant();
+		command.Parameters.Add("@ExpectedStatus", SqlDbType.VarChar, 20).Value = expectedStatus;
+		command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = newStatus;
+		command.Parameters.Add("@StatusNote", SqlDbType.NVarChar, 255).Value = (object?)statusNote ?? DBNull.Value;
 
 		connection.Open();
 		return command.ExecuteNonQuery() > 0;
@@ -282,7 +293,8 @@ public class RoomRepository : IRoomRepository
 			RoomTypeId = reader.GetInt32(reader.GetOrdinal("RoomTypeId")),
 			Floor = reader.GetInt32(reader.GetOrdinal("Floor")),
 			Status = reader.GetString(reader.GetOrdinal("Status")),
-			Description = reader.IsDBNull(reader.GetOrdinal("Description")) ? null : reader.GetString(reader.GetOrdinal("Description"))
+			Description = reader.IsDBNull(reader.GetOrdinal("Description")) ? null : reader.GetString(reader.GetOrdinal("Description")),
+			StatusNote = reader.IsDBNull(reader.GetOrdinal("StatusNote")) ? null : reader.GetString(reader.GetOrdinal("StatusNote"))
 		};
 
 		// Nạp dữ liệu RoomType liên kết nếu có trong câu SELECT

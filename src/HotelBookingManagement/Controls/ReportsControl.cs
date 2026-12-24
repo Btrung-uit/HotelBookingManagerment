@@ -15,7 +15,7 @@ namespace HotelBookingManagement.Controls
 {
     public partial class ReportsControl : UserControl
     {
-        private const string ReportDescription = "Thống kê doanh thu thực thu, cơ cấu phương thức thanh toán và chi tiết giao dịch theo kỳ.";
+
         private readonly IDashboardService _dashboardService;
         private RevenueSummary? _latestSummary;
         private List<DailyRevenueStat> _latestDailyTrend = new();
@@ -62,7 +62,7 @@ namespace HotelBookingManagement.Controls
             InitializeComponent();
             _dashboardService = new DashboardService(new DashboardRepository());
 
-            lblSub.Text = ReportDescription;
+            lblSub.Visible = false;
             InitializeReportLayout();
 
             Load += (_, _) => LoadReportData();
@@ -124,7 +124,7 @@ namespace HotelBookingManagement.Controls
                 Font = new Font("Segoe UI", 9F),
                 ForeColor = Color.FromArgb(91, 107, 120),
                 Margin = new Padding(0, 3, 4, 3),
-                Size = new Size(34, 28),
+                Size = new Size(40, 28),
                 Text = "Đến:",
                 TextAlign = ContentAlignment.MiddleLeft
             };
@@ -138,12 +138,12 @@ namespace HotelBookingManagement.Controls
                 Size = new Size(114, 25)
             };
 
-            _btnFilter = CreateActionButton("Lọc báo cáo", Color.FromArgb(13, 110, 253), Color.White, new Size(96, 28));
+            _btnFilter = CreateActionButton("Lọc", Color.FromArgb(13, 110, 253), Color.White, new Size(64, 32));
             AppButtonStyler.Apply(_btnFilter, AppButtonVariant.Primary);
             _btnFilter.Margin = new Padding(0, 3, 8, 3);
             _btnFilter.Click += (_, _) => LoadReportData();
 
-            _btnThisMonth = CreateOutlineButton("Tháng này", new Size(86, 28));
+            _btnThisMonth = CreateOutlineButton("Tháng này", new Size(104, 32));
             AppButtonStyler.Apply(_btnThisMonth, AppButtonVariant.Secondary);
             _btnThisMonth.Margin = new Padding(0, 3, 8, 3);
             _btnThisMonth.Click += (_, _) =>
@@ -151,7 +151,7 @@ namespace HotelBookingManagement.Controls
                 SetDateRange(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), DateTime.Today);
             };
 
-            _btnLastMonth = CreateOutlineButton("Tháng trước", new Size(94, 28));
+            _btnLastMonth = CreateOutlineButton("Tháng trước", new Size(114, 32));
             AppButtonStyler.Apply(_btnLastMonth, AppButtonVariant.Secondary);
             _btnLastMonth.Margin = new Padding(0, 3, 8, 3);
             _btnLastMonth.Click += (_, _) =>
@@ -162,7 +162,7 @@ namespace HotelBookingManagement.Controls
                 SetDateRange(firstLastMonth, lastDayLastMonth);
             };
 
-            _btnExportCsv = CreateActionButton("⬇ Xuất CSV", Color.FromArgb(33, 132, 91), Color.White, new Size(104, 28));
+            _btnExportCsv = CreateActionButton("Xuất CSV", Color.FromArgb(33, 132, 91), Color.White, new Size(94, 32));
             AppButtonStyler.Apply(_btnExportCsv, AppButtonVariant.Success);
             _btnExportCsv.Margin = new Padding(0, 3, 0, 3);
             _btnExportCsv.Enabled = false;
@@ -184,6 +184,8 @@ namespace HotelBookingManagement.Controls
             _dtpTo.Value = DateTime.Today;
             _dtpFrom.ValueChanged += (_, _) => { if (_filterReady) LoadReportData(); };
             _dtpTo.ValueChanged += (_, _) => { if (_filterReady) LoadReportData(); };
+
+
             _filterReady = true;
 
             // 2. Hàng 4 thẻ KPI doanh thu
@@ -202,7 +204,7 @@ namespace HotelBookingManagement.Controls
             _tlpKpi.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             _tlpKpi.Controls.Add(CreateKpiCard(
-                "DOANH THU THỰC THU",
+                "Thực thu",
                 Color.FromArgb(33, 132, 91),
                 Color.White,
                 new Padding(0, 0, 6, 0),
@@ -210,7 +212,7 @@ namespace HotelBookingManagement.Controls
                 out _lblCompletedRevSub), 0, 0);
 
             _tlpKpi.Controls.Add(CreateKpiCard(
-                "GIAO DỊCH HOÀN TẤT",
+                "Đã thu",
                 Color.FromArgb(13, 110, 253),
                 Color.White,
                 new Padding(4, 0, 4, 0),
@@ -218,7 +220,7 @@ namespace HotelBookingManagement.Controls
                 out _lblTxCountSub), 1, 0);
 
             _tlpKpi.Controls.Add(CreateKpiCard(
-                "CHỜ THANH TOÁN",
+                "Chờ thanh toán",
                 Color.FromArgb(201, 106, 10),
                 Color.White,
                 new Padding(4, 0, 4, 0),
@@ -226,7 +228,7 @@ namespace HotelBookingManagement.Controls
                 out _lblPendingRevSub), 2, 0);
 
             _tlpKpi.Controls.Add(CreateKpiCard(
-                "ĐÃ HOÀN TIỀN",
+                "Đã hoàn tiền",
                 Color.FromArgb(185, 56, 56),
                 Color.White,
                 new Padding(6, 0, 0, 0),
@@ -278,21 +280,21 @@ namespace HotelBookingManagement.Controls
             _tlpMethods.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             _tlpMethods.Controls.Add(CreateMethodTile(
-                "● Tiền mặt (CASH)",
+                "Tiền mặt",
                 Color.FromArgb(229, 245, 236),
                 Color.FromArgb(33, 132, 91),
                 new Padding(0, 0, 6, 0),
                 out _lblCashValue), 0, 0);
 
             _tlpMethods.Controls.Add(CreateMethodTile(
-                "● Chuyển khoản (BANK_TRANSFER)",
+                "Chuyển khoản",
                 Color.FromArgb(232, 241, 252),
                 Color.FromArgb(13, 110, 253),
                 new Padding(4, 0, 4, 0),
                 out _lblTransferValue), 1, 0);
 
             _tlpMethods.Controls.Add(CreateMethodTile(
-                "● Thẻ tín dụng (CREDIT_CARD)",
+                "Thẻ tín dụng",
                 Color.FromArgb(243, 236, 252),
                 Color.FromArgb(111, 66, 193),
                 new Padding(6, 0, 0, 0),
@@ -328,7 +330,7 @@ namespace HotelBookingManagement.Controls
             _dgvDailyRevenue.Columns.Add(new DataGridViewTextBoxColumn
             {
                 DataPropertyName = nameof(DailyRevenueStat.Revenue),
-                HeaderText = "Doanh thu thực thu (VNĐ)",
+                HeaderText = "Thực thu (₫)",
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
                     Alignment = DataGridViewContentAlignment.MiddleRight,
@@ -348,7 +350,7 @@ namespace HotelBookingManagement.Controls
             _dgvPaymentDetails.Columns.Add(new DataGridViewTextBoxColumn
             {
                 DataPropertyName = nameof(PaymentReportItem.BookingId),
-                HeaderText = "Mã Booking",
+                HeaderText = "Mã đơn",
                 FillWeight = 70
             });
             _dgvPaymentDetails.Columns.Add(new DataGridViewTextBoxColumn
@@ -403,7 +405,7 @@ namespace HotelBookingManagement.Controls
             });
 
             _flpFilterBar.SizeChanged += (_, _) => UpdateReportLayoutPositions();
-            panelContainer.SizeChanged += (_, _) => UpdateReportLayoutPositions();
+            panelContainer.ClientSizeChanged += (_, _) => UpdateReportLayoutPositions();
 
             UpdateReportLayoutPositions();
         }
@@ -493,7 +495,7 @@ namespace HotelBookingManagement.Controls
                 _dgvDailyRevenue.DataSource = dailyTrend;
                 _dgvPaymentDetails.DataSource = paymentItems;
 
-                lblSub.Text = ReportDescription;
+                lblSub.Visible = false;
                 _btnExportCsv.Enabled = true;
             }
             catch (ArgumentException ex)
@@ -531,21 +533,22 @@ namespace HotelBookingManagement.Controls
             _lblRefundedRevSub.Text = string.Empty;
             RenderPaymentMethodBar(null);
             lblSub.Text = message;
+            lblSub.Visible = true;
         }
 
         private void RenderSummary(RevenueSummary summary)
         {
             _lblCompletedRevValue.Text = $"{summary.CompletedRevenue:N2} đ";
-            _lblCompletedRevSub.Text = $"TB/giao dịch: {summary.AverageTransactionValue:N2} đ";
+            _lblCompletedRevSub.Text = $"TB {summary.AverageTransactionValue:N2} ₫";
 
             _lblTxCountValue.Text = summary.CompletedTransactionCount.ToString("N0");
-            _lblTxCountSub.Text = "Giao dịch đã thu tiền";
+            _lblTxCountSub.Text = string.Empty;
 
             _lblPendingRevValue.Text = $"{summary.PendingRevenue:N2} đ";
-            _lblPendingRevSub.Text = $"{summary.PendingTransactionCount:N0} giao dịch chờ xử lý";
+            _lblPendingRevSub.Text = $"{summary.PendingTransactionCount:N0} giao dịch";
 
             _lblRefundedRevValue.Text = $"{summary.RefundedRevenue:N2} đ";
-            _lblRefundedRevSub.Text = $"{summary.RefundedTransactionCount:N0} giao dịch đã hoàn";
+            _lblRefundedRevSub.Text = $"{summary.RefundedTransactionCount:N0} giao dịch";
 
             decimal total = summary.CompletedRevenue;
             _lblCashValue.Text = FormatMethodValue(summary.CashRevenue, total);
@@ -702,36 +705,34 @@ namespace HotelBookingManagement.Controls
             {
                 BackColor = bgColor,
                 Dock = DockStyle.Fill,
-                Margin = margin
+                Margin = margin,
+                Padding = new Padding(10, 8, 10, 0)
             };
 
             var lblTitle = new Label
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Dock = DockStyle.Top,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = fgColor,
-                Location = new Point(10, 8),
-                Size = new Size(165, 18),
+                Height = 20,
                 Text = title
             };
 
             lblValue = new Label
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Dock = DockStyle.Top,
                 Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
                 ForeColor = fgColor,
-                Location = new Point(10, 28),
-                Size = new Size(165, 28),
+                Height = 27,
                 Text = "0 đ"
             };
 
             lblSub = new Label
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Dock = DockStyle.Top,
                 Font = new Font("Segoe UI", 8F),
                 ForeColor = fgColor,
-                Location = new Point(10, 58),
-                Size = new Size(165, 18),
+                Height = 20,
                 Text = string.Empty
             };
 
