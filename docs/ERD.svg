@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1670" height="1160" viewBox="0 0 1670 1160" font-family="Segoe UI, Arial, sans-serif" fill="#22334d">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0 0 L8 3 L0 6 Z" fill="#64748b" />
+    </marker>
+    <marker id="triangle" markerWidth="13" markerHeight="12" refX="11" refY="5" orient="auto">
+      <path d="M0 0 L11 5 L0 10 Z" fill="white" stroke="#64748b" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f8fafc" />
+  <text x="40" y="42" font-size="30" font-weight="700" fill="#15243e">Entity–relationship diagram</text>
+  <text x="40" y="72" font-size="16" fill="#52677d">HotelBookingDB • SQL Server • 7 tables / 6 foreign keys</text>
+  <line x1="210" y1="280" x2="210" y2="430" stroke="#64748b" stroke-width="2" />
+  <text x="220" y="298" font-size="15" font-weight="600">1</text>
+  <text x="220" y="421" font-size="15" font-weight="600" text-anchor="start">0..*</text>
+  <line x1="380" y1="530" x2="455" y2="530" stroke="#64748b" stroke-width="2" />
+  <text x="392" y="523" font-size="15" font-weight="600">1</text>
+  <text x="443" y="523" font-size="15" font-weight="600" text-anchor="end">0..*</text>
+  <line x1="870" y1="530" x2="795" y2="530" stroke="#64748b" stroke-width="2" />
+  <text x="858" y="523" font-size="15" font-weight="600">1</text>
+  <text x="807" y="523" font-size="15" font-weight="600" text-anchor="start">0..*</text>
+  <line x1="1040" y1="316" x2="1040" y2="430" stroke="#64748b" stroke-width="2" />
+  <text x="1050" y="334" font-size="15" font-weight="600">1</text>
+  <text x="1050" y="421" font-size="15" font-weight="600" text-anchor="start">0..*</text>
+  <line x1="1285" y1="530" x2="1210" y2="530" stroke="#64748b" stroke-width="2" />
+  <text x="1273" y="523" font-size="15" font-weight="600">1</text>
+  <text x="1222" y="523" font-size="15" font-weight="600" text-anchor="start">0..*</text>
+  <line x1="1040" y1="778" x2="1040" y2="925" stroke="#64748b" stroke-width="2" />
+  <text x="1050" y="796" font-size="15" font-weight="600">1</text>
+  <text x="1050" y="916" font-size="15" font-weight="600" text-anchor="start">0..*</text>
+  <rect x="40" y="100" width="340" height="180" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2" />
+  <path d="M45 100 H375 Q380 100 380 105 V140 H40 V105 Q40 100 45 100" fill="#183b5b" />
+  <text x="53" y="127" font-size="21" fill="white" font-weight="600">RoomTypes</text>
+  <rect x="41" y="140" width="338" height="28" fill="#fff" />
+  <text x="50" y="159" font-size="13" font-weight="700" fill="#087d89">PK</text>
+  <text x="95" y="159" font-size="15">RoomTypeId</text>
+  <text x="370" y="159" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="41" y="168" width="338" height="28" fill="#f1f5f9" />
+  <text x="50" y="187" font-size="13" font-weight="700" fill="#087d89">UQ</text>
+  <text x="95" y="187" font-size="15">Name</text>
+  <text x="370" y="187" font-size="13" text-anchor="end" fill="#52677d">nvarchar(50)</text>
+  <rect x="41" y="196" width="338" height="28" fill="#fff" />
+  <text x="50" y="215" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="95" y="215" font-size="15">Capacity</text>
+  <text x="370" y="215" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="41" y="224" width="338" height="28" fill="#f1f5f9" />
+  <text x="50" y="243" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="95" y="243" font-size="15">PricePerNight</text>
+  <text x="370" y="243" font-size="13" text-anchor="end" fill="#52677d">decimal(18,2)</text>
+  <rect x="41" y="252" width="338" height="28" fill="#fff" />
+  <text x="50" y="271" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="95" y="271" font-size="15">Description</text>
+  <text x="370" y="271" font-size="13" text-anchor="end" fill="#52677d">nvarchar(255)?</text>
+  <rect x="40" y="430" width="340" height="236" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2" />
+  <path d="M45 430 H375 Q380 430 380 435 V470 H40 V435 Q40 430 45 430" fill="#183b5b" />
+  <text x="53" y="457" font-size="21" fill="white" font-weight="600">Rooms</text>
+  <rect x="41" y="470" width="338" height="28" fill="#fff" />
+  <text x="50" y="489" font-size="13" font-weight="700" fill="#087d89">PK</text>
+  <text x="95" y="489" font-size="15">RoomId</text>
+  <text x="370" y="489" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="41" y="498" width="338" height="28" fill="#f1f5f9" />
+  <text x="50" y="517" font-size="13" font-weight="700" fill="#087d89">UQ</text>
+  <text x="95" y="517" font-size="15">RoomNumber</text>
+  <text x="370" y="517" font-size="13" text-anchor="end" fill="#52677d">varchar(10)</text>
+  <rect x="41" y="526" width="338" height="28" fill="#fff" />
+  <text x="50" y="545" font-size="13" font-weight="700" fill="#087d89">FK</text>
+  <text x="95" y="545" font-size="15">RoomTypeId</text>
+  <text x="370" y="545" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="41" y="554" width="338" height="28" fill="#f1f5f9" />
+  <text x="50" y="573" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="95" y="573" font-size="15">Floor</text>
+  <text x="370" y="573" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="41" y="582" width="338" height="28" fill="#fff" />
+  <text x="50" y="601" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="95" y="601" font-size="15">Status</text>
+  <text x="370" y="601" font-size="13" text-anchor="end" fill="#52677d">varchar(20)</text>
+  <rect x="41" y="610" width="338" height="28" fill="#f1f5f9" />
+  <text x="50" y="629" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="95" y="629" font-size="15">Description</text>
+  <text x="370" y="629" font-size="13" text-anchor="end" fill="#52677d">nvarchar(255)?</text>
+  <rect x="41" y="638" width="338" height="28" fill="#fff" />
+  <text x="50" y="657" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="95" y="657" font-size="15">StatusNote</text>
+  <text x="370" y="657" font-size="13" text-anchor="end" fill="#52677d">nvarchar(255)?</text>
+  <rect x="455" y="430" width="340" height="208" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2" />
+  <path d="M460 430 H790 Q795 430 795 435 V470 H455 V435 Q455 430 460 430" fill="#183b5b" />
+  <text x="468" y="457" font-size="21" fill="white" font-weight="600">BookingDetails</text>
+  <rect x="456" y="470" width="338" height="28" fill="#fff" />
+  <text x="465" y="489" font-size="13" font-weight="700" fill="#087d89">PK</text>
+  <text x="510" y="489" font-size="15">BookingDetailId</text>
+  <text x="785" y="489" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="456" y="498" width="338" height="28" fill="#f1f5f9" />
+  <text x="465" y="517" font-size="13" font-weight="700" fill="#087d89">FK</text>
+  <text x="510" y="517" font-size="15">BookingId</text>
+  <text x="785" y="517" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="456" y="526" width="338" height="28" fill="#fff" />
+  <text x="465" y="545" font-size="13" font-weight="700" fill="#087d89">FK</text>
+  <text x="510" y="545" font-size="15">RoomId</text>
+  <text x="785" y="545" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="456" y="554" width="338" height="28" fill="#f1f5f9" />
+  <text x="465" y="573" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="510" y="573" font-size="15">PricePerNight</text>
+  <text x="785" y="573" font-size="13" text-anchor="end" fill="#52677d">decimal(18,2)</text>
+  <rect x="456" y="582" width="338" height="28" fill="#fff" />
+  <text x="465" y="601" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="510" y="601" font-size="15">NumberOfNights</text>
+  <text x="785" y="601" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="456" y="610" width="338" height="28" fill="#f1f5f9" />
+  <text x="465" y="629" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="510" y="629" font-size="15">Subtotal</text>
+  <text x="785" y="629" font-size="13" text-anchor="end" fill="#52677d">decimal(18,2)</text>
+  <rect x="870" y="430" width="340" height="348" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2" />
+  <path d="M875 430 H1205 Q1210 430 1210 435 V470 H870 V435 Q870 430 875 430" fill="#183b5b" />
+  <text x="883" y="457" font-size="21" fill="white" font-weight="600">Bookings</text>
+  <rect x="871" y="470" width="338" height="28" fill="#fff" />
+  <text x="880" y="489" font-size="13" font-weight="700" fill="#087d89">PK</text>
+  <text x="925" y="489" font-size="15">BookingId</text>
+  <text x="1200" y="489" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="871" y="498" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="517" font-size="13" font-weight="700" fill="#087d89">FK</text>
+  <text x="925" y="517" font-size="15">CustomerId</text>
+  <text x="1200" y="517" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="871" y="526" width="338" height="28" fill="#fff" />
+  <text x="880" y="545" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="545" font-size="15">BookingDate</text>
+  <text x="1200" y="545" font-size="13" text-anchor="end" fill="#52677d">datetime2</text>
+  <rect x="871" y="554" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="573" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="573" font-size="15">CheckInDate</text>
+  <text x="1200" y="573" font-size="13" text-anchor="end" fill="#52677d">datetime2</text>
+  <rect x="871" y="582" width="338" height="28" fill="#fff" />
+  <text x="880" y="601" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="601" font-size="15">CheckOutDate</text>
+  <text x="1200" y="601" font-size="13" text-anchor="end" fill="#52677d">datetime2</text>
+  <rect x="871" y="610" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="629" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="629" font-size="15">ActualCheckInAt</text>
+  <text x="1200" y="629" font-size="13" text-anchor="end" fill="#52677d">datetime2?</text>
+  <rect x="871" y="638" width="338" height="28" fill="#fff" />
+  <text x="880" y="657" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="657" font-size="15">ActualCheckOutAt</text>
+  <text x="1200" y="657" font-size="13" text-anchor="end" fill="#52677d">datetime2?</text>
+  <rect x="871" y="666" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="685" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="685" font-size="15">Status</text>
+  <text x="1200" y="685" font-size="13" text-anchor="end" fill="#52677d">varchar(20)</text>
+  <rect x="871" y="694" width="338" height="28" fill="#fff" />
+  <text x="880" y="713" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="713" font-size="15">TotalAmount</text>
+  <text x="1200" y="713" font-size="13" text-anchor="end" fill="#52677d">decimal(18,2)</text>
+  <rect x="871" y="722" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="741" font-size="13" font-weight="700" fill="#087d89">FK</text>
+  <text x="925" y="741" font-size="15">CreatedBy</text>
+  <text x="1200" y="741" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="871" y="750" width="338" height="28" fill="#fff" />
+  <text x="880" y="769" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="769" font-size="15">CreatedAt</text>
+  <text x="1200" y="769" font-size="13" text-anchor="end" fill="#52677d">datetime2</text>
+  <rect x="870" y="80" width="340" height="236" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2" />
+  <path d="M875 80 H1205 Q1210 80 1210 85 V120 H870 V85 Q870 80 875 80" fill="#183b5b" />
+  <text x="883" y="107" font-size="21" fill="white" font-weight="600">Users</text>
+  <rect x="871" y="120" width="338" height="28" fill="#fff" />
+  <text x="880" y="139" font-size="13" font-weight="700" fill="#087d89">PK</text>
+  <text x="925" y="139" font-size="15">UserId</text>
+  <text x="1200" y="139" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="871" y="148" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="167" font-size="13" font-weight="700" fill="#087d89">UQ</text>
+  <text x="925" y="167" font-size="15">Username</text>
+  <text x="1200" y="167" font-size="13" text-anchor="end" fill="#52677d">varchar(50)</text>
+  <rect x="871" y="176" width="338" height="28" fill="#fff" />
+  <text x="880" y="195" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="195" font-size="15">PasswordHash</text>
+  <text x="1200" y="195" font-size="13" text-anchor="end" fill="#52677d">varchar(256)</text>
+  <rect x="871" y="204" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="223" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="223" font-size="15">FullName</text>
+  <text x="1200" y="223" font-size="13" text-anchor="end" fill="#52677d">nvarchar(100)</text>
+  <rect x="871" y="232" width="338" height="28" fill="#fff" />
+  <text x="880" y="251" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="251" font-size="15">Role</text>
+  <text x="1200" y="251" font-size="13" text-anchor="end" fill="#52677d">varchar(20)</text>
+  <rect x="871" y="260" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="279" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="279" font-size="15">IsActive</text>
+  <text x="1200" y="279" font-size="13" text-anchor="end" fill="#52677d">bit</text>
+  <rect x="871" y="288" width="338" height="28" fill="#fff" />
+  <text x="880" y="307" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="307" font-size="15">CreatedAt</text>
+  <text x="1200" y="307" font-size="13" text-anchor="end" fill="#52677d">datetime2</text>
+  <rect x="1285" y="430" width="340" height="264" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2" />
+  <path d="M1290 430 H1620 Q1625 430 1625 435 V470 H1285 V435 Q1285 430 1290 430" fill="#183b5b" />
+  <text x="1298" y="457" font-size="21" fill="white" font-weight="600">Customers</text>
+  <rect x="1286" y="470" width="338" height="28" fill="#fff" />
+  <text x="1295" y="489" font-size="13" font-weight="700" fill="#087d89">PK</text>
+  <text x="1340" y="489" font-size="15">CustomerId</text>
+  <text x="1615" y="489" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="1286" y="498" width="338" height="28" fill="#f1f5f9" />
+  <text x="1295" y="517" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="1340" y="517" font-size="15">FullName</text>
+  <text x="1615" y="517" font-size="13" text-anchor="end" fill="#52677d">nvarchar(100)</text>
+  <rect x="1286" y="526" width="338" height="28" fill="#fff" />
+  <text x="1295" y="545" font-size="13" font-weight="700" fill="#087d89">UQ</text>
+  <text x="1340" y="545" font-size="15">Phone</text>
+  <text x="1615" y="545" font-size="13" text-anchor="end" fill="#52677d">varchar(15)</text>
+  <rect x="1286" y="554" width="338" height="28" fill="#f1f5f9" />
+  <text x="1295" y="573" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="1340" y="573" font-size="15">Email</text>
+  <text x="1615" y="573" font-size="13" text-anchor="end" fill="#52677d">varchar(100)?</text>
+  <rect x="1286" y="582" width="338" height="28" fill="#fff" />
+  <text x="1295" y="601" font-size="13" font-weight="700" fill="#087d89">UQ</text>
+  <text x="1340" y="601" font-size="15">IdentityNumber</text>
+  <text x="1615" y="601" font-size="13" text-anchor="end" fill="#52677d">varchar(20)</text>
+  <rect x="1286" y="610" width="338" height="28" fill="#f1f5f9" />
+  <text x="1295" y="629" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="1340" y="629" font-size="15">Address</text>
+  <text x="1615" y="629" font-size="13" text-anchor="end" fill="#52677d">nvarchar(255)?</text>
+  <rect x="1286" y="638" width="338" height="28" fill="#fff" />
+  <text x="1295" y="657" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="1340" y="657" font-size="15">DateOfBirth</text>
+  <text x="1615" y="657" font-size="13" text-anchor="end" fill="#52677d">date?</text>
+  <rect x="1286" y="666" width="338" height="28" fill="#f1f5f9" />
+  <text x="1295" y="685" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="1340" y="685" font-size="15">CreatedAt</text>
+  <text x="1615" y="685" font-size="13" text-anchor="end" fill="#52677d">datetime2</text>
+  <rect x="870" y="925" width="340" height="208" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2" />
+  <path d="M875 925 H1205 Q1210 925 1210 930 V965 H870 V930 Q870 925 875 925" fill="#183b5b" />
+  <text x="883" y="952" font-size="21" fill="white" font-weight="600">Payments</text>
+  <rect x="871" y="965" width="338" height="28" fill="#fff" />
+  <text x="880" y="984" font-size="13" font-weight="700" fill="#087d89">PK</text>
+  <text x="925" y="984" font-size="15">PaymentId</text>
+  <text x="1200" y="984" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="871" y="993" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="1012" font-size="13" font-weight="700" fill="#087d89">FK</text>
+  <text x="925" y="1012" font-size="15">BookingId</text>
+  <text x="1200" y="1012" font-size="13" text-anchor="end" fill="#52677d">int</text>
+  <rect x="871" y="1021" width="338" height="28" fill="#fff" />
+  <text x="880" y="1040" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="1040" font-size="15">Amount</text>
+  <text x="1200" y="1040" font-size="13" text-anchor="end" fill="#52677d">decimal(18,2)</text>
+  <rect x="871" y="1049" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="1068" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="1068" font-size="15">PaymentMethod</text>
+  <text x="1200" y="1068" font-size="13" text-anchor="end" fill="#52677d">varchar(20)</text>
+  <rect x="871" y="1077" width="338" height="28" fill="#fff" />
+  <text x="880" y="1096" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="1096" font-size="15">PaymentDate</text>
+  <text x="1200" y="1096" font-size="13" text-anchor="end" fill="#52677d">datetime2</text>
+  <rect x="871" y="1105" width="338" height="28" fill="#f1f5f9" />
+  <text x="880" y="1124" font-size="13" font-weight="700" fill="#087d89"></text>
+  <text x="925" y="1124" font-size="15">Status</text>
+  <text x="1200" y="1124" font-size="13" text-anchor="end" fill="#52677d">varchar(20)</text>
+  <rect x="40" y="850" width="755" height="200" rx="10" fill="#eef5f7" stroke="#b9d1d6" stroke-width="2" />
+  <text x="60" y="885" font-size="22" font-weight="700">Legend &amp; constraints</text>
+  <text x="60" y="922" font-size="17">PK = primary key • FK = foreign key • UQ = unique • ? = nullable</text>
+  <text x="60" y="955" font-size="17">Each child row references exactly one parent; a parent may have 0..* children.</text>
+  <text x="60" y="988" font-size="17">BookingDetails: UNIQUE (BookingId, RoomId).</text>
+  <text x="60" y="1021" font-size="17">A booking must contain at least one room in application logic.</text>
+</svg>
