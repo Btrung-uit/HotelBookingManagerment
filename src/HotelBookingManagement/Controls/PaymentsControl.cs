@@ -49,12 +49,16 @@ public class PaymentsControl : UserControl
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         DataGridViewStyler.ApplyStandardStyle(_grid);
+        AppButtonStyler.Apply(_collect, AppButtonVariant.Primary);
+        AppButtonStyler.Apply(AppButtonVariant.Success, _confirm);
+        AppButtonStyler.Apply(AppButtonVariant.Secondary, search, all, filter, _invoice);
         layout.Controls.Add(Row(_id, search, all, _confirm, _invoice));
         layout.Controls.Add(_summary);
         layout.Controls.Add(Row(Caption("Số tiền (₫)"), _amount, _method, _collect));
         layout.Controls.Add(Row(Caption("Từ"), _from, Caption("Đến"), _to, filter));
         layout.Controls.Add(_grid);
         Controls.Add(layout);
+        AppFormStyler.ApplyControlDefaults(this);
 
         search.Click += (_, _) => Reload();
         filter.Click += (_, _) => Reload();
@@ -81,7 +85,7 @@ public class PaymentsControl : UserControl
         {
             if (_booking == null) return;
             string prompt = $"Xác nhận đặt phòng cho đơn #{_booking.BookingId} của {_booking.Customer?.FullName}?";
-            if (MessageBox.Show(this, prompt, "Xác nhận đặt phòng", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (!AppNotification.Confirm(this, prompt, "Xác nhận đặt phòng"))
                 return;
             try
             {
@@ -89,7 +93,7 @@ public class PaymentsControl : UserControl
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Xác nhận đặt phòng");
+                AppNotification.ShowError(this, ex.Message, "Xác nhận đặt phòng");
             }
             Reload();
         };
@@ -184,15 +188,17 @@ public class PaymentsControl : UserControl
         {
             PaymentService.Validate(_amount.Value, _booking.TotalAmount - PaymentService.Paid(_booking), method);
             string prompt = $"Xác nhận thu {_amount.Value:N2} ₫ bằng {_method.Text} cho đơn #{_booking.BookingId}?";
-            if (MessageBox.Show(this, prompt, "Thu tiền", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-            _collect.Enabled = false;
-            int id = _service.Collect(_booking, _amount.Value, method);
-            MessageBox.Show(this, $"Đã ghi nhận giao dịch #{id}.", "Thanh toán");
+            if (!AppNotification.Confirm(this, prompt, "Xác nhận thu tiền")) return;
+            using (AppButtonStyler.BeginLoading(_collect, "Đang xử lý..."))
+            {
+                int id = _service.Collect(_booking, _amount.Value, method);
+                AppNotification.ShowSuccess(this, $"Đã ghi nhận giao dịch #{id}.");
+            }
             _from.Checked = _to.Checked = false;
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Thu tiền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            AppNotification.ShowWarning(this, $"{ex.Message}\nVui lòng kiểm tra lại số tiền và phương thức thanh toán.", "Thu tiền thất bại");
         }
         Reload();
     }

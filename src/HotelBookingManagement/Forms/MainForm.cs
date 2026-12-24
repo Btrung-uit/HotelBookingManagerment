@@ -8,6 +8,7 @@ using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Controls;
 using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Forms
 {
@@ -65,6 +66,9 @@ namespace HotelBookingManagement.Forms
         {
             InitializeComponent();
             InitializeBookingStatsSection();
+            AppButtonStyler.Apply(btnLogout, AppButtonVariant.Danger);
+            AppButtonStyler.Apply(btnRefreshDashboard, AppButtonVariant.Secondary);
+            AppButtonStyler.Apply(btnGoToRooms, AppButtonVariant.Primary);
             var dashboardRepo = new DashboardRepository();
             _dashboardService = new DashboardService(dashboardRepo);
         }
@@ -99,17 +103,11 @@ namespace HotelBookingManagement.Forms
             var btnGoToBookings = new Button
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                BackColor = Color.FromArgb(8, 126, 139),
-                Cursor = Cursors.Hand,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                ForeColor = Color.White,
                 Location = new Point(_panelBookingStats.ClientSize.Width - 18 - 160, 12),
                 Size = new Size(160, 34),
-                Text = "Quản lý đặt phòng →",
-                UseVisualStyleBackColor = false
+                Text = "Quản lý đặt phòng →"
             };
-            btnGoToBookings.FlatAppearance.BorderSize = 0;
+            AppButtonStyler.Apply(btnGoToBookings, AppButtonVariant.Primary);
             btnGoToBookings.Click += (_, _) => btnNavBookings.PerformClick();
 
             var lblFrom = new Label
@@ -150,18 +148,11 @@ namespace HotelBookingManagement.Forms
 
             var btnApplyFilter = new Button
             {
-                BackColor = Color.White,
-                Cursor = Cursors.Hand,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(23, 43, 58),
                 Location = new Point(374, 53),
                 Size = new Size(76, 27),
-                Text = "Lọc",
-                UseVisualStyleBackColor = false
+                Text = "Lọc"
             };
-            btnApplyFilter.FlatAppearance.BorderColor = Color.FromArgb(220, 228, 234);
-            btnApplyFilter.FlatAppearance.BorderSize = 1;
+            AppButtonStyler.Apply(btnApplyFilter, AppButtonVariant.Secondary);
             btnApplyFilter.Click += (_, _) => LoadBookingStats();
 
             _dtpBookingFrom.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
@@ -432,6 +423,22 @@ namespace HotelBookingManagement.Forms
 
             // Nạp dữ liệu thống kê ban đầu cho Dashboard
             ShowDashboard();
+
+            // Hiển thị lời chào dạng toast sau khi MainForm đã sẵn sàng để người dùng có thời gian đọc
+            if (UserSession.IsLoggedIn)
+            {
+                Shown += OnMainFormShownShowGreeting;
+            }
+        }
+
+        private void OnMainFormShownShowGreeting(object? sender, EventArgs e)
+        {
+            Shown -= OnMainFormShownShowGreeting;
+            if (!UserSession.IsLoggedIn) return;
+            AppNotification.ShowSuccess(
+                this,
+                $"Xin chào {UserSession.CurrentUser?.FullName} ({UserSession.CurrentUser?.Role})!",
+                "Đăng nhập thành công");
         }
 
         // Nạp số liệu thống kê thật từ database lên Dashboard (KPI + DASH02 + DASH03)
@@ -743,13 +750,10 @@ namespace HotelBookingManagement.Forms
         // Xử lý sự kiện bấm Đăng xuất
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            var confirm = MessageBox.Show(
+            if (AppNotification.Confirm(
+                this,
                 "Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?",
-                "Xác nhận đăng xuất",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirm == DialogResult.Yes)
+                "Xác nhận đăng xuất"))
             {
                 UserSession.Logout();
                 this.Close();

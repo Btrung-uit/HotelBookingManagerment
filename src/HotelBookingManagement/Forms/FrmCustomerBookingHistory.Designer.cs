@@ -606,31 +606,37 @@ namespace HotelBookingManagement.Forms
 			colRoomSTT.ReadOnly = true;
 			colRoomSTT.Width = 50;
 
+			colRoomNumber.DataPropertyName = "RoomNumber";
 			colRoomNumber.HeaderText = "Số phòng";
 			colRoomNumber.Name = "colRoomNumber";
 			colRoomNumber.ReadOnly = true;
 			colRoomNumber.Width = 100;
 
+			colRoomType.DataPropertyName = "RoomType";
 			colRoomType.HeaderText = "Loại phòng";
 			colRoomType.Name = "colRoomType";
 			colRoomType.ReadOnly = true;
 			colRoomType.Width = 150;
 
+			colPricePerNight.DataPropertyName = "PricePerNight";
 			colPricePerNight.HeaderText = "Đơn giá / đêm";
 			colPricePerNight.Name = "colPricePerNight";
 			colPricePerNight.ReadOnly = true;
 			colPricePerNight.Width = 130;
 
+			colNumberOfNights.DataPropertyName = "NumberOfNights";
 			colNumberOfNights.HeaderText = "Số đêm";
 			colNumberOfNights.Name = "colNumberOfNights";
 			colNumberOfNights.ReadOnly = true;
 			colNumberOfNights.Width = 90;
 
+			colSubtotal.DataPropertyName = "Subtotal";
 			colSubtotal.HeaderText = "Thành tiền";
 			colSubtotal.Name = "colSubtotal";
 			colSubtotal.ReadOnly = true;
 			colSubtotal.Width = 140;
 
+			colRoomStatus.DataPropertyName = "RoomStatus";
 			colRoomStatus.HeaderText = "Trạng thái phòng";
 			colRoomStatus.Name = "colRoomStatus";
 			colRoomStatus.ReadOnly = true;
@@ -708,26 +714,31 @@ namespace HotelBookingManagement.Forms
 			colPaymentSTT.ReadOnly = true;
 			colPaymentSTT.Width = 50;
 
+			colPaymentId.DataPropertyName = "PaymentId";
 			colPaymentId.HeaderText = "Mã giao dịch";
 			colPaymentId.Name = "colPaymentId";
 			colPaymentId.ReadOnly = true;
 			colPaymentId.Width = 120;
 
+			colPaymentAmount.DataPropertyName = "Amount";
 			colPaymentAmount.HeaderText = "Số tiền thanh toán";
 			colPaymentAmount.Name = "colPaymentAmount";
 			colPaymentAmount.ReadOnly = true;
 			colPaymentAmount.Width = 160;
 
+			colPaymentMethod.DataPropertyName = "PaymentMethod";
 			colPaymentMethod.HeaderText = "Hình thức";
 			colPaymentMethod.Name = "colPaymentMethod";
 			colPaymentMethod.ReadOnly = true;
 			colPaymentMethod.Width = 140;
 
+			colPaymentDate.DataPropertyName = "PaymentDate";
 			colPaymentDate.HeaderText = "Thời gian thanh toán";
 			colPaymentDate.Name = "colPaymentDate";
 			colPaymentDate.ReadOnly = true;
 			colPaymentDate.Width = 170;
 
+			colPaymentStatus.DataPropertyName = "Status";
 			colPaymentStatus.HeaderText = "Trạng thái";
 			colPaymentStatus.Name = "colPaymentStatus";
 			colPaymentStatus.ReadOnly = true;

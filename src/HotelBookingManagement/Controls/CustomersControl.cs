@@ -36,6 +36,11 @@ namespace HotelBookingManagement.Controls
 
 		private void CustomersControl_Load(object? sender, EventArgs e)
 		{
+			AppFormStyler.ApplyControlDefaults(this);
+			AppButtonStyler.Apply(btnAdd, AppButtonVariant.Primary);
+			AppButtonStyler.Apply(btnUpdate, AppButtonVariant.Success);
+			AppButtonStyler.Apply(btnDelete, AppButtonVariant.Danger);
+			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnBookingHistory, btnSearch, btnRefresh);
 			DataGridViewStyler.ApplyStandardStyle(dgvCustomers);
 
 			// Ngăn DataGridView tự động sinh cột từ navigation properties (như Bookings)
@@ -232,37 +237,28 @@ namespace HotelBookingManagement.Controls
 		{
 			if (!int.TryParse(txtCustomerId.Text, out int customerId) || customerId <= 0)
 			{
-				MessageBox.Show(
+				AppNotification.ShowWarning(
+					this,
 					"Vui lòng chọn một khách hàng từ danh sách bên phải để xóa!",
-					"Chưa chọn khách hàng",
-					MessageBoxButtons.OK,
-					MessageBoxIcon.Warning);
+					"Chưa chọn khách hàng");
 				return;
 			}
 
-			var confirm = MessageBox.Show(
-				$"Bạn có chắc chắn muốn xóa khách hàng '{txtFullName.Text}' (Mã KH: {customerId}) không?\n\nLưu ý: Hành động này không thể hoàn tác!",
-				"Xác nhận xóa khách hàng",
-				MessageBoxButtons.YesNo,
-				MessageBoxIcon.Question);
-
-			if (confirm != DialogResult.Yes) return;
+			if (!AppNotification.ConfirmDanger(
+				this,
+				$"Bạn có chắc chắn muốn xóa khách hàng '{txtFullName.Text}' (Mã KH: {customerId}) không?\n\nHậu quả: Dữ liệu khách hàng sẽ bị xóa vĩnh viễn và không thể hoàn tác.",
+				"Xác nhận xóa khách hàng")) return;
 
 			if (!_customerService.DeleteCustomer(customerId, out string errorMessage))
 			{
-				MessageBox.Show(
-					errorMessage,
-					"Không thể xóa khách hàng",
-					MessageBoxButtons.OK,
-					MessageBoxIcon.Error);
+				AppNotification.ShowError(
+					this,
+					$"{errorMessage}\nVui lòng kiểm tra các đơn đặt phòng liên quan trước khi thử lại.",
+					"Không thể xóa khách hàng");
 				return;
 			}
 
-			MessageBox.Show(
-				"Đã xóa khách hàng thành công!",
-				"Thành công",
-				MessageBoxButtons.OK,
-				MessageBoxIcon.Information);
+			AppNotification.ShowSuccess(this, $"Đã xóa khách hàng '{txtFullName.Text}' thành công!");
 
 			LoadCustomerData();
 			ResetForm();

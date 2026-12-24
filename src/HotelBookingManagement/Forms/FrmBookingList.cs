@@ -52,6 +52,9 @@ namespace HotelBookingManagement
 
             _panelTop.Controls.Add(_btnRefresh);
             _panelTop.Controls.Add(_btnCancel);
+            AppFormStyler.ApplyFormDefaults(this, centerParent: true);
+            AppButtonStyler.Apply(_btnRefresh, AppButtonVariant.Secondary);
+            AppButtonStyler.Apply(_btnCancel, AppButtonVariant.Danger);
 
             _dgvBookings = new DataGridView
             {
@@ -126,28 +129,28 @@ namespace HotelBookingManagement
         {
             if (_dgvBookings.CurrentRow == null || _dgvBookings.CurrentRow.Index < 0)
             {
-                MessageBox.Show("Vui lòng chọn một đơn đặt phòng trên lưới để hủy!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppNotification.ShowWarning(this, "Vui lòng chọn một đơn đặt phòng trên lưới để hủy!");
                 return;
             }
 
             int bookingId = Convert.ToInt32(_dgvBookings.CurrentRow.Cells["BookingId"].Value);
 
-            var confirm = MessageBox.Show($"Bạn có chắc chắn muốn hủy đơn đặt phòng mã #{bookingId} không?",
-                                          "Xác nhận hủy", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (!AppNotification.ConfirmDanger(
+                this,
+                $"Bạn có chắc chắn muốn hủy đơn đặt phòng mã #{bookingId} không?\n\nHậu quả: Đơn sẽ chuyển sang trạng thái CANCELLED và phòng sẽ được giải phóng.",
+                "Xác nhận hủy đặt phòng"))
+                return;
 
-            if (confirm == DialogResult.Yes)
+            bool isSuccess = _bookingService.CancelBooking(bookingId, out string errorMessage);
+
+            if (isSuccess)
             {
-                bool isSuccess = _bookingService.CancelBooking(bookingId, out string errorMessage);
-
-                if (isSuccess)
-                {
-                    MessageBox.Show("Hủy đơn đặt phòng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadBookings();
-                }
-                else
-                {
-                    MessageBox.Show(errorMessage, "Không thể hủy đặt phòng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
+                AppNotification.ShowSuccess(this, $"Đã hủy đơn đặt phòng #{bookingId} thành công!");
+                LoadBookings();
+            }
+            else
+            {
+                AppNotification.ShowWarning(this, $"{errorMessage}\nVui lòng kiểm tra trạng thái đơn và thử lại.", "Không thể hủy đặt phòng");
             }
         }
 

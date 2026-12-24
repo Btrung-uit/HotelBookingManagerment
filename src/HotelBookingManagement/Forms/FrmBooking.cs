@@ -21,6 +21,7 @@ namespace HotelBookingManagement.Forms
         public FrmBooking()
         {
             InitializeComponent();
+            StartPosition = FormStartPosition.CenterParent;
             _customerService = new CustomerService();
             _roomService = new RoomService();
             _bookingService = new BookingService();
@@ -28,6 +29,10 @@ namespace HotelBookingManagement.Forms
 
         private void FrmBooking_Load(object sender, EventArgs e)
         {
+            AppFormStyler.ApplyFormDefaults(this, centerParent: true);
+            AppButtonStyler.Apply(btnTaoBooking, AppButtonVariant.Primary);
+            AppButtonStyler.Apply(AppButtonVariant.Secondary, btnChonKhachCu, btnKiemTraPhong, btnHuy);
+
             // [TASK BOOK03] Thiết lập mặc định ngày và khóa ngày quá khứ
             dtpCheckIn.MinDate = DateTime.Today;
             dtpCheckIn.Value = DateTime.Today;
@@ -369,7 +374,10 @@ namespace HotelBookingManagement.Forms
 
                 if (result != null && result.BookingId > 0)
                 {
-                    MessageBox.Show($"Tạo Booking thành công!\nMã đơn: #{result.BookingId}\nTổng tiền: {result.TotalAmount:N0} VNĐ", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppNotification.ShowSuccess(
+                        this,
+                        $"Mã đơn: #{result.BookingId}  •  Tổng tiền: {result.TotalAmount:N0} VNĐ",
+                        "Tạo Booking thành công");
 
                     _currentCustomerId = -1;
                     _currentCustomer = null;
@@ -381,12 +389,12 @@ namespace HotelBookingManagement.Forms
                 }
                 else
                 {
-                    MessageBox.Show("Lưu dữ liệu thất bại, vui lòng kiểm tra lại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppNotification.ShowError(this, "Lưu dữ liệu thất bại. Vui lòng kiểm tra lại thông tin và thử lại.", "Lỗi tạo đặt phòng");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi tạo đặt phòng: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppNotification.ShowError(this, $"Lỗi khi tạo đặt phòng: {ex.Message}\nVui lòng kiểm tra dữ liệu và thử lại.", "Lỗi tạo đặt phòng");
             }
         }
 

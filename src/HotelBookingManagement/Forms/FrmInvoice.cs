@@ -2,6 +2,7 @@ using System.Drawing.Printing;
 using System.Globalization;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Forms;
 
@@ -22,7 +23,7 @@ public class FrmInvoice : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(owner, ex.Message, "Không mở được hóa đơn");
+            AppNotification.ShowError(owner, ex.Message, "Không mở được hóa đơn");
         }
     }
 
@@ -61,9 +62,9 @@ public class FrmInvoice : Form
 
         var print = new Button
         {
-            Text = "In hóa đơn", Dock = DockStyle.Bottom, Height = 46,
-            BackColor = Color.FromArgb(8, 126, 139), ForeColor = Color.White, FlatStyle = FlatStyle.Flat
+            Text = "In hóa đơn", Dock = DockStyle.Bottom, Height = 46
         };
+        AppButtonStyler.Apply(print, AppButtonVariant.Primary);
         print.Click += PrintInvoice;
         Controls.Add(preview);
         Controls.Add(print);
