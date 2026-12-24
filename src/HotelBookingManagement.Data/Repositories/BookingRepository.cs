@@ -503,17 +503,7 @@ public class BookingRepository : IBookingRepository
     {
         string normalizedStatus = newStatus.Trim().ToUpperInvariant();
         if (normalizedStatus == "CANCELLED")
-        {
-            try
-            {
-                return CancelAndReleaseRooms(bookingId);
-            }
-            catch (SqlException ex) when (ex.Number == 1205)
-            {
-                // Nhận phòng có thể đang giữ khóa đơn trước khi khóa phòng.
-                return CancelAndReleaseRooms(bookingId);
-            }
-        }
+            return CancelBooking(bookingId, 0m);
 
         const string query = @"
             UPDATE dbo.Bookings
@@ -530,7 +520,20 @@ public class BookingRepository : IBookingRepository
         return command.ExecuteNonQuery() > 0;
     }
 
-    private static bool CancelAndReleaseRooms(int bookingId)
+    public bool CancelBooking(int bookingId, decimal confirmedRefund)
+    {
+        try
+        {
+            return CancelAndReleaseRooms(bookingId, confirmedRefund);
+        }
+        catch (SqlException ex) when (ex.Number == 1205)
+        {
+            // Nhận phòng có thể đang giữ khóa đơn trước khi khóa phòng.
+            return CancelAndReleaseRooms(bookingId, confirmedRefund);
+        }
+    }
+
+    private static bool CancelAndReleaseRooms(int bookingId, decimal confirmedRefund)
     {
         const string selectRooms = @"
             SELECT DISTINCT RoomId
@@ -543,12 +546,10 @@ public class BookingRepository : IBookingRepository
             UPDATE dbo.Bookings WITH (UPDLOCK)
             SET Status = 'CANCELLED'
             WHERE BookingId = @BookingId
-              AND Status IN ('PENDING', 'CONFIRMED')
-              AND NOT EXISTS (SELECT 1 FROM dbo.Payments WHERE BookingId = @BookingId
-                              AND Status = 'COMPLETED' AND Amount > 0);
+              AND Status IN ('PENDING', 'CONFIRMED');
             SELECT @@ROWCOUNT;";
         const string releaseRoom = @"
-            UPDATE dbo.Rooms SET Status = 'AVAILABLE'
+            UPDATE dbo.Rooms SET Status = 'AVAILABLE', StatusNote = NULL
             WHERE RoomId = @RoomId AND Status = 'RESERVED'
               AND NOT EXISTS (
                   SELECT 1 FROM dbo.BookingDetails d
@@ -584,6 +585,20 @@ public class BookingRepository : IBookingRepository
             command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
             if (Convert.ToInt32(command.ExecuteScalar()) == 0)
                 return false;
+        }
+
+        // Khóa ghi trên đơn tuần tự hóa thao tác này với thu tiền tại PaymentRepository.
+        if (PaymentRepository.ReadPaid(connection, transaction, bookingId) != confirmedRefund)
+            return false;
+
+        if (confirmedRefund > 0)
+        {
+            const string refundPayments = @"
+                UPDATE dbo.Payments SET Status = 'REFUNDED'
+                WHERE BookingId = @BookingId AND Status = 'COMPLETED' AND Amount > 0;";
+            using var command = new SqlCommand(refundPayments, connection, transaction);
+            command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
+            command.ExecuteNonQuery();
         }
 
         using (var command = new SqlCommand(releaseRoom, connection, transaction))

@@ -24,6 +24,7 @@ public static class DataGridViewStyler
 		if (grid == null) return;
 
 		grid.EnableHeadersVisualStyles = false;
+		grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 		grid.BackgroundColor = Color.White;
 		grid.BorderStyle = BorderStyle.None;
 		grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;

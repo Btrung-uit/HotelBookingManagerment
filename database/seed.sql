@@ -55,37 +55,37 @@ go
 
 -- 3. Nạp danh sách 20 căn phòng (Bảng ROOMS)
 -- RoomTypeId: 1 = Standard Single | 2 = Standard Double | 3 = Deluxe Family | 4 = Suite VIP
-insert into dbo.Rooms (RoomNumber, RoomTypeId, Floor, Status, Description)
+insert into dbo.Rooms (RoomNumber, RoomTypeId, Floor, Status, Description, StatusNote)
 values
 -- TẦNG 1: 4 Phòng Standard Single (RoomTypeId = 1)
-('101', 1, 1, 'AVAILABLE',   N'Phòng đơn tầng 1, gần sảnh chính'),
-('102', 1, 1, 'OCCUPIED',    N'Phòng đơn đang có khách ở'),
-('103', 1, 1, 'AVAILABLE',   N'Phòng đơn tầng 1, thoáng mát'),
-('104', 1, 1, 'MAINTENANCE', N'Đang hỏng điều hòa, tạm khóa không cho đặt'), -- Test bẫy lỗi
+('101', 1, 1, 'AVAILABLE',   N'Phòng đơn tầng 1, gần sảnh chính', NULL),
+('102', 1, 1, 'OCCUPIED',    NULL, N'Phòng đơn đang có khách ở'),
+('103', 1, 1, 'AVAILABLE',   N'Phòng đơn tầng 1, thoáng mát', NULL),
+('104', 1, 1, 'MAINTENANCE', NULL, N'Đang hỏng điều hòa, tạm khóa không cho đặt'), -- Test bẫy lỗi
 
 -- TẦNG 2: 4 Phòng Standard Double (RoomTypeId = 2)
-('201', 2, 2, 'AVAILABLE',   N'Phòng đôi tầng 2, ban công hướng vườn'),
-('202', 2, 2, 'RESERVED',    N'Đã có khách đặt giữ trước'),
-('203', 2, 2, 'CLEANING',    N'Khách vừa trả phòng lúc sáng, đang dọn vệ sinh'),
-('204', 2, 2, 'AVAILABLE',   N'Phòng đôi tầng 2, yên tĩnh'),
+('201', 2, 2, 'AVAILABLE',   N'Phòng đôi tầng 2, ban công hướng vườn', NULL),
+('202', 2, 2, 'RESERVED',    NULL, N'Đã có khách đặt giữ trước'),
+('203', 2, 2, 'CLEANING',    NULL, N'Khách vừa trả phòng lúc sáng, đang dọn vệ sinh'),
+('204', 2, 2, 'AVAILABLE',   N'Phòng đôi tầng 2, yên tĩnh', NULL),
 
 -- TẦNG 3: 4 Phòng Deluxe Family (RoomTypeId = 3)
-('301', 3, 3, 'AVAILABLE',   N'Phòng gia đình tầng 3, view thành phố'),
-('302', 3, 3, 'OCCUPIED',    N'Gia đình 4 người đang lưu trú'),
-('303', 3, 3, 'AVAILABLE',   N'Phòng gia đình tiện nghi đầy đủ'),
-('304', 3, 3, 'AVAILABLE',   N'Phòng gia đình góc tầng 3 rộng rãi'),
+('301', 3, 3, 'AVAILABLE',   N'Phòng gia đình tầng 3, view thành phố', NULL),
+('302', 3, 3, 'OCCUPIED',    NULL, N'Gia đình 4 người đang lưu trú'),
+('303', 3, 3, 'AVAILABLE',   N'Phòng gia đình tiện nghi đầy đủ', NULL),
+('304', 3, 3, 'AVAILABLE',   N'Phòng gia đình góc tầng 3 rộng rãi', NULL),
 
 -- TẦNG 4: 4 Phòng Deluxe Family (RoomTypeId = 3)
-('401', 3, 4, 'AVAILABLE',   N'Phòng gia đình tầng 4 view cao đẹp'),
-('402', 3, 4, 'AVAILABLE',   N'Phòng gia đình tầng 4'),
-('403', 3, 4, 'RESERVED',    N'Khách đoàn đã đặt trước'),
-('404', 3, 4, 'AVAILABLE',   N'Phòng gia đình thoáng mát'),
+('401', 3, 4, 'AVAILABLE',   N'Phòng gia đình tầng 4 view cao đẹp', NULL),
+('402', 3, 4, 'AVAILABLE',   N'Phòng gia đình tầng 4', NULL),
+('403', 3, 4, 'RESERVED',    NULL, N'Khách đoàn đã đặt trước'),
+('404', 3, 4, 'AVAILABLE',   N'Phòng gia đình thoáng mát', NULL),
 
 -- TẦNG 5: 4 Phòng Suite VIP (RoomTypeId = 4)
-('501', 4, 5, 'AVAILABLE',   N'Phòng VIP tổng thống 501, view biển trực diện'),
-('502', 4, 5, 'OCCUPIED',    N'Khách VIP đang ở nghỉ dưỡng'),
-('503', 4, 5, 'AVAILABLE',   N'Phòng VIP 503 đầy đủ tiện nghi cao cấp'),
-('504', 4, 5, 'MAINTENANCE', N'Đang sơn sửa lại ban công, tạm ngưng phục vụ'); -- Test bẫy lỗi VIP
+('501', 4, 5, 'AVAILABLE',   N'Phòng VIP tổng thống 501, view biển trực diện', NULL),
+('502', 4, 5, 'OCCUPIED',    NULL, N'Khách VIP đang ở nghỉ dưỡng'),
+('503', 4, 5, 'AVAILABLE',   N'Phòng VIP 503 đầy đủ tiện nghi cao cấp', NULL),
+('504', 4, 5, 'MAINTENANCE', NULL, N'Đang sơn sửa lại ban công, tạm ngưng phục vụ'); -- Test bẫy lỗi VIP
 go
 
 -- 4. Nạp hồ sơ 10 khách hàng mẫu (Bảng CUSTOMERS)

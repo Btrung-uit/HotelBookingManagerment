@@ -24,10 +24,6 @@ namespace HotelBookingManagement.Controls
 			DataGridViewCellStyle dgvDefaultStyle = new DataGridViewCellStyle();
 			DataGridViewCellStyle dgvAltStyle = new DataGridViewCellStyle();
 
-			panelTopHeader = new Panel();
-			lblHeader = new Label();
-			lblSub = new Label();
-
 			panelMainContent = new Panel();
 			panelLeftForm = new Panel();
 			grpRoomInfo = new GroupBox();
@@ -53,13 +49,14 @@ namespace HotelBookingManagement.Controls
 			btnManageRoomTypes = new Button();
 
 			grpQuickStatus = new GroupBox();
+			txtStatusNote = new TextBox();
 			btnSetAvailable = new Button();
 			btnSetMaintenance = new Button();
 			btnFinishMaintenance = new Button();
 
 			panelRightGrid = new Panel();
 			grpRoomList = new GroupBox();
-			panelSearchFilter = new Panel();
+			panelSearchFilter = new FlowLayoutPanel();
 			txtSearch = new TextBox();
 			btnSearch = new Button();
 			btnResetFilter = new Button();
@@ -86,7 +83,6 @@ namespace HotelBookingManagement.Controls
 			colStatus = new DataGridViewTextBoxColumn();
 			colDescription = new DataGridViewTextBoxColumn();
 
-			panelTopHeader.SuspendLayout();
 			panelMainContent.SuspendLayout();
 			panelLeftForm.SuspendLayout();
 			grpRoomInfo.SuspendLayout();
@@ -101,52 +97,15 @@ namespace HotelBookingManagement.Controls
 			SuspendLayout();
 
 			//
-			// panelTopHeader
-			//
-			panelTopHeader.BackColor = Color.White;
-			panelTopHeader.Controls.Add(lblHeader);
-			panelTopHeader.Controls.Add(lblSub);
-			panelTopHeader.Dock = DockStyle.Top;
-			panelTopHeader.Location = new Point(0, 0);
-			panelTopHeader.Name = "panelTopHeader";
-			panelTopHeader.Padding = new Padding(20, 12, 20, 12);
-			panelTopHeader.Size = new Size(1180, 75);
-			panelTopHeader.TabIndex = 0;
-
-			//
-			// lblHeader
-			//
-			lblHeader.AutoSize = true;
-			lblHeader.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
-			lblHeader.ForeColor = Color.FromArgb(24, 30, 54);
-			lblHeader.Location = new Point(18, 10);
-			lblHeader.Name = "lblHeader";
-			lblHeader.Size = new Size(470, 31);
-			lblHeader.TabIndex = 0;
-			lblHeader.Text = "🏨 QUẢN LÝ PHÒNG & LOẠI PHÒNG (ROOMS)";
-
-			//
-			// lblSub
-			//
-			lblSub.AutoSize = true;
-			lblSub.Font = new Font("Segoe UI", 9.5F);
-			lblSub.ForeColor = Color.FromArgb(108, 117, 125);
-			lblSub.Location = new Point(20, 43);
-			lblSub.Name = "lblSub";
-			lblSub.Size = new Size(680, 21);
-			lblSub.TabIndex = 1;
-			lblSub.Text = "Module TV02: Thêm mới, cập nhật, tra cứu, lọc và chuyển đổi trạng thái buồng phòng (ROOM01 - ROOM06)";
-
-			//
 			// panelMainContent
 			//
 			panelMainContent.BackColor = Color.FromArgb(244, 246, 249);
 			panelMainContent.Controls.Add(panelRightGrid);
 			panelMainContent.Controls.Add(panelLeftForm);
 			panelMainContent.Dock = DockStyle.Fill;
-			panelMainContent.Location = new Point(0, 75);
+			panelMainContent.Location = new Point(0, 0);
 			panelMainContent.Name = "panelMainContent";
-			panelMainContent.Padding = new Padding(15);
+			panelMainContent.Padding = new Padding(0);
 			panelMainContent.Size = new Size(1180, 685);
 			panelMainContent.TabIndex = 1;
 
@@ -156,9 +115,11 @@ namespace HotelBookingManagement.Controls
 			panelLeftForm.BackColor = Color.Transparent;
 			panelLeftForm.Controls.Add(grpRoomInfo);
 			panelLeftForm.Dock = DockStyle.Left;
+			panelLeftForm.AutoScroll = true;
+			panelLeftForm.AutoScrollMinSize = new Size(0, 656);
 			panelLeftForm.Location = new Point(15, 15);
 			panelLeftForm.Name = "panelLeftForm";
-			panelLeftForm.Size = new Size(390, 655);
+			panelLeftForm.Size = new Size(324, 600);
 			panelLeftForm.TabIndex = 0;
 
 			//
@@ -179,13 +140,13 @@ namespace HotelBookingManagement.Controls
 			grpRoomInfo.Controls.Add(txtDescription);
 			grpRoomInfo.Controls.Add(panelActionButtons);
 			grpRoomInfo.Controls.Add(grpQuickStatus);
-			grpRoomInfo.Dock = DockStyle.Fill;
+			grpRoomInfo.Dock = DockStyle.Top;
 			grpRoomInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			grpRoomInfo.ForeColor = Color.FromArgb(24, 30, 54);
 			grpRoomInfo.Location = new Point(0, 0);
 			grpRoomInfo.Name = "grpRoomInfo";
 			grpRoomInfo.Padding = new Padding(15, 10, 15, 10);
-			grpRoomInfo.Size = new Size(390, 655);
+			grpRoomInfo.Size = new Size(324, 656);
 			grpRoomInfo.TabIndex = 0;
 			grpRoomInfo.TabStop = false;
 			grpRoomInfo.Text = " Thông tin phòng ";
@@ -212,7 +173,7 @@ namespace HotelBookingManagement.Controls
 			txtRoomId.Name = "txtRoomId";
 			txtRoomId.PlaceholderText = "(Tự động sinh)";
 			txtRoomId.ReadOnly = true;
-			txtRoomId.Size = new Size(360, 29);
+			txtRoomId.Size = new Size(290, 29);
 			txtRoomId.TabIndex = 1;
 
 			//
@@ -235,7 +196,7 @@ namespace HotelBookingManagement.Controls
 			txtRoomNumber.MaxLength = 10;
 			txtRoomNumber.Name = "txtRoomNumber";
 			txtRoomNumber.PlaceholderText = "Ví dụ: 101, 201, VIP01...";
-			txtRoomNumber.Size = new Size(360, 29);
+			txtRoomNumber.Size = new Size(290, 29);
 			txtRoomNumber.TabIndex = 3;
 
 			//
@@ -258,7 +219,7 @@ namespace HotelBookingManagement.Controls
 			cboRoomType.FormattingEnabled = true;
 			cboRoomType.Location = new Point(15, 155);
 			cboRoomType.Name = "cboRoomType";
-			cboRoomType.Size = new Size(360, 29);
+			cboRoomType.Size = new Size(290, 29);
 			cboRoomType.TabIndex = 5;
 
 			//
@@ -281,7 +242,7 @@ namespace HotelBookingManagement.Controls
 			numFloor.Maximum = 50;
 			numFloor.Minimum = 1;
 			numFloor.Name = "numFloor";
-			numFloor.Size = new Size(360, 29);
+			numFloor.Size = new Size(290, 29);
 			numFloor.TabIndex = 7;
 			numFloor.Value = 1;
 
@@ -295,7 +256,7 @@ namespace HotelBookingManagement.Controls
 			lblStatus.Name = "lblStatus";
 			lblStatus.Size = new Size(147, 20);
 			lblStatus.TabIndex = 8;
-			lblStatus.Text = "Trạng thái phòng: (Chuyển bằng nút nhanh)";
+			lblStatus.Text = "Trạng thái phòng:";
 
 			//
 			// cboStatus
@@ -306,7 +267,7 @@ namespace HotelBookingManagement.Controls
 			cboStatus.FormattingEnabled = true;
 			cboStatus.Location = new Point(15, 265);
 			cboStatus.Name = "cboStatus";
-			cboStatus.Size = new Size(360, 29);
+			cboStatus.Size = new Size(290, 29);
 			cboStatus.TabIndex = 9;
 
 			//
@@ -319,7 +280,7 @@ namespace HotelBookingManagement.Controls
 			lblDescription.Name = "lblDescription";
 			lblDescription.Size = new Size(100, 20);
 			lblDescription.TabIndex = 10;
-			lblDescription.Text = "Mô tả phòng:";
+			lblDescription.Text = "Đặc điểm phòng:";
 
 			//
 			// txtDescription
@@ -331,7 +292,7 @@ namespace HotelBookingManagement.Controls
 			txtDescription.Name = "txtDescription";
 			txtDescription.PlaceholderText = "Ghi chú đặc điểm (view hồ bơi, yên tĩnh...)";
 			txtDescription.ScrollBars = ScrollBars.Vertical;
-			txtDescription.Size = new Size(360, 52);
+			txtDescription.Size = new Size(290, 52);
 			txtDescription.TabIndex = 11;
 
 			//
@@ -344,7 +305,7 @@ namespace HotelBookingManagement.Controls
 			panelActionButtons.Controls.Add(btnManageRoomTypes);
 			panelActionButtons.Location = new Point(15, 380);
 			panelActionButtons.Name = "panelActionButtons";
-			panelActionButtons.Size = new Size(360, 125);
+			panelActionButtons.Size = new Size(290, 88);
 			panelActionButtons.TabIndex = 12;
 
 			//
@@ -358,9 +319,9 @@ namespace HotelBookingManagement.Controls
 			btnAdd.ForeColor = Color.White;
 			btnAdd.Location = new Point(0, 5);
 			btnAdd.Name = "btnAdd";
-			btnAdd.Size = new Size(115, 36);
+			btnAdd.Size = new Size(92, 36);
 			btnAdd.TabIndex = 0;
-			btnAdd.Text = "➕ Thêm";
+			btnAdd.Text = "Thêm";
 			btnAdd.UseVisualStyleBackColor = false;
 			btnAdd.Click += btnAdd_Click;
 
@@ -373,11 +334,11 @@ namespace HotelBookingManagement.Controls
 			btnUpdate.FlatStyle = FlatStyle.Flat;
 			btnUpdate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			btnUpdate.ForeColor = Color.White;
-			btnUpdate.Location = new Point(122, 5);
+			btnUpdate.Location = new Point(99, 5);
 			btnUpdate.Name = "btnUpdate";
-			btnUpdate.Size = new Size(115, 36);
+			btnUpdate.Size = new Size(92, 36);
 			btnUpdate.TabIndex = 1;
-			btnUpdate.Text = "✏️ Sửa";
+			btnUpdate.Text = "Sửa";
 			btnUpdate.UseVisualStyleBackColor = false;
 			btnUpdate.Click += btnUpdate_Click;
 
@@ -390,11 +351,11 @@ namespace HotelBookingManagement.Controls
 			btnDelete.FlatStyle = FlatStyle.Flat;
 			btnDelete.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			btnDelete.ForeColor = Color.White;
-			btnDelete.Location = new Point(245, 5);
+			btnDelete.Location = new Point(198, 5);
 			btnDelete.Name = "btnDelete";
-			btnDelete.Size = new Size(115, 36);
+			btnDelete.Size = new Size(92, 36);
 			btnDelete.TabIndex = 2;
-			btnDelete.Text = "🗑️ Xóa";
+			btnDelete.Text = "Xóa";
 			btnDelete.UseVisualStyleBackColor = false;
 			btnDelete.Click += btnDelete_Click;
 
@@ -409,9 +370,9 @@ namespace HotelBookingManagement.Controls
 			btnClear.ForeColor = Color.White;
 			btnClear.Location = new Point(0, 48);
 			btnClear.Name = "btnClear";
-			btnClear.Size = new Size(115, 36);
+			btnClear.Size = new Size(92, 36);
 			btnClear.TabIndex = 3;
-			btnClear.Text = "🔄 Làm mới";
+			btnClear.Text = "Làm mới";
 			btnClear.UseVisualStyleBackColor = false;
 			btnClear.Click += btnClear_Click;
 
@@ -424,11 +385,11 @@ namespace HotelBookingManagement.Controls
 			btnManageRoomTypes.FlatStyle = FlatStyle.Flat;
 			btnManageRoomTypes.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			btnManageRoomTypes.ForeColor = Color.White;
-			btnManageRoomTypes.Location = new Point(122, 48);
+			btnManageRoomTypes.Location = new Point(99, 48);
 			btnManageRoomTypes.Name = "btnManageRoomTypes";
-			btnManageRoomTypes.Size = new Size(238, 36);
+			btnManageRoomTypes.Size = new Size(191, 36);
 			btnManageRoomTypes.TabIndex = 4;
-			btnManageRoomTypes.Text = "🏷️ Quản lý Loại phòng...";
+			btnManageRoomTypes.Text = "Quản lý Loại phòng...";
 			btnManageRoomTypes.UseVisualStyleBackColor = false;
 			btnManageRoomTypes.Click += btnManageRoomTypes_Click;
 
@@ -438,15 +399,29 @@ namespace HotelBookingManagement.Controls
 			grpQuickStatus.Controls.Add(btnSetAvailable);
 			grpQuickStatus.Controls.Add(btnSetMaintenance);
 			grpQuickStatus.Controls.Add(btnFinishMaintenance);
-			grpQuickStatus.Dock = DockStyle.Bottom;
+			grpQuickStatus.Controls.Add(txtStatusNote);
+			grpQuickStatus.Dock = DockStyle.None;
 			grpQuickStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			grpQuickStatus.ForeColor = Color.FromArgb(13, 110, 253);
-			grpQuickStatus.Location = new Point(15, 515);
+			grpQuickStatus.Location = new Point(15, 478);
 			grpQuickStatus.Name = "grpQuickStatus";
-			grpQuickStatus.Size = new Size(360, 130);
+			grpQuickStatus.Size = new Size(290, 164);
 			grpQuickStatus.TabIndex = 13;
 			grpQuickStatus.TabStop = false;
-			grpQuickStatus.Text = "⚡ Chuyển trạng thái nhanh (ROOM03)";
+			grpQuickStatus.Text = "Trạng thái buồng phòng";
+
+			//
+			// txtStatusNote
+			//
+			txtStatusNote.AccessibleName = "Ghi chú trạng thái phòng";
+			txtStatusNote.Font = new Font("Segoe UI", 9F);
+			txtStatusNote.Location = new Point(10, 108);
+			txtStatusNote.MaxLength = 255;
+			txtStatusNote.Multiline = true;
+			txtStatusNote.Name = "txtStatusNote";
+			txtStatusNote.ScrollBars = ScrollBars.Vertical;
+			txtStatusNote.Size = new Size(268, 46);
+			txtStatusNote.TabIndex = 3;
 
 			//
 			// btnSetAvailable
@@ -459,9 +434,9 @@ namespace HotelBookingManagement.Controls
 			btnSetAvailable.ForeColor = Color.White;
 			btnSetAvailable.Location = new Point(10, 26);
 			btnSetAvailable.Name = "btnSetAvailable";
-			btnSetAvailable.Size = new Size(340, 30);
+			btnSetAvailable.Size = new Size(268, 34);
 			btnSetAvailable.TabIndex = 0;
-			btnSetAvailable.Text = "🧹 Đã dọn xong ➔ SẴN SÀNG (AVAILABLE)";
+			btnSetAvailable.Text = "Xác nhận đã dọn phòng";
 			btnSetAvailable.UseVisualStyleBackColor = false;
 			btnSetAvailable.Click += btnSetAvailable_Click;
 
@@ -474,11 +449,11 @@ namespace HotelBookingManagement.Controls
 			btnSetMaintenance.FlatStyle = FlatStyle.Flat;
 			btnSetMaintenance.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
 			btnSetMaintenance.ForeColor = Color.White;
-			btnSetMaintenance.Location = new Point(10, 60);
+			btnSetMaintenance.Location = new Point(10, 66);
 			btnSetMaintenance.Name = "btnSetMaintenance";
-			btnSetMaintenance.Size = new Size(165, 30);
+			btnSetMaintenance.Size = new Size(130, 34);
 			btnSetMaintenance.TabIndex = 1;
-			btnSetMaintenance.Text = "🔧 Báo bảo trì";
+			btnSetMaintenance.Text = "Báo bảo trì";
 			btnSetMaintenance.UseVisualStyleBackColor = false;
 			btnSetMaintenance.Click += btnSetMaintenance_Click;
 
@@ -491,11 +466,11 @@ namespace HotelBookingManagement.Controls
 			btnFinishMaintenance.FlatStyle = FlatStyle.Flat;
 			btnFinishMaintenance.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
 			btnFinishMaintenance.ForeColor = Color.White;
-			btnFinishMaintenance.Location = new Point(185, 60);
+			btnFinishMaintenance.Location = new Point(148, 66);
 			btnFinishMaintenance.Name = "btnFinishMaintenance";
-			btnFinishMaintenance.Size = new Size(165, 30);
+			btnFinishMaintenance.Size = new Size(130, 34);
 			btnFinishMaintenance.TabIndex = 2;
-			btnFinishMaintenance.Text = "✅ Xong bảo trì";
+			btnFinishMaintenance.Text = "Xong bảo trì";
 			btnFinishMaintenance.UseVisualStyleBackColor = false;
 			btnFinishMaintenance.Click += btnFinishMaintenance_Click;
 
@@ -526,7 +501,7 @@ namespace HotelBookingManagement.Controls
 			grpRoomList.Size = new Size(760, 655);
 			grpRoomList.TabIndex = 0;
 			grpRoomList.TabStop = false;
-			grpRoomList.Text = " Danh sách phòng khách sạn ";
+			grpRoomList.Text = " Danh sách phòng ";
 
 			//
 			// panelSearchFilter
@@ -535,11 +510,15 @@ namespace HotelBookingManagement.Controls
 			panelSearchFilter.BorderStyle = BorderStyle.FixedSingle;
 			panelSearchFilter.Controls.Add(txtSearch);
 			panelSearchFilter.Controls.Add(btnSearch);
+			panelSearchFilter.Controls.Add(btnResetFilter);
+			panelSearchFilter.SetFlowBreak(btnResetFilter, true);
 			panelSearchFilter.Controls.Add(cboFilterType);
 			panelSearchFilter.Controls.Add(cboFilterStatus);
 			panelSearchFilter.Controls.Add(cboFilterFloor);
-			panelSearchFilter.Controls.Add(btnResetFilter);
-			panelSearchFilter.Dock = DockStyle.Top;
+						panelSearchFilter.Dock = DockStyle.Top;
+			panelSearchFilter.AutoSize = true;
+			panelSearchFilter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+			panelSearchFilter.Padding = new Padding(6, 6, 0, 6);
 			panelSearchFilter.Location = new Point(12, 35);
 			panelSearchFilter.Name = "panelSearchFilter";
 			panelSearchFilter.Padding = new Padding(8);
@@ -553,7 +532,7 @@ namespace HotelBookingManagement.Controls
 			txtSearch.Location = new Point(8, 8);
 			txtSearch.Name = "txtSearch";
 			txtSearch.PlaceholderText = "🔍 Nhập số phòng hoặc mô tả để tìm kiếm...";
-			txtSearch.Size = new Size(320, 29);
+			txtSearch.Size = new Size(112, 29);
 			txtSearch.TabIndex = 0;
 			txtSearch.KeyDown += txtSearch_KeyDown;
 
@@ -568,9 +547,9 @@ namespace HotelBookingManagement.Controls
 			btnSearch.ForeColor = Color.White;
 			btnSearch.Location = new Point(335, 7);
 			btnSearch.Name = "btnSearch";
-			btnSearch.Size = new Size(100, 31);
+			btnSearch.Size = new Size(76, 31);
 			btnSearch.TabIndex = 1;
-			btnSearch.Text = "🔍 Tìm kiếm";
+			btnSearch.Text = "Tìm";
 			btnSearch.UseVisualStyleBackColor = false;
 			btnSearch.Click += btnSearch_Click;
 
@@ -585,9 +564,9 @@ namespace HotelBookingManagement.Controls
 			btnResetFilter.ForeColor = Color.White;
 			btnResetFilter.Location = new Point(442, 7);
 			btnResetFilter.Name = "btnResetFilter";
-			btnResetFilter.Size = new Size(115, 31);
+			btnResetFilter.Size = new Size(70, 31);
 			btnResetFilter.TabIndex = 2;
-			btnResetFilter.Text = "🔄 Đặt lại lọc";
+			btnResetFilter.Text = "Đặt lại";
 			btnResetFilter.UseVisualStyleBackColor = false;
 			btnResetFilter.Click += btnResetFilter_Click;
 
@@ -599,7 +578,7 @@ namespace HotelBookingManagement.Controls
 			cboFilterType.FormattingEnabled = true;
 			cboFilterType.Location = new Point(8, 45);
 			cboFilterType.Name = "cboFilterType";
-			cboFilterType.Size = new Size(230, 28);
+			cboFilterType.Size = new Size(132, 28);
 			cboFilterType.TabIndex = 3;
 			cboFilterType.SelectedIndexChanged += Filter_SelectedIndexChanged;
 
@@ -611,7 +590,7 @@ namespace HotelBookingManagement.Controls
 			cboFilterStatus.FormattingEnabled = true;
 			cboFilterStatus.Location = new Point(245, 45);
 			cboFilterStatus.Name = "cboFilterStatus";
-			cboFilterStatus.Size = new Size(240, 28);
+			cboFilterStatus.Size = new Size(128, 28);
 			cboFilterStatus.TabIndex = 4;
 			cboFilterStatus.SelectedIndexChanged += Filter_SelectedIndexChanged;
 
@@ -623,7 +602,7 @@ namespace HotelBookingManagement.Controls
 			cboFilterFloor.FormattingEnabled = true;
 			cboFilterFloor.Location = new Point(492, 45);
 			cboFilterFloor.Name = "cboFilterFloor";
-			cboFilterFloor.Size = new Size(170, 28);
+			cboFilterFloor.Size = new Size(85, 28);
 			cboFilterFloor.TabIndex = 5;
 			cboFilterFloor.SelectedIndexChanged += Filter_SelectedIndexChanged;
 
@@ -638,6 +617,9 @@ namespace HotelBookingManagement.Controls
 			panelStatusSummary.Controls.Add(lblSummaryCleaning);
 			panelStatusSummary.Controls.Add(lblSummaryMaintenance);
 			panelStatusSummary.Dock = DockStyle.Bottom;
+			panelStatusSummary.AutoSize = true;
+			panelStatusSummary.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+			panelStatusSummary.Padding = new Padding(6, 3, 0, 3);
 			panelStatusSummary.Location = new Point(12, 608);
 			panelStatusSummary.Name = "panelStatusSummary";
 			panelStatusSummary.Padding = new Padding(8, 5, 8, 5);
@@ -758,11 +740,11 @@ namespace HotelBookingManagement.Controls
 				colSTT,
 				colRoomId,
 				colRoomNumber,
+				colStatus,
 				colRoomType,
 				colFloor,
 				colPrice,
 				colCapacity,
-				colStatus,
 				colDescription
 			});
 
@@ -779,12 +761,12 @@ namespace HotelBookingManagement.Controls
 			dgvRooms.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 			dgvRooms.Size = new Size(736, 488);
 			dgvRooms.TabIndex = 1;
-			dgvRooms.CellClick += dgvRooms_CellClick;
 			dgvRooms.CellFormatting += dgvRooms_CellFormatting;
 
 			//
 			// colSTT
 			//
+			colSTT.Visible = false;
 			colSTT.HeaderText = "STT";
 			colSTT.MinimumWidth = 45;
 			colSTT.Name = "colSTT";
@@ -795,6 +777,7 @@ namespace HotelBookingManagement.Controls
 			// colRoomId
 			//
 			colRoomId.DataPropertyName = "RoomId";
+			colRoomId.Visible = false;
 			colRoomId.HeaderText = "ID";
 			colRoomId.MinimumWidth = 40;
 			colRoomId.Name = "colRoomId";
@@ -805,7 +788,7 @@ namespace HotelBookingManagement.Controls
 			// colRoomNumber
 			//
 			colRoomNumber.DataPropertyName = "RoomNumber";
-			colRoomNumber.HeaderText = "Số phòng";
+			colRoomNumber.HeaderText = "Phòng";
 			colRoomNumber.MinimumWidth = 85;
 			colRoomNumber.Name = "colRoomNumber";
 			colRoomNumber.ReadOnly = true;
@@ -852,7 +835,7 @@ namespace HotelBookingManagement.Controls
 			// colStatus
 			//
 			colStatus.DataPropertyName = "Status";
-			colStatus.HeaderText = "Trạng thái phòng";
+			colStatus.HeaderText = "Trạng thái";
 			colStatus.MinimumWidth = 150;
 			colStatus.Name = "colStatus";
 			colStatus.ReadOnly = true;
@@ -863,6 +846,7 @@ namespace HotelBookingManagement.Controls
 			//
 			colDescription.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 			colDescription.DataPropertyName = "Description";
+			colDescription.Visible = false;
 			colDescription.HeaderText = "Mô tả / Tiện ích";
 			colDescription.MinimumWidth = 120;
 			colDescription.Name = "colDescription";
@@ -875,14 +859,12 @@ namespace HotelBookingManagement.Controls
 			AutoScaleMode = AutoScaleMode.Font;
 			BackColor = Color.FromArgb(244, 246, 249);
 			Controls.Add(panelMainContent);
-			Controls.Add(panelTopHeader);
+
 			Font = new Font("Segoe UI", 9F);
 			Name = "RoomsControl";
 			Size = new Size(1180, 760);
 			Load += RoomsControl_Load;
 
-			panelTopHeader.ResumeLayout(false);
-			panelTopHeader.PerformLayout();
 			panelMainContent.ResumeLayout(false);
 			panelLeftForm.ResumeLayout(false);
 			grpRoomInfo.ResumeLayout(false);
@@ -902,9 +884,6 @@ namespace HotelBookingManagement.Controls
 
 		#endregion
 
-		private Panel panelTopHeader;
-		private Label lblHeader;
-		private Label lblSub;
 		private Panel panelMainContent;
 		private Panel panelLeftForm;
 		private GroupBox grpRoomInfo;
@@ -927,12 +906,13 @@ namespace HotelBookingManagement.Controls
 		private Button btnClear;
 		private Button btnManageRoomTypes;
 		private GroupBox grpQuickStatus;
+		private TextBox txtStatusNote;
 		private Button btnSetAvailable;
 		private Button btnSetMaintenance;
 		private Button btnFinishMaintenance;
 		private Panel panelRightGrid;
 		private GroupBox grpRoomList;
-		private Panel panelSearchFilter;
+		private FlowLayoutPanel panelSearchFilter;
 		private TextBox txtSearch;
 		private Button btnSearch;
 		private Button btnResetFilter;

@@ -31,7 +31,6 @@ namespace HotelBookingManagement.Forms
 		/// </summary>
 		private void InitializeComponent()
 		{
-			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
 			panelTop = new Panel();
 			lblAppTitle = new Label();
 			lblUserGreeting = new Label();
@@ -102,9 +101,7 @@ namespace HotelBookingManagement.Forms
 			lblStatusMaintenancePct = new Label();
 			pnlTrackMaintenance = new Panel();
 			pnlFillMaintenance = new Panel();
-			panelWelcome = new Panel();
-			lblWelcomeDesc = new Label();
-			lblWelcomeTitle = new Label();
+
 			panelContentHeader = new Panel();
 			lblPageTitle = new Label();
 			panelTop.SuspendLayout();
@@ -129,7 +126,7 @@ namespace HotelBookingManagement.Forms
 			pnlTrackCleaning.SuspendLayout();
 			pnlStatusMaintenance.SuspendLayout();
 			pnlTrackMaintenance.SuspendLayout();
-			panelWelcome.SuspendLayout();
+
 			panelContentHeader.SuspendLayout();
 			SuspendLayout();
 			// 
@@ -154,7 +151,7 @@ namespace HotelBookingManagement.Forms
 			lblAppTitle.Name = "lblAppTitle";
 			lblAppTitle.Size = new Size(406, 31);
 			lblAppTitle.TabIndex = 0;
-			lblAppTitle.Text = "🏨 HOTEL BOOKING MANAGEMENT";
+			lblAppTitle.Text = "Quản lý khách sạn";
 			// 
 			// lblUserGreeting
 			// 
@@ -208,11 +205,11 @@ namespace HotelBookingManagement.Forms
 			btnNavDashboard.Cursor = Cursors.Hand;
 			btnNavDashboard.FlatAppearance.BorderSize = 0;
 			btnNavDashboard.FlatStyle = FlatStyle.Flat;
-			btnNavDashboard.Font = new Font("Segoe UI", 10.5F);
+			btnNavDashboard.Font = new Font("Segoe UI", 10F);
 			btnNavDashboard.ForeColor = Color.White;
 			btnNavDashboard.Location = new Point(0, 15);
 			btnNavDashboard.Name = "btnNavDashboard";
-			btnNavDashboard.Padding = new Padding(20, 0, 0, 0);
+			btnNavDashboard.Padding = new Padding(18, 0, 0, 0);
 			btnNavDashboard.Size = new Size(230, 48);
 			btnNavDashboard.TabIndex = 0;
 			btnNavDashboard.Text = "📊  Tổng quan";
@@ -226,14 +223,14 @@ namespace HotelBookingManagement.Forms
 			btnNavRooms.Cursor = Cursors.Hand;
 			btnNavRooms.FlatAppearance.BorderSize = 0;
 			btnNavRooms.FlatStyle = FlatStyle.Flat;
-			btnNavRooms.Font = new Font("Segoe UI", 10.5F);
+			btnNavRooms.Font = new Font("Segoe UI", 10F);
 			btnNavRooms.ForeColor = Color.Gainsboro;
 			btnNavRooms.Location = new Point(0, 68);
 			btnNavRooms.Name = "btnNavRooms";
-			btnNavRooms.Padding = new Padding(20, 0, 0, 0);
+			btnNavRooms.Padding = new Padding(18, 0, 0, 0);
 			btnNavRooms.Size = new Size(230, 48);
 			btnNavRooms.TabIndex = 1;
-			btnNavRooms.Text = "🛏️  Quản lý Phòng";
+			btnNavRooms.Text = "🛏️  Phòng và loại phòng";
 			btnNavRooms.TextAlign = ContentAlignment.MiddleLeft;
 			btnNavRooms.UseVisualStyleBackColor = false;
 			btnNavRooms.Click += btnNavRooms_Click;
@@ -244,14 +241,14 @@ namespace HotelBookingManagement.Forms
 			btnNavCustomers.Cursor = Cursors.Hand;
 			btnNavCustomers.FlatAppearance.BorderSize = 0;
 			btnNavCustomers.FlatStyle = FlatStyle.Flat;
-			btnNavCustomers.Font = new Font("Segoe UI", 10.5F);
+			btnNavCustomers.Font = new Font("Segoe UI", 10F);
 			btnNavCustomers.ForeColor = Color.Gainsboro;
 			btnNavCustomers.Location = new Point(0, 121);
 			btnNavCustomers.Name = "btnNavCustomers";
-			btnNavCustomers.Padding = new Padding(20, 0, 0, 0);
+			btnNavCustomers.Padding = new Padding(18, 0, 0, 0);
 			btnNavCustomers.Size = new Size(230, 48);
 			btnNavCustomers.TabIndex = 2;
-			btnNavCustomers.Text = "👥  Quản lý Khách";
+			btnNavCustomers.Text = "👥  Khách hàng";
 			btnNavCustomers.TextAlign = ContentAlignment.MiddleLeft;
 			btnNavCustomers.UseVisualStyleBackColor = false;
 			btnNavCustomers.Click += btnNavCustomers_Click;
@@ -262,11 +259,11 @@ namespace HotelBookingManagement.Forms
 			btnNavBookings.Cursor = Cursors.Hand;
 			btnNavBookings.FlatAppearance.BorderSize = 0;
 			btnNavBookings.FlatStyle = FlatStyle.Flat;
-			btnNavBookings.Font = new Font("Segoe UI", 10.5F);
+			btnNavBookings.Font = new Font("Segoe UI", 10F);
 			btnNavBookings.ForeColor = Color.Gainsboro;
 			btnNavBookings.Location = new Point(0, 174);
 			btnNavBookings.Name = "btnNavBookings";
-			btnNavBookings.Padding = new Padding(20, 0, 0, 0);
+			btnNavBookings.Padding = new Padding(18, 0, 0, 0);
 			btnNavBookings.Size = new Size(230, 48);
 			btnNavBookings.TabIndex = 3;
 			btnNavBookings.Text = "📅  Đặt phòng";
@@ -280,14 +277,14 @@ namespace HotelBookingManagement.Forms
 			btnNavCheckIn.Cursor = Cursors.Hand;
 			btnNavCheckIn.FlatAppearance.BorderSize = 0;
 			btnNavCheckIn.FlatStyle = FlatStyle.Flat;
-			btnNavCheckIn.Font = new Font("Segoe UI", 10.5F);
+			btnNavCheckIn.Font = new Font("Segoe UI", 10F);
 			btnNavCheckIn.ForeColor = Color.Gainsboro;
 			btnNavCheckIn.Location = new Point(0, 227);
 			btnNavCheckIn.Name = "btnNavCheckIn";
-			btnNavCheckIn.Padding = new Padding(20, 0, 0, 0);
+			btnNavCheckIn.Padding = new Padding(18, 0, 0, 0);
 			btnNavCheckIn.Size = new Size(230, 48);
 			btnNavCheckIn.TabIndex = 4;
-			btnNavCheckIn.Text = "🔑  Nhận / Trả phòng";
+			btnNavCheckIn.Text = "🔑  Nhận và trả phòng";
 			btnNavCheckIn.TextAlign = ContentAlignment.MiddleLeft;
 			btnNavCheckIn.UseVisualStyleBackColor = false;
 			btnNavCheckIn.Click += btnNavCheckIn_Click;
@@ -298,15 +295,15 @@ namespace HotelBookingManagement.Forms
 			btnNavPayments.Cursor = Cursors.Hand;
 			btnNavPayments.FlatAppearance.BorderSize = 0;
 			btnNavPayments.FlatStyle = FlatStyle.Flat;
-			btnNavPayments.Font = new Font("Segoe UI", 9.5F);
+			btnNavPayments.Font = new Font("Segoe UI", 10F);
 			btnNavPayments.ForeColor = Color.Gainsboro;
 			btnNavPayments.Location = new Point(0, 280);
 			btnNavPayments.Name = "btnNavPayments";
-			btnNavPayments.Padding = new Padding(9, 0, 0, 0);
+			btnNavPayments.Padding = new Padding(18, 0, 0, 0);
 			btnNavPayments.Size = new Size(230, 48);
 			btnNavPayments.TabIndex = 5;
 			btnNavPayments.UseMnemonic = false;
-			btnNavPayments.Text = "💳 Thanh toán & Hóa đơn";
+			btnNavPayments.Text = "💳  Thanh toán";
 			btnNavPayments.TextAlign = ContentAlignment.MiddleLeft;
 			btnNavPayments.UseVisualStyleBackColor = false;
 			btnNavPayments.Click += btnNavPayments_Click;
@@ -314,11 +311,11 @@ namespace HotelBookingManagement.Forms
 			btnNavReports.Cursor = Cursors.Hand;
 			btnNavReports.FlatAppearance.BorderSize = 0;
 			btnNavReports.FlatStyle = FlatStyle.Flat;
-			btnNavReports.Font = new Font("Segoe UI", 10.5F);
+			btnNavReports.Font = new Font("Segoe UI", 10F);
 			btnNavReports.ForeColor = Color.Gainsboro;
 			btnNavReports.Location = new Point(0, 333);
 			btnNavReports.Name = "btnNavReports";
-			btnNavReports.Padding = new Padding(20, 0, 0, 0);
+			btnNavReports.Padding = new Padding(18, 0, 0, 0);
 			btnNavReports.Size = new Size(230, 48);
 			btnNavReports.TabIndex = 6;
 			btnNavReports.Text = "📈  Báo cáo doanh thu";
@@ -335,7 +332,7 @@ namespace HotelBookingManagement.Forms
 			lblSidebarFooter.Name = "lblSidebarFooter";
 			lblSidebarFooter.Size = new Size(230, 50);
 			lblSidebarFooter.TabIndex = 6;
-			lblSidebarFooter.Text = "IT008 - Đồ án Cuối kỳ\nv1.0.0";
+			lblSidebarFooter.Text = "IT008 - Đồ án Cuối kỳ\nv1.0.1";
 			lblSidebarFooter.TextAlign = ContentAlignment.MiddleCenter;
 			// 
 			// panelContent
@@ -352,7 +349,7 @@ namespace HotelBookingManagement.Forms
 			// panelBody
 			// 
 			panelBody.AutoScroll = true;
-			panelBody.Controls.Add(panelWelcome);
+
 			panelBody.Controls.Add(panelRoomStatusStats);
 			panelBody.Controls.Add(tlpDashboardCards);
 			panelBody.Dock = DockStyle.Fill;
@@ -996,41 +993,6 @@ namespace HotelBookingManagement.Forms
 			pnlFillMaintenance.Size = new Size(0, 6);
 			pnlFillMaintenance.TabIndex = 0;
 			// 
-			// panelWelcome
-			// 
-			panelWelcome.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-			panelWelcome.BackColor = Color.White;
-			panelWelcome.BorderStyle = BorderStyle.FixedSingle;
-			panelWelcome.Controls.Add(lblWelcomeDesc);
-			panelWelcome.Controls.Add(lblWelcomeTitle);
-			panelWelcome.Location = new Point(25, 458);
-			panelWelcome.Name = "panelWelcome";
-			panelWelcome.Padding = new Padding(20);
-			panelWelcome.Size = new Size(820, 192);
-			panelWelcome.TabIndex = 2;
-			// 
-			// lblWelcomeDesc
-			// 
-			lblWelcomeDesc.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-			lblWelcomeDesc.Font = new Font("Segoe UI", 9.5F);
-			lblWelcomeDesc.ForeColor = Color.FromArgb(70, 80, 95);
-			lblWelcomeDesc.Location = new Point(20, 52);
-			lblWelcomeDesc.Name = "lblWelcomeDesc";
-			lblWelcomeDesc.Size = new Size(776, 130);
-			lblWelcomeDesc.TabIndex = 1;
-			lblWelcomeDesc.Text = resources.GetString("lblWelcomeDesc.Text");
-			// 
-			// lblWelcomeTitle
-			// 
-			lblWelcomeTitle.AutoSize = true;
-			lblWelcomeTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-			lblWelcomeTitle.ForeColor = Color.FromArgb(24, 30, 54);
-			lblWelcomeTitle.Location = new Point(20, 16);
-			lblWelcomeTitle.Name = "lblWelcomeTitle";
-			lblWelcomeTitle.Size = new Size(514, 28);
-			lblWelcomeTitle.TabIndex = 0;
-			lblWelcomeTitle.Text = "Chào mừng bạn đến với Hệ thống Quản lý Khách sạn";
-			// 
 			// panelContentHeader
 			// 
 			panelContentHeader.BackColor = Color.White;
@@ -1050,7 +1012,7 @@ namespace HotelBookingManagement.Forms
 			lblPageTitle.Name = "lblPageTitle";
 			lblPageTitle.Size = new Size(257, 30);
 			lblPageTitle.TabIndex = 0;
-			lblPageTitle.Text = "TỔNG QUAN HỆ THỐNG";
+			lblPageTitle.Text = "Tổng quan";
 			// 
 			// MainForm
 			// 
@@ -1089,8 +1051,7 @@ namespace HotelBookingManagement.Forms
 			pnlTrackCleaning.ResumeLayout(false);
 			pnlStatusMaintenance.ResumeLayout(false);
 			pnlTrackMaintenance.ResumeLayout(false);
-			panelWelcome.ResumeLayout(false);
-			panelWelcome.PerformLayout();
+
 			panelContentHeader.ResumeLayout(false);
 			panelContentHeader.PerformLayout();
 			ResumeLayout(false);
@@ -1170,8 +1131,6 @@ namespace HotelBookingManagement.Forms
 		private Label lblStatusMaintenancePct;
 		private Panel pnlTrackMaintenance;
 		private Panel pnlFillMaintenance;
-		private Panel panelWelcome;
-		private Label lblWelcomeTitle;
-		private Label lblWelcomeDesc;
+
 	}
 }

@@ -1,294 +1,271 @@
-using System;
-using System.Drawing;
-using System.Linq;
-using System.Windows.Forms;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
+using HotelBookingManagement.Models;
 using HotelBookingManagement.UI;
-using Font = System.Drawing.Font;
 
-namespace HotelBookingManagement.Controls
+namespace HotelBookingManagement.Controls;
+
+public partial class CheckInOutControl : UserControl
 {
-    public partial class CheckInOutControl : UserControl
+    private readonly CheckInService _service = new();
+    private readonly TextBox _search = new() { Width = 156, PlaceholderText = "Tên, mã đơn, phòng…", AccessibleName = "Tìm đơn lễ tân" };
+    private readonly ComboBox _filter = new() { Width = 118, DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Lọc đơn lễ tân" };
+    private readonly Button _checkIn = new() { Text = "Nhận phòng", Enabled = false };
+    private readonly Button _checkOut = new() { Text = "Trả phòng", Enabled = false };
+    private readonly Label _summary = new()
     {
-        private readonly CheckInService _checkInService;
-        private TextBox _txtSearch = null!;
-        private ComboBox _cmbFilterStatus = null!;
-        private Button _btnOpenCheckIn = null!;
-        private Button _btnOpenCheckOut = null!;
-        private Button _btnRefresh = null!;
-        private DataGridView _dgvBookings = null!;
-        private Label _lblSummary = null!;
+        Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(12, 0, 12, 0), TextAlign = ContentAlignment.MiddleLeft
+    };
+    private readonly DataGridView _grid = new() { Dock = DockStyle.Fill, AutoGenerateColumns = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill };
+    private List<Booking> _bookings = [];
+    private bool _resettingFilter;
+    private bool _stayDialogPending;
+    private bool _selectionUpdatePending;
+    private bool _filterUpdatePending;
+    private string? _loadError;
 
-        public CheckInOutControl()
+    public CheckInOutControl()
+    {
+        InitializeComponent();
+        _filter.Items.AddRange(["Tất cả", "Chờ nhận", "Đang lưu trú", "Quá hạn nhận"]);
+        _filter.SelectedIndex = 0;
+        var refresh = new Button { Text = "Tải lại" };
+        var toolbar = AppToolbar.Create(_search, _filter, refresh, _checkIn, _checkOut);
+        _checkIn.AutoSize = false;
+        _checkIn.Size = new Size(132, 34);
+        AppButtonStyler.Apply(AppButtonVariant.Secondary, refresh, _checkIn, _checkOut);
+        DataGridViewStyler.ApplyStandardStyle(_grid);
+        _grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+
+        _grid.Columns.AddRange(
+            Column(nameof(FrontDeskRow.Id), "Mã", 52, 48, DataGridViewContentAlignment.MiddleCenter),
+            Column(nameof(FrontDeskRow.Customer), "Khách hàng", 150, 136),
+            Column(nameof(FrontDeskRow.Rooms), "Phòng", 82, 76),
+            Column(nameof(FrontDeskRow.Status), "Trạng thái", 120, 112),
+            Column(nameof(FrontDeskRow.Arrival), "Ngày nhận", 114, 108, DataGridViewContentAlignment.MiddleCenter, "dd/MM/yyyy"),
+            Column(nameof(FrontDeskRow.Departure), "Ngày trả", 114, 108, DataGridViewContentAlignment.MiddleCenter, "dd/MM/yyyy"));
+
+        panelContainer.Controls.Add(_grid);
+        panelContainer.Controls.Add(_summary);
+        panelContainer.Controls.Add(toolbar);
+
+        _search.TextChanged += (_, _) => QueueFilterUpdate();
+        _filter.SelectedIndexChanged += (_, _) =>
         {
-            InitializeComponent();
-            _checkInService = new CheckInService();
-            BuildFrontDeskUI();
+            if (!_resettingFilter)
+                QueueFilterUpdate();
+        };
+        refresh.Click += (_, _) => Reload();
+        _checkIn.Click += (_, _) =>
+        {
+            if (SelectedRow is { IsWaiting: true } row)
+                QueueStayDialog(row.Id);
+        };
+        _checkOut.Click += (_, _) =>
+        {
+            if (SelectedRow is { Booking.Status: "CHECKED_IN" } row)
+                QueueStayDialog(row.Id);
+        };
+        _grid.CurrentCellChanged += (_, _) => QueueSelectionUpdate();
+        _grid.CellFormatting += (_, args) =>
+        {
+            if (args.RowIndex >= 0 && _grid.Columns[args.ColumnIndex].DataPropertyName == nameof(FrontDeskRow.Status) &&
+                _grid.Rows[args.RowIndex].DataBoundItem is FrontDeskRow row)
+                StatusCellStyler.ApplyBooking(args.CellStyle, row.Booking.Status, row.IsExpired);
+        };
+        _grid.CellDoubleClick += (_, args) =>
+        {
+            if (args.RowIndex >= 0 && _grid.Rows[args.RowIndex].DataBoundItem is FrontDeskRow row)
+                QueueStayDialog(row.Id);
+        };
+    }
+
+    private static DataGridViewTextBoxColumn Column(string property, string title, int weight, int minimumWidth,
+        DataGridViewContentAlignment alignment = DataGridViewContentAlignment.MiddleLeft, string format = "") => new()
+        {
+            DataPropertyName = property, HeaderText = title, FillWeight = weight, MinimumWidth = minimumWidth,
+            DefaultCellStyle = new DataGridViewCellStyle { Alignment = alignment, Format = format, Padding = new Padding(4, 0, 4, 0) }
+        };
+
+    public void Reload()
+    {
+        BeginInvoke(() =>
+        {
+            if (!IsDisposed && Visible)
+                Reload(null);
+        });
+    }
+
+    private void Reload(int? selectedId)
+    {
+        try
+        {
+            _bookings = _service.GetActiveBookingsForFrontDesk(null, "ALL");
+            _loadError = null;
         }
-
-        private void BuildFrontDeskUI()
+        catch (Exception ex)
         {
-            lblHeader.Text = "NHẬN VÀ TRẢ PHÒNG (CHECK-IN / CHECK-OUT)";
-            lblSub.Text = "Quản lý lễ tân: tra cứu đơn đặt phòng, xác nhận nhận phòng (Check-in) và thanh toán trả phòng (Check-out).";
-
-            panelContainer.Controls.Clear();
-            panelContainer.BackColor = Color.White;
-
-            var topBar = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 64,
-                Padding = new Padding(12, 12, 12, 12),
-                BackColor = ColorTranslator.FromHtml("#F4F7FA")
-            };
-
-            _btnOpenCheckIn = new Button
-            {
-                Text = "Nhận phòng (Check-in)",
-                Size = new Size(175, 38),
-                Location = new Point(12, 13),
-                BackColor = ColorTranslator.FromHtml("#087E8B"),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            _btnOpenCheckIn.FlatAppearance.BorderSize = 0;
-            _btnOpenCheckIn.Click += BtnOpenCheckIn_Click;
-
-            _btnOpenCheckOut = new Button
-            {
-                Text = "Trả phòng (Check-out)",
-                Size = new Size(175, 38),
-                Location = new Point(195, 13),
-                BackColor = ColorTranslator.FromHtml("#205574"),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            _btnOpenCheckOut.FlatAppearance.BorderSize = 0;
-            _btnOpenCheckOut.Click += BtnOpenCheckOut_Click;
-
-            _txtSearch = new TextBox
-            {
-                Location = new Point(382, 17),
-                Size = new Size(185, 30),
-                Font = new Font("Segoe UI", 9.5F),
-                PlaceholderText = "Mã đơn, tên, SĐT, số phòng..."
-            };
-            _txtSearch.TextChanged += (s, e) => LoadFrontDeskGrid();
-
-            _cmbFilterStatus = new ComboBox
-            {
-                Location = new Point(575, 17),
-                Size = new Size(145, 30),
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = new Font("Segoe UI", 9.5F)
-            };
-            _cmbFilterStatus.Items.AddRange(new object[]
-            {
-                "Tất cả cần xử lý",
-                "Chờ nhận phòng",
-                "Đang lưu trú"
-            });
-            _cmbFilterStatus.SelectedIndex = 0;
-            _cmbFilterStatus.SelectedIndexChanged += (s, e) => LoadFrontDeskGrid();
-
-            _btnRefresh = new Button
-            {
-                Text = "Làm mới",
-                Size = new Size(88, 36),
-                Location = new Point(728, 14),
-                BackColor = Color.White,
-                ForeColor = ColorTranslator.FromHtml("#172B3A"),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI Semibold", 9.5F),
-                Cursor = Cursors.Hand
-            };
-            _btnRefresh.FlatAppearance.BorderColor = ColorTranslator.FromHtml("#DCE4EA");
-            _btnRefresh.Click += (s, e) =>
-            {
-                _txtSearch.Clear();
-                _cmbFilterStatus.SelectedIndex = 0;
-                LoadFrontDeskGrid();
-            };
-
-            topBar.Controls.Add(_btnOpenCheckIn);
-            topBar.Controls.Add(_btnOpenCheckOut);
-            topBar.Controls.Add(_txtSearch);
-            topBar.Controls.Add(_cmbFilterStatus);
-            topBar.Controls.Add(_btnRefresh);
-
-            var bottomBar = new Panel
-            {
-                Dock = DockStyle.Bottom,
-                Height = 36,
-                Padding = new Padding(12, 0, 12, 0),
-                BackColor = ColorTranslator.FromHtml("#F4F7FA")
-            };
-
-            _lblSummary = new Label
-            {
-                Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 9F),
-                ForeColor = ColorTranslator.FromHtml("#5B6B78"),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Text = "Đang tải danh sách đơn đặt phòng..."
-            };
-            bottomBar.Controls.Add(_lblSummary);
-
-            _dgvBookings = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.None,
-                RowHeadersVisible = false,
-                EnableHeadersVisualStyles = false
-            };
-            AppButtonStyler.Apply(_btnOpenCheckIn, AppButtonVariant.Primary);
-            AppButtonStyler.Apply(_btnOpenCheckOut, AppButtonVariant.Success);
-            AppButtonStyler.Apply(_btnRefresh, AppButtonVariant.Secondary);
-            DataGridViewStyler.ApplyStandardStyle(_dgvBookings);
-            _dgvBookings.CellDoubleClick += DgvBookings_CellDoubleClick;
-
-            panelContainer.Controls.Add(_dgvBookings);
-            panelContainer.Controls.Add(bottomBar);
-            panelContainer.Controls.Add(topBar);
-
-            Load += (s, e) => LoadFrontDeskGrid();
+            _bookings.Clear();
+            _loadError = $"Không thể tải danh sách lễ tân. {ex.Message}";
+            ApplyFilters(null);
+            return;
         }
+        ApplyFilters(selectedId);
+    }
 
-        private void BtnOpenCheckIn_Click(object? sender, EventArgs e)
+    private void QueueFilterUpdate()
+    {
+        if (_filterUpdatePending || !IsHandleCreated)
+            return;
+
+        _filterUpdatePending = true;
+        BeginInvoke(() =>
         {
-            int? selectedBookingId = GetSelectedBookingIdForStatus("PENDING", "CONFIRMED");
-            using var frm = new FrmCheckIn(selectedBookingId);
-            if (frm.ShowDialog(this) == DialogResult.OK || frm.CheckInSucceeded)
+            _filterUpdatePending = false;
+            if (!IsDisposed && Visible)
+                ApplyFilters();
+        });
+    }
+
+    private void ApplyFilters(int? selectedId = null)
+    {
+        string query = _search.Text.Trim();
+        bool exactId = query.StartsWith('#');
+        int.TryParse(query.TrimStart('#'), out int id);
+        var rows = _bookings.Select(b => new FrontDeskRow(b))
+            .Where(row => _filter.SelectedIndex switch
             {
-                LoadFrontDeskGrid();
+                1 => row.IsWaiting && !row.IsExpired,
+                2 => row.Booking.Status == "CHECKED_IN",
+                3 => row.IsExpired,
+                _ => true
+            })
+            .Where(row => exactId ? row.Id == id : query.Length == 0 || row.Id == id
+                || row.Customer.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || row.Phone.Contains(query, StringComparison.Ordinal)
+                || row.Rooms.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || (row.Booking.Customer?.IdentityNumber?.Contains(query, StringComparison.Ordinal) ?? false))
+            .ToList();
+        _grid.DataSource = rows;
+        int index = rows.FindIndex(row => row.Id == selectedId);
+        _grid.CurrentCell = index >= 0 ? _grid.Rows[index].Cells[0] : null;
+        QueueSelectionUpdate();
+    }
+
+    private FrontDeskRow? SelectedRow => _grid.CurrentRow?.DataBoundItem as FrontDeskRow;
+
+    private void QueueSelectionUpdate()
+    {
+        if (_selectionUpdatePending || !IsHandleCreated)
+            return;
+
+        _selectionUpdatePending = true;
+        BeginInvoke(() =>
+        {
+            _selectionUpdatePending = false;
+            if (!IsDisposed && Visible)
+                UpdateSelection();
+        });
+    }
+
+    private void UpdateSelection()
+    {
+        var row = SelectedRow;
+        _checkIn.Enabled = row?.IsWaiting == true;
+        _checkOut.Enabled = row?.Booking.Status == "CHECKED_IN";
+
+        bool outsideStay = row?.IsWaiting == true && (row.IsExpired || row.Arrival.Date > DateTime.Today);
+        _checkIn.Text = outsideStay ? "Xem lịch nhận" : "Nhận phòng";
+        AppButtonStyler.Apply(_checkIn, _checkIn.Enabled && !outsideStay ? AppButtonVariant.Primary : AppButtonVariant.Secondary);
+        AppButtonStyler.Apply(_checkOut, _checkOut.Enabled ? AppButtonVariant.Primary : AppButtonVariant.Secondary);
+
+        _summary.Text = _loadError ?? (row switch
+        {
+            { IsExpired: true } => $"Đơn #{row.Id} đã quá hạn nhận. Nếu khách đến hôm nay, hãy tạo đơn mới trong Đặt phòng.",
+            { IsWaiting: true } when outsideStay => $"Đơn #{row.Id} nhận phòng từ {row.Arrival:dd/MM/yyyy}.",
+            { IsWaiting: true } => $"Đơn #{row.Id} có thể trả phòng sau khi xác nhận đã nhận phòng.",
+            not null => $"Đơn #{row.Id} đang lưu trú. Chọn Trả phòng để kiểm tra thanh toán.",
+            _ when _grid.RowCount == 0 => "Không có đơn phù hợp.",
+            _ => $"{_grid.RowCount} đơn  ·  Chọn một đơn để xem thao tác khả dụng."
+        });
+    }
+
+    private void QueueStayDialog(int bookingId)
+    {
+        if (_stayDialogPending)
+            return;
+
+        _stayDialogPending = true;
+        // Cả nút bấm lẫn nhấp đúp có thể được gọi trong khi lưới đang đổi ô hiện tại.
+        BeginInvoke(() =>
+        {
+            bool completed = false;
+            try
+            {
+                if (IsDisposed || !Visible || SelectedRow is not { } row || row.Id != bookingId)
+                    return;
+
+                if (row.IsWaiting)
+                {
+                    using var form = new FrmCheckIn(bookingId);
+                    completed = form.ShowDialog(FindForm()) == DialogResult.OK || form.CheckInSucceeded;
+                }
+                else if (row.Booking.Status == "CHECKED_IN")
+                {
+                    using var form = new FrmCheckOut(bookingId);
+                    completed = form.ShowDialog(FindForm()) == DialogResult.OK || form.CheckOutSucceeded;
+                }
+                if (completed)
+                    QueueStayRefresh(bookingId, row.IsWaiting);
             }
-        }
-
-        private void BtnOpenCheckOut_Click(object? sender, EventArgs e)
-        {
-            int? selectedBookingId = GetSelectedBookingIdForStatus("CHECKED_IN");
-            using var frm = new FrmCheckOut(selectedBookingId);
-            if (frm.ShowDialog(this) == DialogResult.OK || frm.CheckOutSucceeded)
+            finally
             {
-                LoadFrontDeskGrid();
+                if (!completed)
+                    _stayDialogPending = false;
             }
-        }
+        });
+    }
 
-        private void DgvBookings_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0 || _dgvBookings.CurrentRow == null)
-                return;
-
-            string rawStatus = _dgvBookings.CurrentRow.Cells["RawStatus"]?.Value?.ToString() ?? string.Empty;
-            if (rawStatus == "PENDING" || rawStatus == "CONFIRMED")
-            {
-                BtnOpenCheckIn_Click(sender, EventArgs.Empty);
-            }
-            else if (rawStatus == "CHECKED_IN")
-            {
-                BtnOpenCheckOut_Click(sender, EventArgs.Empty);
-            }
-        }
-
-        private int? GetSelectedBookingIdForStatus(params string[] allowedStatuses)
-        {
-            if (_dgvBookings.CurrentRow == null || _dgvBookings.CurrentRow.Index < 0)
-                return null;
-
-            string rawStatus = _dgvBookings.CurrentRow.Cells["RawStatus"]?.Value?.ToString() ?? string.Empty;
-            if (allowedStatuses.Contains(rawStatus, StringComparer.OrdinalIgnoreCase) &&
-                int.TryParse(_dgvBookings.CurrentRow.Cells["BookingId"]?.Value?.ToString(), out int bookingId))
-            {
-                return bookingId;
-            }
-
-            return null;
-        }
-
-        private void LoadFrontDeskGrid()
+    private void QueueStayRefresh(int bookingId, bool checkedIn)
+    {
+        // Để cửa sổ chính khôi phục focus sau khi hộp thoại đã đóng rồi mới thay dữ liệu.
+        BeginInvoke(() =>
         {
             try
             {
-                string filterCode = _cmbFilterStatus.SelectedIndex switch
+                if (IsDisposed || !Visible)
+                    return;
+
+                if (checkedIn && _filter.SelectedIndex is 1 or 3)
                 {
-                    1 => "WAIT_CHECKIN",
-                    2 => "CHECKED_IN",
-                    _ => "ALL"
-                };
-
-                var bookings = _checkInService.GetActiveBookingsForFrontDesk(_txtSearch.Text, filterCode);
-
-                var rows = bookings.Select(b => new
-                {
-                    BookingId = b.BookingId,
-                    CustomerName = b.Customer?.FullName ?? $"Khách #{b.CustomerId}",
-                    Phone = b.Customer?.Phone ?? string.Empty,
-                    IdentityNumber = b.Customer?.IdentityNumber ?? string.Empty,
-                    Rooms = b.BookingDetails != null && b.BookingDetails.Count > 0
-                        ? string.Join(", ", b.BookingDetails.Select(d => d.Room?.RoomNumber ?? d.RoomId.ToString()))
-                        : "Chưa gán",
-                    CheckInDate = b.CheckInDate.ToString("dd/MM/yyyy"),
-                    CheckOutDate = b.CheckOutDate.ToString("dd/MM/yyyy"),
-                    TotalAmount = b.TotalAmount,
-                    StatusText = FormatBookingStatusText(b.Status),
-                    RawStatus = b.Status
-                }).ToList();
-
-                _dgvBookings.DataSource = rows;
-
-                if (_dgvBookings.Columns["BookingId"] != null)
-                {
-                    _dgvBookings.Columns["BookingId"]!.HeaderText = "Mã đơn";
-                    _dgvBookings.Columns["BookingId"]!.Width = 75;
+                    _resettingFilter = true;
+                    _filter.SelectedIndex = 0;
+                    _resettingFilter = false;
                 }
-                if (_dgvBookings.Columns["CustomerName"] != null) _dgvBookings.Columns["CustomerName"]!.HeaderText = "Khách hàng";
-                if (_dgvBookings.Columns["Phone"] != null) _dgvBookings.Columns["Phone"]!.HeaderText = "Số điện thoại";
-                if (_dgvBookings.Columns["IdentityNumber"] != null) _dgvBookings.Columns["IdentityNumber"]!.HeaderText = "CCCD";
-                if (_dgvBookings.Columns["Rooms"] != null) _dgvBookings.Columns["Rooms"]!.HeaderText = "Phòng";
-                if (_dgvBookings.Columns["CheckInDate"] != null) _dgvBookings.Columns["CheckInDate"]!.HeaderText = "Ngày nhận";
-                if (_dgvBookings.Columns["CheckOutDate"] != null) _dgvBookings.Columns["CheckOutDate"]!.HeaderText = "Ngày trả";
-                if (_dgvBookings.Columns["TotalAmount"] != null)
-                {
-                    _dgvBookings.Columns["TotalAmount"]!.HeaderText = "Tổng tiền (₫)";
-                    _dgvBookings.Columns["TotalAmount"]!.DefaultCellStyle.Format = "N0";
-                    _dgvBookings.Columns["TotalAmount"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                }
-                if (_dgvBookings.Columns["StatusText"] != null) _dgvBookings.Columns["StatusText"]!.HeaderText = "Trạng thái";
-                if (_dgvBookings.Columns["RawStatus"] != null) _dgvBookings.Columns["RawStatus"]!.Visible = false;
 
-                int waitCount = bookings.Count(b => b.Status == "PENDING" || b.Status == "CONFIRMED");
-                int stayingCount = bookings.Count(b => b.Status == "CHECKED_IN");
-                _lblSummary.Text = $"Tổng hiển thị: {bookings.Count} đơn  |  Chờ nhận phòng: {waitCount}  |  Đang lưu trú: {stayingCount}";
+                Reload(checkedIn ? bookingId : null);
+                if (checkedIn)
+                    AppNotification.ShowSuccess(this, $"Đã nhận phòng cho đơn #{bookingId}.");
             }
-            catch (Exception ex)
+            finally
             {
-                _lblSummary.Text = $"Không thể tải danh sách: {ex.Message}";
+                _stayDialogPending = false;
             }
-        }
+        });
+    }
 
-        private static string FormatBookingStatusText(string? status)
-        {
-            return (status?.Trim().ToUpperInvariant()) switch
-            {
-                "PENDING" => "● Chờ xác nhận",
-                "CONFIRMED" => "● Đã xác nhận",
-                "CHECKED_IN" => "● Đã nhận phòng",
-                "COMPLETED" => "● Đã trả phòng",
-                "CANCELLED" => "● Đã hủy",
-                _ => status ?? string.Empty
-            };
-        }
+    private sealed class FrontDeskRow(Booking booking)
+    {
+        public Booking Booking { get; } = booking;
+        public int Id => Booking.BookingId;
+        public string Customer => Booking.Customer?.FullName ?? $"Khách #{Booking.CustomerId}";
+        public string Phone => Booking.Customer?.Phone ?? "";
+        public string Rooms => Booking.BookingDetails.Count == 0 ? "Chưa gán"
+            : string.Join(", ", Booking.BookingDetails.Select(d => d.Room?.RoomNumber ?? d.RoomId.ToString()));
+        public DateTime Arrival => Booking.CheckInDate;
+        public DateTime Departure => Booking.CheckOutDate;
+        public string Status => BookingStatusText.Format(Booking.Status, Departure);
+        public bool IsWaiting => Booking.Status is "PENDING" or "CONFIRMED";
+        public bool IsExpired => BookingStatusText.IsExpired(Booking.Status, Departure);
     }
 }

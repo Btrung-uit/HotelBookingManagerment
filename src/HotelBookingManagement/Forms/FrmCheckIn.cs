@@ -216,7 +216,7 @@ namespace HotelBookingManagement.Forms
             if (dgvRooms.Columns["RoomNumber"] != null) dgvRooms.Columns["RoomNumber"]!.HeaderText = "Số phòng";
             if (dgvRooms.Columns["RoomType"] != null) dgvRooms.Columns["RoomType"]!.HeaderText = "Loại phòng";
             if (dgvRooms.Columns["Floor"] != null) dgvRooms.Columns["Floor"]!.HeaderText = "Vị trí";
-            if (dgvRooms.Columns["RoomStatusText"] != null) dgvRooms.Columns["RoomStatusText"]!.HeaderText = "Trạng thái phòng";
+            if (dgvRooms.Columns["RoomStatusText"] != null) dgvRooms.Columns["RoomStatusText"]!.HeaderText = "Trạng thái";
             if (dgvRooms.Columns["PricePerNight"] != null)
             {
                 dgvRooms.Columns["PricePerNight"]!.HeaderText = "Đơn giá / đêm";
@@ -278,10 +278,6 @@ namespace HotelBookingManagement.Forms
                 if (success)
                 {
                     CheckInSucceeded = true;
-                    AppNotification.ShowSuccess(
-                        Owner ?? this,
-                        $"Đơn #{_currentBooking.BookingId} • Phòng [{roomList}] đã chuyển sang Đang sử dụng.",
-                        "Nhận phòng thành công");
                     DialogResult = DialogResult.OK;
                     Close();
                 }

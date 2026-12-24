@@ -78,7 +78,7 @@ namespace HotelBookingManagement.Forms
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(340, 28);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "NHẬN PHÒNG KHÁCH SẠN (CHECK-IN)";
+            lblTitle.Text = "Nhận phòng";
 
             // lblSubtitle
             lblSubtitle.AutoSize = true;
@@ -132,7 +132,7 @@ namespace HotelBookingManagement.Forms
             btnSearch.Name = "btnSearch";
             btnSearch.Size = new Size(115, 30);
             btnSearch.TabIndex = 2;
-            btnSearch.Text = "Tìm booking";
+            btnSearch.Text = "Tìm đơn";
             btnSearch.UseVisualStyleBackColor = false;
 
             // lblSelectBooking

@@ -49,6 +49,10 @@ namespace HotelBookingManagement.Controls
 			// Cấu hình định dạng hiển thị cho các cột ngày tháng trên DataGridView
 			colDateOfBirth.DefaultCellStyle.Format = "dd/MM/yyyy";
 			colCreatedAt.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+			colFullName.FillWeight = 160;
+			colIdentityNumber.FillWeight = 122;
+			colDateOfBirth.MinimumWidth = 105;
+			colCreatedAt.MinimumWidth = 145;
 
 			ResetForm();
 			LoadCustomerData();
@@ -57,6 +61,8 @@ namespace HotelBookingManagement.Controls
 		/// <summary>
 		/// Tải danh sách khách hàng từ Service lên DataGridView
 		/// </summary>
+		public void Reload() => LoadCustomerData(txtSearch.Text);
+
 		private void LoadCustomerData(string? searchKeyword = null)
 		{
 			try
@@ -72,7 +78,12 @@ namespace HotelBookingManagement.Controls
 				}
 
 				var list = customers.ToList();
+				bool hasSelectedCustomer = int.TryParse(txtCustomerId.Text, out int selectedId);
 				dgvCustomers.DataSource = list;
+				int index = list.FindIndex(customer => hasSelectedCustomer && customer.CustomerId == selectedId);
+				dgvCustomers.CurrentCell = index >= 0 ? dgvCustomers.Rows[index].Cells[colFullName.Index] : null;
+				if (hasSelectedCustomer && index < 0)
+					ResetForm(focus: false);
 				lblTotalCount.Text = $"Tổng số: {list.Count} khách hàng";
 			}
 			catch (Exception ex)
@@ -121,7 +132,11 @@ namespace HotelBookingManagement.Controls
 			var row = dgvCustomers.Rows[e.RowIndex];
 			if (row.DataBoundItem is Customer customer)
 			{
-				OpenBookingHistory(customer.CustomerId, customer.FullName);
+				BeginInvoke(() =>
+				{
+					if (!IsDisposed && Visible)
+						OpenBookingHistory(customer.CustomerId, customer.FullName);
+				});
 			}
 		}
 
@@ -340,7 +355,7 @@ namespace HotelBookingManagement.Controls
 		/// <summary>
 		/// Đặt lại các trường nhập liệu về trạng thái ban đầu
 		/// </summary>
-		private void ResetForm()
+		private void ResetForm(bool focus = true)
 		{
 			txtCustomerId.Text = "(Tự động sinh)";
 			txtFullName.Clear();
@@ -351,8 +366,8 @@ namespace HotelBookingManagement.Controls
 			dtpDateOfBirth.Value = DateTime.Today;
 			dtpDateOfBirth.Checked = false;
 
-			dgvCustomers.ClearSelection();
-			txtFullName.Focus();
+			dgvCustomers.CurrentCell = null;
+			if (focus) txtFullName.Focus();
 		}
 	}
 }

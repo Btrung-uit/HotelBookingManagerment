@@ -174,6 +174,36 @@ public class RoomServiceTests
 		Assert.Equal(expected, actual);
 	}
 
+	[Theory]
+	[InlineData("CLEANING", RoomStatusAction.FinishMaintenance)]
+	[InlineData("MAINTENANCE", RoomStatusAction.FinishCleaning)]
+	public void ApplyStatusAction_RejectsWrongCompletion(string status, RoomStatusAction action)
+	{
+		int id = _service.CreateRoom(new Room { RoomNumber = "504", RoomTypeId = SeedRoomType(), Floor = 5, Status = status });
+
+		Assert.False(_service.CanApplyStatusAction(status, action));
+		Assert.Throws<InvalidOperationException>(() => _service.ApplyStatusAction(id, status, action));
+		Assert.Equal(status, _roomRepo.GetById(id)!.Status);
+	}
+
+	[Fact]
+	public void ApplyStatusAction_StoresAndClearsMaintenanceNoteWithoutChangingDescription()
+	{
+		int id = _service.CreateRoom(new Room
+		{
+			RoomNumber = "504", RoomTypeId = SeedRoomType(), Floor = 5, Description = "Có ban công"
+		});
+
+		Assert.True(_service.ApplyStatusAction(id, "AVAILABLE", RoomStatusAction.ReportMaintenance, "Sơn lại ban công"));
+		Assert.Equal("Sơn lại ban công", _roomRepo.GetById(id)!.StatusNote);
+		Assert.False(_service.ApplyStatusAction(id, "CLEANING", RoomStatusAction.FinishCleaning));
+		Assert.Equal("MAINTENANCE", _roomRepo.GetById(id)!.Status);
+		Assert.True(_service.ApplyStatusAction(id, "MAINTENANCE", RoomStatusAction.FinishMaintenance));
+		Assert.Equal("AVAILABLE", _roomRepo.GetById(id)!.Status);
+		Assert.Null(_roomRepo.GetById(id)!.StatusNote);
+		Assert.Equal("Có ban công", _roomRepo.GetById(id)!.Description);
+	}
+
 	[Fact]
 	public void GetRoomStatusSummary_CountsAllStatusesCorrectly()
 	{
@@ -253,11 +283,12 @@ public class RoomServiceTests
 			return true;
 		}
 
-		public bool UpdateStatus(int roomId, string newStatus)
+		public bool UpdateStatus(int roomId, string expectedStatus, string newStatus, string? statusNote)
 		{
 			var room = GetById(roomId);
-			if (room == null) return false;
+			if (room == null || room.Status != expectedStatus) return false;
 			room.Status = newStatus;
+			room.StatusNote = statusNote;
 			return true;
 		}
 

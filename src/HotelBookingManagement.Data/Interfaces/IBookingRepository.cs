@@ -80,6 +80,7 @@ public interface IBookingRepository
 	/// Cập nhật trạng thái đơn đặt phòng (Check-in, Check-out, Hoàn tất, Hủy)
 	/// </summary>
 	bool UpdateStatus(int bookingId, string newStatus);
+	bool CancelBooking(int bookingId, decimal confirmedRefund);
 
 	/// <summary>
 	/// Lấy danh sách các dòng chi tiết phòng trong một đơn đặt phòng

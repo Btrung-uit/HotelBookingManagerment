@@ -14,6 +14,7 @@ public class Room
 	public int Floor { get; set; } // Tầng: 1, 2, 3...
 	public string Status { get; set; } = "AVAILABLE"; // AVAILABLE, RESERVED, OCCUPIED, CLEANING, MAINTENANCE
 	public string? Description { get; set; } // Mô tả
+	public string? StatusNote { get; set; }
 
 	// Navigation Properties
 	public RoomType? RoomType { get; set; }

@@ -58,6 +58,7 @@ namespace HotelBookingManagement.Forms
 
             // Tải luôn danh sách phòng trống cho ngày mặc định
             LoadAvailableRooms();
+            Shown += (_, _) => dgvDanhSachPhong.CurrentCell = null;
         }
         private void CustomerInput_TextChanged(object? sender, EventArgs e)
         {
@@ -164,7 +165,7 @@ namespace HotelBookingManagement.Forms
         {
             var items = new List<KeyValuePair<int, string>>
             {
-                new KeyValuePair<int, string>(0, "-- Tất cả loại phòng --")
+                new KeyValuePair<int, string>(0, "Mọi loại phòng")
             };
 
             try
@@ -209,8 +210,7 @@ namespace HotelBookingManagement.Forms
                     RoomNumber = r.RoomNumber,
                     TypeName = r.RoomType?.Name ?? "N/A",
                     PricePerNight = r.RoomType?.PricePerNight ?? 0,
-                    Floor = r.Floor,
-                    Status = r.Status
+                    Floor = r.Floor
                 }).ToList();
 
                 dgvDanhSachPhong.DataSource = displayList;
@@ -218,15 +218,16 @@ namespace HotelBookingManagement.Forms
 
                 // Đổi tên và định dạng các cột
                 if (dgvDanhSachPhong.Columns["RoomId"] != null) dgvDanhSachPhong.Columns["RoomId"]!.Visible = false;
-                if (dgvDanhSachPhong.Columns["RoomNumber"] != null) dgvDanhSachPhong.Columns["RoomNumber"]!.HeaderText = "Số Phòng";
-                if (dgvDanhSachPhong.Columns["TypeName"] != null) dgvDanhSachPhong.Columns["TypeName"]!.HeaderText = "Loại Phòng";
+                if (dgvDanhSachPhong.Columns["RoomNumber"] != null) dgvDanhSachPhong.Columns["RoomNumber"]!.HeaderText = "Số phòng";
+                if (dgvDanhSachPhong.Columns["TypeName"] != null) dgvDanhSachPhong.Columns["TypeName"]!.HeaderText = "Loại phòng";
                 if (dgvDanhSachPhong.Columns["PricePerNight"] != null)
                 {
-                    dgvDanhSachPhong.Columns["PricePerNight"]!.HeaderText = "Giá/Đêm";
+                    dgvDanhSachPhong.Columns["PricePerNight"]!.HeaderText = "Giá mỗi đêm (₫)";
                     dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Format = "N0";
+                    dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 }
                 if (dgvDanhSachPhong.Columns["Floor"] != null) dgvDanhSachPhong.Columns["Floor"]!.HeaderText = "Tầng";
-                if (dgvDanhSachPhong.Columns["Status"] != null) dgvDanhSachPhong.Columns["Status"]!.HeaderText = "Trạng Thái";
+                dgvDanhSachPhong.CurrentCell = null;
                 _isRoomListFresh = true;
                 UpdateEstimatedCost();
             }

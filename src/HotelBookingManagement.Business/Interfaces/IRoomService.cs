@@ -75,9 +75,11 @@ public interface IRoomService
 	#region ROOM03 - Quản lý Trạng thái phòng (Room Status Management & Transition)
 
 	/// <summary>
-	/// Cập nhật nhanh trạng thái phòng (AVAILABLE, RESERVED, OCCUPIED, CLEANING, MAINTENANCE)
+	/// Kiểm tra thao tác quản lý buồng phòng theo trạng thái đang hiển thị.
 	/// </summary>
-	bool UpdateRoomStatus(int roomId, string newStatus);
+	bool CanApplyStatusAction(string currentStatus, RoomStatusAction action);
+
+	bool ApplyStatusAction(int roomId, string expectedStatus, RoomStatusAction action, string? maintenanceNote = null);
 
 	/// <summary>
 	/// Kiểm tra hợp lệ chu trình chuyển đổi trạng thái phòng theo Algorithm 3

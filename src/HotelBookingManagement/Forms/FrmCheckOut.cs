@@ -239,9 +239,8 @@ namespace HotelBookingManagement.Forms
             string cccd = string.IsNullOrWhiteSpace(booking.Customer?.IdentityNumber) ? "Chưa có" : booking.Customer!.IdentityNumber;
             lblPhoneCccdValue.Text = $"{phone}  |  CCCD: {cccd}";
 
-            lblPlannedDatesValue.Text = booking.ActualCheckInAt.HasValue
-                ? $"Nhận thực tế: {booking.ActualCheckInAt.Value:dd/MM/yyyy HH:mm} (Đặt đến {booking.CheckOutDate:dd/MM})"
-                : $"Chưa có giờ nhận thật · {booking.CheckInDate:dd/MM HH:mm}–{booking.CheckOutDate:dd/MM}";
+            DateTime checkIn = booking.ActualCheckInAt ?? booking.CheckInDate;
+            lblPlannedDatesValue.Text = $"{checkIn:dd/MM/yyyy HH:mm}  ·  Trả {booking.CheckOutDate:dd/MM}";
 
             var details = booking.BookingDetails ?? new List<BookingDetail>();
             var roomRows = details.Select(d => new
@@ -258,7 +257,7 @@ namespace HotelBookingManagement.Forms
 
             if (dgvRooms.Columns["RoomNumber"] != null) dgvRooms.Columns["RoomNumber"]!.HeaderText = "Số phòng";
             if (dgvRooms.Columns["RoomType"] != null) dgvRooms.Columns["RoomType"]!.HeaderText = "Loại phòng";
-            if (dgvRooms.Columns["RoomStatusText"] != null) dgvRooms.Columns["RoomStatusText"]!.HeaderText = "Trạng thái phòng";
+            if (dgvRooms.Columns["RoomStatusText"] != null) dgvRooms.Columns["RoomStatusText"]!.HeaderText = "Trạng thái";
             if (dgvRooms.Columns["PricePerNight"] != null)
             {
                 dgvRooms.Columns["PricePerNight"]!.HeaderText = "Đơn giá / đêm";
@@ -272,7 +271,7 @@ namespace HotelBookingManagement.Forms
             }
             if (dgvRooms.Columns["Subtotal"] != null)
             {
-                dgvRooms.Columns["Subtotal"]!.HeaderText = "Tạm tính ban đầu";
+                dgvRooms.Columns["Subtotal"]!.HeaderText = "Tiền theo đặt";
                 dgvRooms.Columns["Subtotal"]!.DefaultCellStyle.Format = "N0";
                 dgvRooms.Columns["Subtotal"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             }
@@ -366,10 +365,6 @@ namespace HotelBookingManagement.Forms
                 if (success)
                 {
                     CheckOutSucceeded = true;
-                    AppNotification.ShowSuccess(
-                        Owner ?? this,
-                        $"Đơn #{_currentBooking.BookingId} • Tổng hóa đơn: {finalTotal:#,0.##} ₫.",
-                        "Trả phòng thành công");
                     if (AppNotification.Confirm(
                         this,
                         $"Trả phòng thành công cho đơn #{_currentBooking.BookingId}!\n" +

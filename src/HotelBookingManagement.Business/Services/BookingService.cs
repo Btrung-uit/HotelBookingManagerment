@@ -94,7 +94,7 @@ namespace HotelBookingManagement.Business.Services
         }
 
         // --- TASK BOOK07: Hủy Booking (chống ghi đè đồng thời với Check-in) ---
-        public bool CancelBooking(int bookingId, out string errorMessage)
+        public bool CancelBooking(int bookingId, out string errorMessage, decimal confirmedRefund = 0)
         {
             errorMessage = string.Empty;
             if (bookingId <= 0)
@@ -123,19 +123,16 @@ namespace HotelBookingManagement.Business.Services
                     return false;
                 }
 
-                if (PaymentService.Paid(currentBooking) > 0)
+                if (PaymentService.Paid(currentBooking) != confirmedRefund)
                 {
-                    errorMessage = "Cần xử lý khoản tiền đã thu trước khi hủy đặt phòng.";
+                    errorMessage = "Số tiền đã thu chưa khớp với số tiền hoàn được xác nhận. Vui lòng kiểm tra lại giao dịch.";
                     return false;
                 }
 
-                bool success = _bookingRepo.UpdateStatus(bookingId, "CANCELLED");
+                bool success = _bookingRepo.CancelBooking(bookingId, confirmedRefund);
                 if (!success)
                 {
-                    var latest = _bookingRepo.GetById(bookingId);
-                    errorMessage = latest != null
-                        ? $"Đơn đặt phòng đã chuyển sang trạng thái ({latest.Status}) bởi thao tác khác, không thể hủy!"
-                        : "Không tìm thấy đơn đặt phòng để hủy.";
+                    errorMessage = "Trạng thái đơn hoặc số tiền đã thu vừa thay đổi. Vui lòng tải lại danh sách và kiểm tra giao dịch.";
                 }
                 return success;
             }

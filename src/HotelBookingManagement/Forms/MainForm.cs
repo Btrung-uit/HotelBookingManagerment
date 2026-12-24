@@ -280,20 +280,12 @@ namespace HotelBookingManagement.Forms
 
             _dgvDailyBookings = new DataGridView
             {
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 AutoGenerateColumns = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle,
                 Location = new Point(18, 286),
-                ReadOnly = true,
-                RowHeadersVisible = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 Size = new Size(innerWidth, 132)
             };
+            DataGridViewStyler.ApplyStandardStyle(_dgvDailyBookings);
             _dgvDailyBookings.Columns.Add(new DataGridViewTextBoxColumn
             {
                 DataPropertyName = nameof(DailyBookingStat.StatDate),
@@ -328,7 +320,7 @@ namespace HotelBookingManagement.Forms
             });
 
             panelBody.Controls.Add(_panelBookingStats);
-            panelWelcome.Top = _panelBookingStats.Bottom + 14;
+
         }
 
         private static Panel CreateBookingStatusTile(
@@ -643,13 +635,13 @@ namespace HotelBookingManagement.Forms
             {
                 _panelBookingStats.Visible = visible;
             }
-            panelWelcome.Visible = visible;
+
         }
 
         // Cơ chế điều hướng: Hiển thị Dashboard
         private void ShowDashboard()
         {
-            SetActiveTab(btnNavDashboard, "TỔNG QUAN HỆ THỐNG");
+            SetActiveTab(btnNavDashboard, "Tổng quan");
 
             // Ẩn tất cả các UserControl con nếu đang mở
             foreach (Control c in panelBody.Controls)
@@ -667,7 +659,7 @@ namespace HotelBookingManagement.Forms
         }
 
         // Cơ chế điều hướng: Nhúng một UserControl vào panelBody (Navigation Container Pattern)
-        private void ShowView(UserControl view, string pageTitle)
+        private void ShowView(UserControl view)
         {
             // Ẩn các thành phần của Dashboard
             SetDashboardVisibility(false);
@@ -701,50 +693,58 @@ namespace HotelBookingManagement.Forms
         // 2. Click nút Quản lý Phòng (Module TV02)
         private void btnNavRooms_Click(object sender, EventArgs e)
         {
+            bool returning = _roomsControl != null;
             _roomsControl ??= new RoomsControl();
-            SetActiveTab(btnNavRooms, "QUẢN LÝ PHÒNG (ROOMS)");
-            ShowView(_roomsControl, "QUẢN LÝ PHÒNG (ROOMS)");
+            SetActiveTab(btnNavRooms, "Phòng và loại phòng");
+            ShowView(_roomsControl);
+            if (returning)
+                _roomsControl.Reload();
         }
 
         // 3. Click nút Quản lý Khách hàng (Module TV02)
         private void btnNavCustomers_Click(object sender, EventArgs e)
         {
+            bool returning = _customersControl != null;
             _customersControl ??= new CustomersControl();
-            SetActiveTab(btnNavCustomers, "QUẢN LÝ KHÁCH HÀNG (CUSTOMERS)");
-            ShowView(_customersControl, "QUẢN LÝ KHÁCH HÀNG (CUSTOMERS)");
+            SetActiveTab(btnNavCustomers, "Khách hàng");
+            ShowView(_customersControl);
+            if (returning)
+                _customersControl.Reload();
         }
 
         // 4. Click nút Đặt phòng (Module TV03)
         private void btnNavBookings_Click(object sender, EventArgs e)
         {
             _bookingsControl ??= new BookingsControl();
-            SetActiveTab(btnNavBookings, "ĐẶT PHÒNG - BOOKING");
-            ShowView(_bookingsControl, "ĐẶT PHÒNG - BOOKING");
+            SetActiveTab(btnNavBookings, "Đặt phòng");
+            ShowView(_bookingsControl);
+            _bookingsControl.Reload();
         }
 
         // 5. Click nút Nhận / Trả phòng (Module TV03)
         private void btnNavCheckIn_Click(object sender, EventArgs e)
         {
             _checkInOutControl ??= new CheckInOutControl();
-            SetActiveTab(btnNavCheckIn, "NHẬN VÀ TRẢ PHÒNG (CHECK-IN / OUT)");
-            ShowView(_checkInOutControl, "NHẬN VÀ TRẢ PHÒNG (CHECK-IN / OUT)");
+            SetActiveTab(btnNavCheckIn, "Nhận và trả phòng");
+            ShowView(_checkInOutControl);
+            _checkInOutControl.Reload();
         }
 
         // 6. Click nút Báo cáo doanh thu (Module TV04)
         private void btnNavPayments_Click(object sender, EventArgs e)
         {
-            const string title = "THANH TOÁN && HÓA ĐƠN";
+            const string title = "Thanh toán và hóa đơn";
             _paymentsControl ??= new PaymentsControl();
             SetActiveTab(btnNavPayments, title);
-            ShowView(_paymentsControl, title);
+            ShowView(_paymentsControl);
             _paymentsControl.Reload();
         }
 
         private void btnNavReports_Click(object sender, EventArgs e)
         {
             _reportsControl ??= new ReportsControl();
-            SetActiveTab(btnNavReports, "BÁO CÁO DOANH THU (REPORTS & KPI)");
-            ShowView(_reportsControl, "BÁO CÁO DOANH THU (REPORTS & KPI)");
+            SetActiveTab(btnNavReports, "Báo cáo doanh thu");
+            ShowView(_reportsControl);
         }
 
         // Xử lý sự kiện bấm Đăng xuất
