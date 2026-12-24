@@ -502,30 +502,102 @@ public class BookingRepository : IBookingRepository
     public bool UpdateStatus(int bookingId, string newStatus)
     {
         string normalizedStatus = newStatus.Trim().ToUpperInvariant();
-        string query = normalizedStatus == "CANCELLED"
-            ? @"
-                UPDATE dbo.Bookings WITH (UPDLOCK)
-                SET Status = 'CANCELLED'
-                WHERE BookingId = @BookingId
-                  AND Status IN ('PENDING', 'CONFIRMED')
-                  AND NOT EXISTS (SELECT 1 FROM dbo.Payments WHERE BookingId = @BookingId
-                                  AND Status = 'COMPLETED' AND Amount > 0);"
-            : @"
-                UPDATE dbo.Bookings
-                SET Status = @Status
-                WHERE BookingId = @BookingId;";
+        if (normalizedStatus == "CANCELLED")
+        {
+            try
+            {
+                return CancelAndReleaseRooms(bookingId);
+            }
+            catch (SqlException ex) when (ex.Number == 1205)
+            {
+                // Nhận phòng có thể đang giữ khóa đơn trước khi khóa phòng.
+                return CancelAndReleaseRooms(bookingId);
+            }
+        }
+
+        const string query = @"
+            UPDATE dbo.Bookings
+            SET Status = @Status
+            WHERE BookingId = @BookingId;";
 
         using var connection = DatabaseConnection.GetConnection();
         using var command = new SqlCommand(query, connection);
 
         command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
-        if (normalizedStatus != "CANCELLED")
-        {
-            command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = normalizedStatus;
-        }
+        command.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = normalizedStatus;
 
         connection.Open();
         return command.ExecuteNonQuery() > 0;
+    }
+
+    private static bool CancelAndReleaseRooms(int bookingId)
+    {
+        const string selectRooms = @"
+            SELECT DISTINCT RoomId
+            FROM dbo.BookingDetails
+            WHERE BookingId = @BookingId
+            ORDER BY RoomId;";
+        const string lockRoom = @"
+            SELECT RoomId FROM dbo.Rooms WITH (UPDLOCK, ROWLOCK) WHERE RoomId = @RoomId;";
+        const string cancelBooking = @"
+            UPDATE dbo.Bookings WITH (UPDLOCK)
+            SET Status = 'CANCELLED'
+            WHERE BookingId = @BookingId
+              AND Status IN ('PENDING', 'CONFIRMED')
+              AND NOT EXISTS (SELECT 1 FROM dbo.Payments WHERE BookingId = @BookingId
+                              AND Status = 'COMPLETED' AND Amount > 0);
+            SELECT @@ROWCOUNT;";
+        const string releaseRoom = @"
+            UPDATE dbo.Rooms SET Status = 'AVAILABLE'
+            WHERE RoomId = @RoomId AND Status = 'RESERVED'
+              AND NOT EXISTS (
+                  SELECT 1 FROM dbo.BookingDetails d
+                  INNER JOIN dbo.Bookings b ON b.BookingId = d.BookingId
+                  WHERE d.RoomId = @RoomId AND b.Status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN')
+              );";
+
+        using var connection = DatabaseConnection.GetConnection();
+        connection.Open();
+        using var transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted);
+        var roomIds = new List<int>();
+        using (var command = new SqlCommand(selectRooms, connection, transaction))
+        {
+            command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+                roomIds.Add(reader.GetInt32(0));
+        }
+
+        // Khóa phòng theo cùng thứ tự với tạo đơn để tuần tự hóa các thao tác trên cùng phòng.
+        using (var command = new SqlCommand(lockRoom, connection, transaction))
+        {
+            var roomIdParameter = command.Parameters.Add("@RoomId", SqlDbType.Int);
+            foreach (int roomId in roomIds)
+            {
+                roomIdParameter.Value = roomId;
+                command.ExecuteScalar();
+            }
+        }
+
+        using (var command = new SqlCommand(cancelBooking, connection, transaction))
+        {
+            command.Parameters.Add("@BookingId", SqlDbType.Int).Value = bookingId;
+            if (Convert.ToInt32(command.ExecuteScalar()) == 0)
+                return false;
+        }
+
+        using (var command = new SqlCommand(releaseRoom, connection, transaction))
+        {
+            var roomIdParameter = command.Parameters.Add("@RoomId", SqlDbType.Int);
+            foreach (int roomId in roomIds)
+            {
+                roomIdParameter.Value = roomId;
+                command.ExecuteNonQuery();
+            }
+        }
+
+        transaction.Commit();
+        return true;
     }
 
     public IEnumerable<BookingDetail> GetDetailsByBookingId(int bookingId)
