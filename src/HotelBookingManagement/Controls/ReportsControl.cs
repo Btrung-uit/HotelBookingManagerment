@@ -15,6 +15,7 @@ namespace HotelBookingManagement.Controls
 {
     public partial class ReportsControl : UserControl
     {
+        private const string ReportDescription = "Thống kê doanh thu thực thu, cơ cấu phương thức thanh toán và chi tiết giao dịch theo kỳ.";
         private readonly IDashboardService _dashboardService;
         private RevenueSummary? _latestSummary;
         private List<DailyRevenueStat> _latestDailyTrend = new();
@@ -61,7 +62,7 @@ namespace HotelBookingManagement.Controls
             InitializeComponent();
             _dashboardService = new DashboardService(new DashboardRepository());
 
-            lblSub.Text = "Thống kê doanh thu thực thu, cơ cấu phương thức thanh toán và chi tiết giao dịch theo kỳ.";
+            lblSub.Text = ReportDescription;
             InitializeReportLayout();
 
             Load += (_, _) => LoadReportData();
@@ -466,8 +467,9 @@ namespace HotelBookingManagement.Controls
 
             if (fromDate > toDate)
             {
-                MessageBox.Show("Ngày bắt đầu không được lớn hơn ngày kết thúc.", "Khoảng ngày không hợp lệ",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                const string message = "Ngày bắt đầu không được lớn hơn ngày kết thúc.";
+                ClearReport(message);
+                AppNotification.ShowWarning(this, message, "Khoảng ngày không hợp lệ");
                 return;
             }
 
@@ -491,18 +493,44 @@ namespace HotelBookingManagement.Controls
                 _dgvDailyRevenue.DataSource = dailyTrend;
                 _dgvPaymentDetails.DataSource = paymentItems;
 
+                lblSub.Text = ReportDescription;
                 _btnExportCsv.Enabled = true;
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(ex.Message, "Khoảng ngày không hợp lệ",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ClearReport(ex.Message);
+                AppNotification.ShowWarning(this, ex.Message, "Khoảng ngày không hợp lệ");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể tải báo cáo doanh thu: {ex.Message}", "Lỗi dữ liệu",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ClearReport("Không tải được báo cáo. Vui lòng thử lọc lại.");
+                AppNotification.ShowWarning(this, $"Không thể tải báo cáo doanh thu: {ex.Message}", "Lỗi dữ liệu");
             }
+        }
+
+        private void ClearReport(string message)
+        {
+            _latestSummary = null;
+            _loadedFromDate = null;
+            _loadedToDate = null;
+            _latestDailyTrend = new();
+            _latestPaymentItems = new();
+            _dgvDailyRevenue.DataSource = null;
+            _dgvPaymentDetails.DataSource = null;
+            _btnExportCsv.Enabled = false;
+
+            _lblCompletedRevValue.Text = "—";
+            _lblTxCountValue.Text = "—";
+            _lblPendingRevValue.Text = "—";
+            _lblRefundedRevValue.Text = "—";
+            _lblCashValue.Text = "—";
+            _lblTransferValue.Text = "—";
+            _lblCardValue.Text = "—";
+            _lblCompletedRevSub.Text = string.Empty;
+            _lblPendingRevSub.Text = string.Empty;
+            _lblRefundedRevSub.Text = string.Empty;
+            RenderPaymentMethodBar(null);
+            lblSub.Text = message;
         }
 
         private void RenderSummary(RevenueSummary summary)
@@ -531,17 +559,17 @@ namespace HotelBookingManagement.Controls
             return $"{amount:N2} đ ({pct:0.0}%)";
         }
 
-        private void RenderPaymentMethodBar(RevenueSummary summary)
+        private void RenderPaymentMethodBar(RevenueSummary? summary)
         {
-            decimal total = summary.CompletedRevenue;
+            decimal total = summary?.CompletedRevenue ?? 0m;
             int barWidth = _pnlMethodBar.ClientSize.Width;
             int height = _pnlMethodBar.ClientSize.Height;
 
             var segments = new (Panel Seg, decimal Value)[]
             {
-                (_segCash, summary.CashRevenue),
-                (_segTransfer, summary.BankTransferRevenue),
-                (_segCard, summary.CreditCardRevenue)
+                (_segCash, summary?.CashRevenue ?? 0m),
+                (_segTransfer, summary?.BankTransferRevenue ?? 0m),
+                (_segCard, summary?.CreditCardRevenue ?? 0m)
             };
 
             int currentX = 0;
