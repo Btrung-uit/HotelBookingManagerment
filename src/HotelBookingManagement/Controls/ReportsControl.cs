@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
@@ -330,7 +331,7 @@ namespace HotelBookingManagement.Controls
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
                     Alignment = DataGridViewContentAlignment.MiddleRight,
-                    Format = "N0"
+                    Format = "N2"
                 }
             });
             tabDaily.Controls.Add(_dgvDailyRevenue);
@@ -376,7 +377,7 @@ namespace HotelBookingManagement.Controls
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
                     Alignment = DataGridViewContentAlignment.MiddleRight,
-                    Format = "N0"
+                    Format = "N2"
                 }
             });
             _dgvPaymentDetails.Columns.Add(new DataGridViewTextBoxColumn
@@ -506,16 +507,16 @@ namespace HotelBookingManagement.Controls
 
         private void RenderSummary(RevenueSummary summary)
         {
-            _lblCompletedRevValue.Text = $"{summary.CompletedRevenue:N0} đ";
-            _lblCompletedRevSub.Text = $"TB/giao dịch: {summary.AverageTransactionValue:N0} đ";
+            _lblCompletedRevValue.Text = $"{summary.CompletedRevenue:N2} đ";
+            _lblCompletedRevSub.Text = $"TB/giao dịch: {summary.AverageTransactionValue:N2} đ";
 
             _lblTxCountValue.Text = summary.CompletedTransactionCount.ToString("N0");
             _lblTxCountSub.Text = "Giao dịch đã thu tiền";
 
-            _lblPendingRevValue.Text = $"{summary.PendingRevenue:N0} đ";
+            _lblPendingRevValue.Text = $"{summary.PendingRevenue:N2} đ";
             _lblPendingRevSub.Text = $"{summary.PendingTransactionCount:N0} giao dịch chờ xử lý";
 
-            _lblRefundedRevValue.Text = $"{summary.RefundedRevenue:N0} đ";
+            _lblRefundedRevValue.Text = $"{summary.RefundedRevenue:N2} đ";
             _lblRefundedRevSub.Text = $"{summary.RefundedTransactionCount:N0} giao dịch đã hoàn";
 
             decimal total = summary.CompletedRevenue;
@@ -527,7 +528,7 @@ namespace HotelBookingManagement.Controls
         private static string FormatMethodValue(decimal amount, decimal total)
         {
             double pct = total > 0m ? Math.Round((double)(amount * 100m / total), 1) : 0.0;
-            return $"{amount:N0} đ ({pct:0.0}%)";
+            return $"{amount:N2} đ ({pct:0.0}%)";
         }
 
         private void RenderPaymentMethodBar(RevenueSummary summary)
@@ -599,37 +600,7 @@ namespace HotelBookingManagement.Controls
 
             try
             {
-                var sb = new StringBuilder();
-                sb.AppendLine($"BAO CAO DOANH THU TU {fromDate:dd/MM/yyyy} DEN {toDate:dd/MM/yyyy}");
-                sb.AppendLine("Chi tieu,So giao dich,So tien (VND)");
-                sb.AppendLine($"Doanh thu thuc thu (COMPLETED),{_latestSummary.CompletedTransactionCount},{_latestSummary.CompletedRevenue:0}");
-                sb.AppendLine($"Cho thanh toan (PENDING),{_latestSummary.PendingTransactionCount},{_latestSummary.PendingRevenue:0}");
-                sb.AppendLine($"Da hoan tien (REFUNDED),{_latestSummary.RefundedTransactionCount},{_latestSummary.RefundedRevenue:0}");
-                sb.AppendLine();
-
-                sb.AppendLine("DOANH THU THEO NGAY");
-                sb.AppendLine("Ngay,So giao dich,Doanh thu (VND)");
-                foreach (var d in _latestDailyTrend)
-                {
-                    sb.AppendLine($"{d.StatDate:dd/MM/yyyy},{d.TransactionCount},{d.Revenue:0}");
-                }
-                sb.AppendLine();
-
-                sb.AppendLine("CHI TIET GIAO DICH THANH TOAN");
-                sb.AppendLine("Ma TT,Ma Booking,Khach hang,Thoi gian thanh toan,Phuong thuc,So tien (VND),Trang thai");
-                foreach (var p in _latestPaymentItems)
-                {
-                    sb.AppendLine(string.Join(",",
-                        p.PaymentId,
-                        p.BookingId,
-                        EscapeCsv(p.CustomerName),
-                        p.PaymentDate.ToString("dd/MM/yyyy HH:mm"),
-                        EscapeCsv(p.PaymentMethodDisplay),
-                        p.Amount.ToString("0"),
-                        EscapeCsv(p.StatusDisplay)));
-                }
-
-                File.WriteAllText(dialog.FileName, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                WriteReportCsv(dialog.FileName, fromDate, toDate, _latestSummary);
                 MessageBox.Show($"Đã xuất báo cáo thành công:\n{dialog.FileName}", "Xuất CSV",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -638,6 +609,42 @@ namespace HotelBookingManagement.Controls
                 MessageBox.Show($"Không thể xuất file CSV: {ex.Message}", "Lỗi xuất file",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void WriteReportCsv(string filePath, DateTime fromDate, DateTime toDate, RevenueSummary summary)
+        {
+            // CSV dùng dấu phẩy phân cột và dấu chấm cho phần thập phân ở mọi thiết lập vùng.
+            var sb = new StringBuilder();
+            sb.AppendLine(FormattableString.Invariant($"BAO CAO DOANH THU TU {fromDate:dd/MM/yyyy} DEN {toDate:dd/MM/yyyy}"));
+            sb.AppendLine("Chi tieu,So giao dich,So tien (VND)");
+            sb.AppendLine(FormattableString.Invariant($"Doanh thu thuc thu (COMPLETED),{summary.CompletedTransactionCount},{summary.CompletedRevenue:F2}"));
+            sb.AppendLine(FormattableString.Invariant($"Cho thanh toan (PENDING),{summary.PendingTransactionCount},{summary.PendingRevenue:F2}"));
+            sb.AppendLine(FormattableString.Invariant($"Da hoan tien (REFUNDED),{summary.RefundedTransactionCount},{summary.RefundedRevenue:F2}"));
+            sb.AppendLine();
+
+            sb.AppendLine("DOANH THU THEO NGAY");
+            sb.AppendLine("Ngay,So giao dich,Doanh thu (VND)");
+            foreach (var day in _latestDailyTrend)
+            {
+                sb.AppendLine(FormattableString.Invariant($"{day.StatDate:dd/MM/yyyy},{day.TransactionCount},{day.Revenue:F2}"));
+            }
+            sb.AppendLine();
+
+            sb.AppendLine("CHI TIET GIAO DICH THANH TOAN");
+            sb.AppendLine("Ma TT,Ma Booking,Khach hang,Thoi gian thanh toan,Phuong thuc,So tien (VND),Trang thai");
+            foreach (var payment in _latestPaymentItems)
+            {
+                sb.AppendLine(string.Join(",",
+                    payment.PaymentId,
+                    payment.BookingId,
+                    EscapeCsv(payment.CustomerName),
+                    payment.PaymentDate.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
+                    EscapeCsv(payment.PaymentMethodDisplay),
+                    payment.Amount.ToString("F2", CultureInfo.InvariantCulture),
+                    EscapeCsv(payment.StatusDisplay)));
+            }
+
+            File.WriteAllText(filePath, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
         }
 
         private static string EscapeCsv(string? value)

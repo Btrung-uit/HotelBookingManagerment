@@ -15,7 +15,7 @@ public class RevenueSummary
     public decimal CreditCardRevenue { get; set; }
 
     public decimal AverageTransactionValue => CompletedTransactionCount > 0
-        ? Math.Round(CompletedRevenue / CompletedTransactionCount, 0)
+        ? Math.Round(CompletedRevenue / CompletedTransactionCount, 2)
         : 0m;
 }
 
