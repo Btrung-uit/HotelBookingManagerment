@@ -4,7 +4,7 @@
 > **Trường Đại học Công nghệ Thông tin, ĐHQG-TP.HCM (UIT - VNU-HCM)**  
 > **Giảng viên hướng dẫn: ThS. Nguyễn Tấn Toàn**
 
-[![.NET Version](https://img.shields.io/badge/.NET-10.0.12-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![.NET Version](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![IDE](https://img.shields.io/badge/IDE-Visual%20Studio%202026-C154C1?logo=visualstudio)](https://visualstudio.microsoft.com/)
 [![Database](https://img.shields.io/badge/Database-SQL%20Server%202022-CC292B?logo=microsoftsqlserver)](https://www.microsoft.com/sql-server)
 [![GUI](https://img.shields.io/badge/GUI-WinForms%20Standard-0078D6)](https://docs.microsoft.com/dotnet/desktop/winforms/)
@@ -23,9 +23,9 @@
 ## Overview (Tổng quan)
 **Hotel & Booking Management System** là phần mềm quản lý khách sạn và nghiệp vụ đặt phòng dạng ứng dụng máy tính (Desktop Application), được phát triển trên nền tảng **C# Windows Forms** và **Microsoft SQL Server 2022**.
 
-Hệ thống được thiết kế nhằm chuẩn hóa quy trình tiếp đón và quản lý khách sạn, ngăn ngừa triệt để các sai sót thường gặp trong quản lý thủ công như trùng lặp lịch phòng, nhầm lẫn trạng thái buồng phòng, sai sót tính toán chi phí hoặc thất thoát doanh thu.
+Hệ thống được thiết kế nhằm chuẩn hóa quy trình tiếp đón và quản lý khách sạn, hạn chế các sai sót thường gặp trong quản lý thủ công như trùng lặp lịch phòng, nhầm lẫn trạng thái buồng phòng, sai sót tính toán chi phí hoặc thất thoát doanh thu.
 
-> **Trạng thái hiện tại:** Dự án đang ở giai đoạn lập kế hoạch và thiết lập nền tảng. Các tính năng, sơ đồ và ảnh giao diện bên dưới là phạm vi/định hướng v1.0; chỉ đánh dấu là hoàn thành khi có mã nguồn, script cơ sở dữ liệu và kiểm thử tương ứng trong repository.
+> **Trạng thái hiện tại:** Phiên bản v1.0.3 đã triển khai các nghiệp vụ chính. Các sơ đồ và ảnh giao diện bên dưới được cập nhật theo mã nguồn hiện tại; ảnh chụp sử dụng dữ liệu mẫu.
 
 ### Chu trình nghiệp vụ chính (Core Operational Flow)
 ```text
@@ -46,18 +46,20 @@ Dọn dẹp phòng (Room Cleaning)
 Phòng sẵn sàng (Available)
 ```
 
+Tiền cọc và các khoản thanh toán có thể được ghi nhận trước khi trả phòng. Khi trả phòng, hệ thống chốt tiền phòng, phụ phí và số tiền còn thiếu.
+
 ---
 
 ## Features (Tính năng nổi bật)
 
 | Nhóm chức năng | Chi tiết tính năng |
 | :--- | :--- |
-| **Xác thực & Phân quyền** | Đăng nhập hệ thống, mã hóa mật khẩu, phân chia vai trò người dùng (Manager / Receptionist), khóa/kích hoạt tài khoản. |
+| **Xác thực & Phân quyền** | Đăng nhập hệ thống, băm mật khẩu SHA-256, kiểm tra tài khoản đang hoạt động và phân quyền xem báo cáo doanh thu (Manager / Receptionist). |
 | **Quản lý khách hàng** | Thêm mới, chỉnh sửa thông tin khách hàng, tìm kiếm nhanh theo CCCD/Hộ chiếu, Số điện thoại hoặc Họ tên; lưu trữ lịch sử đặt phòng. |
 | **Quản lý buồng phòng** | Quản lý danh mục loại phòng (Room Types) và phòng (Rooms); theo dõi trạng thái thời gian thực (`Available`, `Reserved`, `Occupied`, `Cleaning`, `Maintenance`). |
 | **Nghiệp vụ Đặt phòng (Booking)** | Tạo đơn đặt phòng mới, chọn phòng trực quan, kiểm tra tự động trùng lịch (overlapping check), quản lý danh sách chi tiết phòng đặt. |
-| **Check-in & Check-out** | Tiếp nhận khách nhận phòng, cập nhật trạng thái tức thời, hỗ trợ làm thủ tục trả phòng, tính phụ phí lưu trú hoặc giờ phát sinh. |
-| **Thanh toán & Hóa đơn** | Tự động tính toán tổng tiền phòng theo số đêm/giờ, ghi nhận các hình thức thanh toán (Tiền mặt, Chuyển khoản, Thẻ), xuất hóa đơn thanh toán. |
+| **Check-in & Check-out** | Tiếp nhận khách nhận phòng, cập nhật trạng thái tức thời, hỗ trợ làm thủ tục trả phòng, ghi nhận thời gian thực tế, tính tiền theo số đêm lưu trú và phụ phí do nhân viên nhập. |
+| **Thanh toán & Hóa đơn** | Ghi nhận tiền cọc, thanh toán nhiều lần và hoàn tiền khi hủy đơn có giao dịch; hỗ trợ tiền mặt, chuyển khoản, thẻ và xem/in hóa đơn sau trả phòng. |
 | **Báo cáo & Thống kê** | Bảng điều khiển (Dashboard) trực quan cho Quản lý: Thống kê tỷ lệ lấp đầy phòng, doanh thu theo mốc thời gian, lượt khách lưu trú. |
 
 ---
@@ -65,7 +67,7 @@ Phòng sẵn sàng (Available)
 ## Technology Stack (Công nghệ sử dụng)
 
 * **Ngôn ngữ lập trình:** C#
-* **Nền tảng thực thi:** .NET 10.0.12
+* **Nền tảng thực thi:** .NET 10.0
 * **Giao diện người dùng (GUI):** Windows Forms (WinForms) chuẩn
 * **Tầng truy cập dữ liệu (Data Access Layer):** ADO.NET thuần (`Microsoft.Data.SqlClient`)
 * **Hệ quản trị cơ sở dữ liệu:** Microsoft SQL Server 2022
@@ -75,7 +77,7 @@ Phòng sẵn sàng (Available)
 
 ## Architecture (Kiến trúc hệ thống)
 
-Dự án tuân thủ nghiêm ngặt mô hình **Kiến trúc phân tầng (Layered Architecture - 3-Tier/N-Tier)** nhằm đảm bảo tính độc lập, khả năng mở rộng và dễ bảo trì mã nguồn:
+Dự án tổ chức mã nguồn theo mô hình **Kiến trúc phân tầng (Layered Architecture - 3-Tier/N-Tier)** giúp phân chia trách nhiệm và thuận tiện bảo trì mã nguồn:
 
 ```text
 ┌────────────────────────────────────────────────────────┐
@@ -101,6 +103,8 @@ Dự án tuân thủ nghiêm ngặt mô hình **Kiến trúc phân tầng (Layer
 └────────────────────────────────────────────────────────┘
 ```
 
+> Các Form đăng nhập, Dashboard và ReportsControl khởi tạo repository rồi truyền vào service tương ứng.
+
 > **Shared Domain Layer:** `HotelBookingManagement.Models` chứa các Entity/POCO data model dùng xuyên suốt giữa các tầng (`Customer`, `Room`, `RoomType`, `Booking`, `BookingDetail`, `Payment`, `User`).
 
 ---
@@ -108,13 +112,13 @@ Dự án tuân thủ nghiêm ngặt mô hình **Kiến trúc phân tầng (Layer
 ## Database (Cơ sở dữ liệu)
 
 Cơ sở dữ liệu gồm 7 bảng quan hệ chính được chuẩn hóa:
-1. `Users`: Thông tin tài khoản nhân viên, mật khẩu mã hóa, vai trò và trạng thái kích hoạt.
+1. `Users`: Thông tin tài khoản nhân viên, mật khẩu được băm, vai trò và trạng thái kích hoạt.
 2. `Customers`: Hồ sơ khách hàng lưu trú (Họ tên, SĐT, CCCD/Passport, địa chỉ).
 3. `RoomTypes`: Danh mục loại phòng (Standard, Superior, Deluxe, Suite...), sức chứa, đơn giá.
-4. `Rooms`: Thông tin từng phòng cụ thể, số phòng, trạng thái hiện tại.
-5. `Bookings`: Đơn đặt phòng tổng thể, ngày đặt, ngày nhận/trả dự kiến, trạng thái đơn.
+4. `Rooms`: Thông tin từng phòng, số phòng, trạng thái hiện tại và ghi chú trạng thái.
+5. `Bookings`: Đơn đặt phòng tổng thể, ngày đặt, ngày nhận/trả dự kiến và thực tế, trạng thái đơn.
 6. `BookingDetails`: Chi tiết các phòng được gán trong một đơn đặt phòng.
-7. `Payments`: Thông tin hóa đơn, ngày thanh toán, tổng tiền, phương thức thanh toán.
+7. `Payments`: Giao dịch thanh toán theo đơn, số tiền, ngày, phương thức và trạng thái. Một đơn có thể có nhiều giao dịch.
 
 ---
 
@@ -123,7 +127,7 @@ Cơ sở dữ liệu gồm 7 bảng quan hệ chính được chuẩn hóa:
 ```text
 HotelBookingManagement/
 │
-├── HotelBookingManagement.sln               # Solution chính mở bằng Visual Studio
+├── HotelBookingManagement.slnx               # Solution chính mở bằng Visual Studio
 │
 ├── src/                                     # Mã nguồn dự án
 │   │
@@ -135,12 +139,12 @@ HotelBookingManagement/
 │   │
 │   ├── HotelBookingManagement.Business/     # Tầng xử lý nghiệp vụ (BLL)
 │   │   ├── Services/                        # BookingService, RoomService, CustomerService, ...
-│   │   ├── Validators/                      # Kiểm tra tính hợp lệ dữ liệu
+│   │   ├── UserSession.cs                   # Phiên đăng nhập
 │   │   └── Interfaces/                      # Contracts cho tầng Business
 │   │
 │   ├── HotelBookingManagement.Data/         # Tầng truy xuất dữ liệu (DAL)
 │   │   ├── Repositories/                    # CustomerRepository, BookingRepository, ... (ADO.NET)
-│   │   ├── Database/                        # DatabaseConnection, DbHelper thực thi truy vấn
+│   │   ├── DatabaseConnection.cs             # Chuỗi kết nối và SqlConnection
 │   │   └── Interfaces/                      # Contracts cho Repositories
 │   │
 │   └── HotelBookingManagement.Models/       # Domain Entities / Data Transfer Models
@@ -154,11 +158,13 @@ HotelBookingManagement/
 │
 ├── database/                                # Script cơ sở dữ liệu SQL Server
 │   ├── schema.sql                           # Script DDL khởi tạo bảng, khóa chính, khóa ngoại
-│   └── seed.sql                             # Dữ liệu mẫu (Sample/Mock data) phục vụ kiểm thử
+│   ├── seed.sql                             # Dữ liệu mẫu phục vụ kiểm thử
+│   └── migrations/                          # Script nâng cấp cơ sở dữ liệu cũ
 │
 ├── docs/                                    # Tài liệu thiết kế & minh họa
 │   ├── Architecture.png                     # Sơ đồ kiến trúc phân tầng
 │   ├── ERD.png                              # Sơ đồ thực thể kết hợp cơ sở dữ liệu
+│   ├── *.svg                                # Editable diagram sources
 │   ├── UseCase.png                          # Sơ đồ ca sử dụng
 │   ├── UI/                                  # Ảnh chụp màn hình các chức năng
 │   └── Report/                              # Báo cáo đồ án & Slide thuyết trình
@@ -175,7 +181,7 @@ HotelBookingManagement/
 Để biên dịch và chạy phần mềm một cách mượt mà nhất, máy tính cần đáp ứng:
 * **Hệ điều hành:** Windows 10 (64-bit) / Windows 11.
 * **Bộ công cụ phát triển:** Visual Studio 2026 (cài đặt workload *.NET Desktop Development*).
-* **Môi trường thực thi (.NET SDK):** .NET 10.0.12 SDK trở lên.
+* **Môi trường thực thi (.NET SDK):** .NET 10.0 SDK trở lên.
 * **Hệ quản trị CSDL:** Microsoft SQL Server 2022 (bản Developer, Enterprise hoặc Express) kèm SQL Server Management Studio (SSMS) hoặc Azure Data Studio.
 
 ---
@@ -190,10 +196,10 @@ HotelBookingManagement/
 
 2. **Cài đặt Cơ sở dữ liệu:** Làm theo hướng dẫn ở mục [Database Setup](#database-setup-cài-đặt-cơ-sở-dữ-liệu).
 
-3. **Cấu hình chuỗi kết nối:** Chỉnh sửa file cấu hình theo mục [Configuration](#configuration-cấu-hình).
+3. **Cấu hình chuỗi kết nối:** Chỉnh chuỗi kết nối theo mục [Configuration](#configuration-cấu-hình).
 
 4. **Mở dự án:**
-   * Mở tệp `HotelBookingManagement.sln` bằng Visual Studio 2026.
+   * Mở tệp `HotelBookingManagement.slnx` bằng Visual Studio 2026.
    * Chọn cấu hình `Debug` hoặc `Release` với nền tảng `Any CPU`.
    * Nhấn `Build Solution` (phím tắt `Ctrl + Shift + B`) để khôi phục packages và biên dịch.
    * Nhấn `F5` hoặc nút `Start` để khởi chạy phần mềm.
@@ -214,26 +220,20 @@ HotelBookingManagement/
    ```
    *Script sẽ nạp danh mục loại phòng, các phòng mẫu, tài khoản quản trị và dữ liệu khách hàng thử nghiệm.*
 
-Nếu dùng cơ sở dữ liệu đã tạo từ phiên bản cũ, chạy [migration ghi chú trạng thái phòng](database/migrations/add_room_status_note.sql) trước khi mở ứng dụng.
+Nếu dùng cơ sở dữ liệu đã tạo từ phiên bản cũ, lần lượt chạy [migration thời gian nhận/trả phòng thực tế](database/migrations/add_actual_checkin_checkout.sql) và [migration ghi chú trạng thái phòng](database/migrations/add_room_status_note.sql) trước khi mở ứng dụng. Chỉ chạy schema và seed khi tạo dữ liệu mẫu mới.
 
 ---
 
 ## Configuration (Cấu hình)
 
-Chuỗi kết nối cơ sở dữ liệu được thiết lập trong tệp cấu hình của tầng Presentation (`App.config`). Dự án sử dụng xác thực **Windows Authentication**:
+Mở [DatabaseConnection.cs](src/HotelBookingManagement.Data/DatabaseConnection.cs) ở tầng Data và chỉnh thuộc tính `ConnectionString` phù hợp SQL Server trên máy. Ví dụ với Windows Authentication:
 
-```xml
-<?xml version="1.0" encoding="utf-8" ?>
-<configuration>
-  <connectionStrings>
-    <add name="HotelBookingDB"
-         connectionString="Server=localhost;Database=HotelBookingDB;Integrated Security=True;TrustServerCertificate=True;"
-         providerName="Microsoft.Data.SqlClient" />
-  </connectionStrings>
-</configuration>
+```csharp
+public static string ConnectionString { get; set; } =
+    @"Server=localhost;Database=HotelBookingDB;Integrated Security=True;TrustServerCertificate=True;";
 ```
 
-> **Lưu ý:** Nếu máy tính của bạn sử dụng SQL Server Instance có tên riêng (ví dụ `localhost\SQLEXPRESS`), hãy đổi `Server=localhost` thành `Server=localhost\SQLEXPRESS`.
+Nếu dùng instance có tên riêng, thay `localhost` bằng `localhost\SQLEXPRESS` hoặc tên instance tương ứng. Mã nguồn hiện tại mặc định dùng `localhost\SQL2025DEV`.
 
 ---
 
@@ -243,23 +243,31 @@ Hệ thống được nạp sẵn 2 tài khoản mẫu trong tệp `seed.sql` v�
 
 | Tài khoản | Tên đăng nhập | Mật khẩu | Quyền hạn (Role) | Mô tả phạm vi quyền |
 | :--- | :--- | :--- | :--- | :--- |
-| **Quản lý (Manager)** | `admin` | `Admin@123` | `Manager` | Toàn quyền: Xem Dashboard, doanh thu, quản lý danh mục phòng, giá và nhân viên. |
-| **Tiếp tân (Receptionist)** | `receptionist` | `Reception@123` | `Receptionist` | Nghiệp vụ thường nhật: Tiếp nhận khách, đặt phòng, check-in, check-out, lập hóa đơn. |
+| **Quản lý (Manager)** | `admin` | `Admin@123` | `Manager` | Các nghiệp vụ chung và quyền xem báo cáo doanh thu. |
+| **Tiếp tân (Receptionist)** | `receptionist` | `Reception@123` | `Receptionist` | Dashboard, khách hàng, phòng, đặt phòng, nhận/trả phòng, thanh toán và hóa đơn. |
 
 ---
 
 ## Screenshots (Ảnh chụp giao diện & Sơ đồ)
 
-### Sơ đồ kiến trúc & Thiết kế
-| Sơ đồ phân tầng (Architecture) | Sơ đồ cơ sở dữ liệu (ERD) |
-| :---: | :---: |
-| ![Architecture](docs/Architecture.png) | ![ERD](docs/ERD.png) |
+### Sơ đồ kiến trúc và thiết kế
 
-| Sơ đồ ca sử dụng (Use Case) |
-| :---: |
-| ![UseCase](docs/UseCase.png) |
+**Architecture** ([SVG](docs/Architecture.svg))
+
+![Architecture](docs/Architecture.png)
+
+**ERD** ([SVG](docs/ERD.svg))
+
+![ERD](docs/ERD.png)
+
+**Use Case** ([SVG](docs/UseCase.svg))
+
+![UseCase](docs/UseCase.png)
 
 ### Giao diện người dùng
+
+Ảnh chụp từ WinForms chạy với dữ liệu mẫu trong SQL Server.
+
 | Đăng nhập hệ thống (Login) | Bảng điều khiển (Dashboard) |
 | :---: | :---: |
 | ![Login Form](docs/UI/login.png) | ![Dashboard](docs/UI/dashboard.png) |
@@ -271,6 +279,23 @@ Hệ thống được nạp sẵn 2 tài khoản mẫu trong tệp `seed.sql` v�
 | Quản lý khách hàng (Customers) | Thanh toán & Hóa đơn (Payment) |
 | :---: | :---: |
 | ![Customer Management](docs/UI/customer_management.png) | ![Payment](docs/UI/payment_invoice.png) |
+
+| Nhận và trả phòng | Báo cáo doanh thu |
+| :---: | :---: |
+| ![Check-in/out](docs/UI/check_in_out.png) | ![Revenue report](docs/UI/revenue_report.png) |
+
+| Tạo đơn đặt nhiều phòng | Quản lý loại phòng |
+| :---: | :---: |
+| ![Create booking](docs/UI/create_booking.png) | ![Room types](docs/UI/room_types.png) |
+
+| Chi tiết nhận phòng | Chi tiết trả phòng |
+| :---: | :---: |
+| ![Check-in](docs/UI/check_in.png) | ![Check-out](docs/UI/check_out.png) |
+
+| Hóa đơn sau trả phòng |
+| :---: |
+| ![Invoice](docs/UI/invoice.png) |
+
 
 ---
 
@@ -317,7 +342,7 @@ Tuân theo chuẩn **Conventional Commits**:
 
 The application is engineered to streamline front desk operations, room inventory tracking, and payment processing, mitigating recurring issues in traditional management such as double-booking, status desynchronization, invoicing discrepancies, and revenue leakage.
 
-> **Current status:** The project is in planning and foundation setup. The features, diagrams, and UI screenshots below describe the v1.0 scope; they are complete only when corresponding source code, database scripts, and tests exist in the repository.
+> **Current status:** Version v1.0.3 implements the core hotel operations. The diagrams and screenshots below reflect the current source code; screenshots use sample data.
 
 ### Core Operational Lifecycle
 ```text
@@ -338,18 +363,20 @@ Room Cleaning
 Available
 ```
 
+Deposits and payments may be recorded before checkout. Checkout finalizes the room charge, surcharge and remaining balance.
+
 ---
 
 ## Features
 
 | Feature Module | Description |
 | :--- | :--- |
-| **Authentication & RBAC** | Secure user login, credential hashing, Role-Based Access Control (`Manager` / `Receptionist`), account activation toggle. |
+| **Authentication & RBAC** | Login with SHA-256 password hashing, active-account validation and manager-only revenue reports (`Manager` / `Receptionist`). |
 | **Customer Management** | Create and maintain guest profiles, fast lookup via National ID / Passport, Phone, or Name; historical booking logs. |
 | **Room & Inventory Control** | Categorize room types, maintain room directories, and track real-time statuses (`Available`, `Reserved`, `Occupied`, `Cleaning`, `Maintenance`). |
 | **Booking Engine** | Interactive reservation flow, room picker, automatic overlap prevention algorithms, multi-room booking capability. |
-| **Check-in & Check-out** | Streamlined guest arrival processing, instant status synchronization, late checkout fee calculation. |
-| **Billing & Invoicing** | Automated nightly rate aggregation, multi-payment support (Cash, Bank Transfer, Credit Card), printable invoice generation. |
+| **Check-in & Check-out** | Guest arrival and departure processing, actual check-in/out timestamps, nightly room charges and staff-entered surcharges. |
+| **Billing & Invoicing** | Deposits, multiple recorded payments, refunds for paid cancellations, cash/bank transfer/card methods, and printable invoices after checkout. |
 | **Analytics & Reporting** | Executive dashboard displaying occupancy metrics, real-time status breakdowns, and periodic revenue reports. |
 
 ---
@@ -357,7 +384,7 @@ Available
 ## Technology Stack
 
 * **Programming Language:** C#
-* **Framework Runtime:** .NET 10.0.12
+* **Framework Runtime:** .NET 10.0
 * **Graphical Interface:** Standard Windows Forms (WinForms)
 * **Data Access Layer:** Pure ADO.NET (`Microsoft.Data.SqlClient`)
 * **Relational Database:** Microsoft SQL Server 2022
@@ -367,7 +394,7 @@ Available
 
 ## Architecture
 
-The project strictly follows the **3-Tier / Layered Architecture** paradigm to isolate concerns and guarantee maintainability:
+The project follows a **3-Tier / Layered Architecture** to separate responsibilities and simplify maintenance:
 
 ```text
 ┌────────────────────────────────────────────────────────┐
@@ -393,6 +420,8 @@ The project strictly follows the **3-Tier / Layered Architecture** paradigm to i
 └────────────────────────────────────────────────────────┘
 ```
 
+> LoginForm, MainForm and ReportsControl instantiate repositories and inject them into the corresponding services.
+
 > **Shared Domain Layer:** `HotelBookingManagement.Models` houses POCO domain entities shared across all layers (`Customer`, `Room`, `RoomType`, `Booking`, `BookingDetail`, `Payment`, `User`).
 
 ---
@@ -403,10 +432,10 @@ The database consists of 7 normalized relational tables:
 1. `Users`: System operator accounts, hashed credentials, roles, and status flags.
 2. `Customers`: Guest identification, contact info, and registration logs.
 3. `RoomTypes`: Room classes (Standard, Superior, Deluxe, Suite), standard capacities, base nightly rates.
-4. `Rooms`: Physical room numbers, assigned types, and current state.
-5. `Bookings`: Master booking records with schedules and progress status.
+4. `Rooms`: Physical room numbers, assigned types, current state and status notes.
+5. `Bookings`: Master booking records with planned and actual stay timestamps and progress status.
 6. `BookingDetails`: Association mappings linking rooms to a specific reservation.
-7. `Payments`: Billing records, timestamps, amount paid, and payment methods.
+7. `Payments`: Payment transactions, timestamps, amounts, methods and statuses. A booking can have multiple transactions.
 
 ---
 
@@ -415,7 +444,7 @@ The database consists of 7 normalized relational tables:
 ```text
 HotelBookingManagement/
 │
-├── HotelBookingManagement.sln               # Primary solution file for Visual Studio
+├── HotelBookingManagement.slnx               # Primary solution file for Visual Studio
 │
 ├── src/                                     # Source code root
 │   │
@@ -427,12 +456,12 @@ HotelBookingManagement/
 │   │
 │   ├── HotelBookingManagement.Business/     # Business logic layer (BLL)
 │   │   ├── Services/                        # Business workflows & orchestrators
-│   │   ├── Validators/                      # Domain validation rules
+│   │   ├── UserSession.cs                   # Current login session
 │   │   └── Interfaces/                      # BLL abstraction contracts
 │   │
 │   ├── HotelBookingManagement.Data/         # Data access layer (DAL)
 │   │   ├── Repositories/                    # Pure ADO.NET CRUD repositories
-│   │   ├── Database/                        # DatabaseConnection & DbHelper
+│   │   ├── DatabaseConnection.cs             # Connection string and SqlConnection
 │   │   └── Interfaces/                      # DAL abstraction contracts
 │   │
 │   └── HotelBookingManagement.Models/       # Domain POCO Models
@@ -446,11 +475,13 @@ HotelBookingManagement/
 │
 ├── database/                                # Database scripts
 │   ├── schema.sql                           # DDL schema definition script
-│   └── seed.sql                             # DML test fixture and seed dataset
+│   ├── seed.sql                             # DML test fixture and seed dataset
+│   └── migrations/                          # Existing database upgrades
 │
 ├── docs/                                    # Documentation and diagrams
 │   ├── Architecture.png                     # System architecture diagram
 │   ├── ERD.png                              # Entity-Relationship diagram
+│   ├── *.svg                                # Editable diagram sources
 │   ├── UseCase.png                          # Use case overview diagram
 │   ├── UI/                                  # UI screenshot captures
 │   └── Report/                              # Course reports and presentation slides
@@ -467,7 +498,7 @@ HotelBookingManagement/
 Ensure your workstation meets the following prerequisites before building:
 * **Operating System:** Windows 10 (64-bit) / Windows 11.
 * **IDE:** Microsoft Visual Studio 2026 with *.NET Desktop Development* workload.
-* **SDK:** .NET 10.0.12 SDK or newer.
+* **SDK:** .NET 10.0 SDK or newer.
 * **Database Server:** Microsoft SQL Server 2022 (Developer / Express / Enterprise) with SSMS.
 
 ---
@@ -482,10 +513,10 @@ Ensure your workstation meets the following prerequisites before building:
 
 2. **Execute Database Scripts:** Refer to [Database Setup](#database-setup).
 
-3. **Configure Connection String:** Modify configuration as outlined in [Configuration](#configuration).
+3. **Configure Connection String:** Update the connection string as outlined in [Configuration](#configuration).
 
 4. **Build and Run:**
-   * Open `HotelBookingManagement.sln` in Visual Studio 2026.
+   * Open `HotelBookingManagement.slnx` in Visual Studio 2026.
    * Restore NuGet packages and select `Debug | Any CPU`.
    * Press `Ctrl + Shift + B` to build the solution.
    * Press `F5` to execute the application.
@@ -506,26 +537,20 @@ Ensure your workstation meets the following prerequisites before building:
    ```
    *This populates initial room classifications, demo rooms, operator accounts, and sample guests.*
 
-For an existing database, run the [room status note migration](database/migrations/add_room_status_note.sql) before opening the application.
+For an existing database, run the [actual check-in/out migration](database/migrations/add_actual_checkin_checkout.sql) and [room status note migration](database/migrations/add_room_status_note.sql) before opening the application. Run schema and seed only when provisioning a new sample database.
 
 ---
 
 ## Configuration
 
-Update the connection string inside `App.config` within the Presentation project. The default setup targets **Windows Authentication**:
+Open [DatabaseConnection.cs](src/HotelBookingManagement.Data/DatabaseConnection.cs) in the Data project and update the `ConnectionString` property for your local SQL Server. Example using Windows Authentication:
 
-```xml
-<?xml version="1.0" encoding="utf-8" ?>
-<configuration>
-  <connectionStrings>
-    <add name="HotelBookingDB"
-         connectionString="Server=localhost;Database=HotelBookingDB;Integrated Security=True;TrustServerCertificate=True;"
-         providerName="Microsoft.Data.SqlClient" />
-  </connectionStrings>
-</configuration>
+```csharp
+public static string ConnectionString { get; set; } =
+    @"Server=localhost;Database=HotelBookingDB;Integrated Security=True;TrustServerCertificate=True;";
 ```
 
-> **Note:** If your SQL Server instance is named (e.g., `localhost\SQLEXPRESS`), update `Server=localhost` to match your local instance name.
+For a named instance, replace `localhost` with `localhost\SQLEXPRESS` or your instance name. The current source defaults to `localhost\SQL2025DEV`.
 
 ---
 
@@ -535,23 +560,31 @@ The seed data provisions two default testing accounts:
 
 | Account Type | Username | Password | Role | Privileges |
 | :--- | :--- | :--- | :--- | :--- |
-| **Manager (Admin)** | `admin` | `Admin@123` | `Manager` | Full control: Dashboards, room & rate configurations, staff management. |
-| **Receptionist** | `receptionist` | `Reception@123` | `Receptionist` | Operational access: Room checks, reservations, check-in/out, and invoicing. |
+| **Manager (Admin)** | `admin` | `Admin@123` | `Manager` | Shared hotel operations plus revenue reporting. |
+| **Receptionist** | `receptionist` | `Reception@123` | `Receptionist` | Dashboard, customers, rooms, bookings, check-in/out, payments and invoices. |
 
 ---
 
 ## Screenshots
 
 ### Technical Diagrams
-| Architecture Diagram | Entity-Relationship Diagram (ERD) |
-| :---: | :---: |
-| ![Architecture](docs/Architecture.png) | ![ERD](docs/ERD.png) |
 
-| Use Case Diagram |
-| :---: |
-| ![UseCase](docs/UseCase.png) |
+**Architecture** ([SVG](docs/Architecture.svg))
+
+![Architecture](docs/Architecture.png)
+
+**ERD** ([SVG](docs/ERD.svg))
+
+![ERD](docs/ERD.png)
+
+**Use Case** ([SVG](docs/UseCase.svg))
+
+![UseCase](docs/UseCase.png)
 
 ### User Interface Views
+
+Actual WinForms screenshots using sample SQL Server data.
+
 | Authentication (Login) | Management Dashboard |
 | :---: | :---: |
 | ![Login Form](docs/UI/login.png) | ![Dashboard](docs/UI/dashboard.png) |
@@ -563,6 +596,23 @@ The seed data provisions two default testing accounts:
 | Guest Directory | Invoicing & Checkout |
 | :---: | :---: |
 | ![Customer Management](docs/UI/customer_management.png) | ![Payment](docs/UI/payment_invoice.png) |
+
+| Check-in/out | Revenue reporting |
+| :---: | :---: |
+| ![Check-in/out](docs/UI/check_in_out.png) | ![Revenue report](docs/UI/revenue_report.png) |
+
+| Create multi-room booking | Room types |
+| :---: | :---: |
+| ![Create booking](docs/UI/create_booking.png) | ![Room types](docs/UI/room_types.png) |
+
+| Check-in details | Check-out details |
+| :---: | :---: |
+| ![Check-in](docs/UI/check_in.png) | ![Check-out](docs/UI/check_out.png) |
+
+| Invoice after checkout |
+| :---: |
+| ![Invoice](docs/UI/invoice.png) |
+
 
 ---
 
