@@ -40,12 +40,6 @@ namespace HotelBookingManagement.Forms
 			// Gọi tầng BLL để xác thực tài khoản và băm mật khẩu
 			if (_authService.Login(username, password, out string errorMessage))
 			{
-				// Đăng nhập thành công -> Thông báo chào mừng
-				AppNotification.ShowSuccess(
-					this,
-					$"Đăng nhập thành công!\nXin chào: {UserSession.CurrentUser?.FullName}\nVai trò: {UserSession.CurrentUser?.Role}",
-					"Hệ thống quản lý khách sạn");
-
 				// Đánh dấu kết quả OK và đóng Login Form để chuyển sang form chính
 				this.DialogResult = DialogResult.OK;
 				this.Close();
