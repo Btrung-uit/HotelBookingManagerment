@@ -25,7 +25,7 @@
 
 Hệ thống được thiết kế nhằm chuẩn hóa quy trình tiếp đón và quản lý khách sạn, hạn chế các sai sót thường gặp trong quản lý thủ công như trùng lặp lịch phòng, nhầm lẫn trạng thái buồng phòng, sai sót tính toán chi phí hoặc thất thoát doanh thu.
 
-> **Trạng thái hiện tại:** Phiên bản v1.0.3 đã triển khai các nghiệp vụ chính. Các sơ đồ và ảnh giao diện bên dưới được cập nhật theo mã nguồn hiện tại; ảnh chụp sử dụng dữ liệu mẫu.
+> **Trạng thái hiện tại:** Phiên bản v1.0.4 đã triển khai các nghiệp vụ chính và cập nhật tài liệu nộp đồ án. Các sơ đồ phản ánh thiết kế hệ thống, ảnh giao diện sử dụng dữ liệu mẫu. [Tải bản v1.0.4](https://github.com/Btrung-uit/HotelBookingManagerment/releases/tag/v1.0.4).
 
 ### Chu trình nghiệp vụ chính (Core Operational Flow)
 ```text
@@ -344,7 +344,7 @@ Tuân theo chuẩn **Conventional Commits**:
 
 The application is engineered to streamline front desk operations, room inventory tracking, and payment processing, mitigating recurring issues in traditional management such as double-booking, status desynchronization, invoicing discrepancies, and revenue leakage.
 
-> **Current status:** Version v1.0.3 implements the core hotel operations. The diagrams and screenshots below reflect the current source code; screenshots use sample data.
+> **Current status:** Version v1.0.4 implements the core hotel operations and updates submission documentation. The diagrams reflect the system design, and screenshots use sample data. [Download v1.0.4](https://github.com/Btrung-uit/HotelBookingManagerment/releases/tag/v1.0.4).
 
 ### Core Operational Lifecycle
 ```text
