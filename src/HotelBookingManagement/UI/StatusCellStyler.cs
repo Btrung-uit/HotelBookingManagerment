@@ -31,6 +31,11 @@ internal static class StatusCellStyler
             "COMPLETED" => ("Đã thu", Green),
             "REFUNDED" => ("Đã hoàn tiền", Purple),
             "PENDING" => ("Chờ xử lý", Amber),
+            "UNPAID" => ("Chưa thanh toán", Amber),
+            "PARTIALLY_PAID" => ("Thanh toán một phần", Blue),
+            "PAID" => ("Đã thanh toán", Green),
+            "OVERPAID" => ("Thu dư", Red),
+            "CLOSED_UNPAID" => ("Chưa thu tiền", Neutral),
             _ => (status, Neutral)
         };
         Apply(style, palette);

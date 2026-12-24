@@ -108,7 +108,10 @@ public partial class BookingsControl : UserControl
         _summary.Text = _grid.RowCount == 0 ? "Không có đơn đặt phòng phù hợp."
             : booking == null ? $"{_grid.RowCount} đơn đặt phòng"
             : $"Đơn #{booking.BookingId}  ·  {BookingStatusText.Format(booking.Status)}  ·  Tạo lúc {booking.BookingDate:dd/MM/yyyy HH:mm}\n"
-                + $"Điện thoại {booking.Customer?.Phone ?? "—"}   ·   Đã thu {PaymentService.Paid(booking):N2} ₫";
+                + $"Điện thoại {booking.Customer?.Phone ?? "—"}   ·   "
+                + (booking.Status == "CANCELLED"
+                    ? $"Đã hoàn {PaymentService.Refunded(booking):N2} ₫"
+                    : $"Đã thu {PaymentService.Paid(booking):N2} ₫");
     }
 
     private void CancelSelected(object? sender, EventArgs e)
@@ -116,21 +119,44 @@ public partial class BookingsControl : UserControl
         if (SelectedBooking is not { } booking || !_cancel.Enabled)
             return;
 
+        try
+        {
+            booking = new PaymentService().Find(booking.BookingId);
+        }
+        catch (Exception ex)
+        {
+            AppNotification.ShowWarning(this, ex.Message, "Không thể tải thông tin đơn");
+            Reload();
+            return;
+        }
+
+        if (booking.Status is not ("PENDING" or "CONFIRMED"))
+        {
+            AppNotification.ShowWarning(this, "Đơn không còn đủ điều kiện hủy.");
+            Reload();
+            return;
+        }
+
         decimal refund = PaymentService.Paid(booking);
-        string prompt = $"Hủy đơn #{booking.BookingId} của {booking.Customer?.FullName}? Các phòng đủ điều kiện sẽ được giải phóng.";
+        string prompt = $"Hủy đơn #{booking.BookingId} của {booking.Customer?.FullName}?"
+            + $"\n\nTổng tiền đơn: {booking.TotalAmount:N2} ₫"
+            + $"\nĐã thu: {refund:N2} ₫\nCần hoàn: {refund:N2} ₫"
+            + "\n\nCác phòng đủ điều kiện sẽ được giải phóng.";
         if (refund > 0)
         {
             var payments = booking.Payments.Where(p => p.Status == "COMPLETED" && p.Amount > 0)
                 .Select(p => $"• #{p.PaymentId}  ·  {FrmInvoice.MethodName(p.PaymentMethod)}  ·  {p.Amount:N2} ₫");
-            prompt += $"\n\nĐã thu {refund:N2} ₫.\n{string.Join("\n", payments)}"
+            prompt += $"\n\nGiao dịch cần hoàn:\n{string.Join("\n", payments)}"
                 + "\n\nChỉ xác nhận sau khi đã hoàn đủ tiền cho khách. Thao tác sẽ ghi nhận hoàn tiền và hủy đơn trong hệ thống.";
         }
+        else
+            prompt += "\nĐơn chưa thu tiền, không phát sinh hoàn tiền.";
 
         if (!AppNotification.ConfirmDanger(this, prompt, refund > 0 ? "Xác nhận đã hoàn tiền và hủy đơn" : "Xác nhận hủy đơn"))
             return;
 
         if (_bookingService.CancelBooking(booking.BookingId, out string error, refund))
-            AppNotification.ShowSuccess(this, $"Đã hủy đơn #{booking.BookingId}.");
+            AppNotification.ShowSuccess(this, $"Đã hủy đơn #{booking.BookingId}. Đã hoàn {refund:N2} ₫.");
         else
             AppNotification.ShowWarning(this, error, "Không thể hủy đơn");
 

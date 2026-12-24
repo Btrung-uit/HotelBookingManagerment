@@ -45,6 +45,10 @@
             cmbLoaiPhong = new ComboBox();
             dtpCheckIn = new DateTimePicker();
             dgvDanhSachPhong = new DataGridView();
+            lblPhongDaChon = new Label();
+            lstPhongDaChon = new ListBox();
+            btnBoPhong = new Button();
+            lblChonPhong = new Label();
             btnTaoBooking = new Button();
             btnHuy = new Button();
             lblUocTinhGia = new Label();
@@ -200,16 +204,32 @@
             // 
             dgvDanhSachPhong.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvDanhSachPhong.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgvDanhSachPhong.Location = new Point(22, 246);
+            dgvDanhSachPhong.Location = new Point(22, 268);
             dgvDanhSachPhong.Name = "dgvDanhSachPhong";
-            dgvDanhSachPhong.Size = new Size(756, 174);
+            dgvDanhSachPhong.Size = new Size(504, 238);
             dgvDanhSachPhong.TabIndex = 2;
-            dgvDanhSachPhong.CellContentClick += dgvDanhSachPhong_CellContentClick;
+            dgvDanhSachPhong.CellClick += dgvDanhSachPhong_CellClick;
+            lblChonPhong.Location = new Point(22, 242);
+            lblChonPhong.Size = new Size(504, 22);
+            lblChonPhong.Text = "Phòng trống — tích ô Chọn để thêm phòng";
+            lblPhongDaChon.Location = new Point(540, 242);
+            lblPhongDaChon.Size = new Size(238, 22);
+            lblPhongDaChon.Text = "Phòng đã chọn (0)";
+            lstPhongDaChon.Location = new Point(540, 268);
+            lstPhongDaChon.Size = new Size(238, 202);
+            lstPhongDaChon.HorizontalScrollbar = true;
+            lstPhongDaChon.AccessibleName = "Danh sách phòng đã chọn";
+            lstPhongDaChon.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            btnBoPhong.Location = new Point(650, 476);
+            btnBoPhong.Size = new Size(128, 30);
+            btnBoPhong.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnBoPhong.Text = "Bỏ phòng";
+            btnBoPhong.Enabled = false;
             // 
             // btnTaoBooking
             // 
             btnTaoBooking.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnTaoBooking.Location = new Point(650, 434);
+            btnTaoBooking.Location = new Point(650, 520);
             btnTaoBooking.Name = "btnTaoBooking";
             btnTaoBooking.Size = new Size(128, 30);
             btnTaoBooking.TabIndex = 4;
@@ -220,7 +240,7 @@
             // btnHuy
             // 
             btnHuy.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnHuy.Location = new Point(544, 434);
+            btnHuy.Location = new Point(544, 520);
             btnHuy.Name = "btnHuy";
             btnHuy.Size = new Size(94, 30);
             btnHuy.TabIndex = 5;
@@ -232,7 +252,7 @@
             // 
             lblUocTinhGia.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblUocTinhGia.AutoEllipsis = true;
-            lblUocTinhGia.Location = new Point(22, 434);
+            lblUocTinhGia.Location = new Point(22, 520);
             lblUocTinhGia.Name = "lblUocTinhGia";
             lblUocTinhGia.Size = new Size(510, 30);
             lblUocTinhGia.TextAlign = ContentAlignment.MiddleLeft;
@@ -243,12 +263,16 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 480);
-            MinimumSize = new Size(816, 500);
+            ClientSize = new Size(800, 566);
+            MinimumSize = new Size(816, 590);
             Controls.Add(lblUocTinhGia);
             Controls.Add(btnHuy);
             Controls.Add(btnTaoBooking);
             Controls.Add(dgvDanhSachPhong);
+            Controls.Add(lblChonPhong);
+            Controls.Add(lblPhongDaChon);
+            Controls.Add(lstPhongDaChon);
+            Controls.Add(btnBoPhong);
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -280,6 +304,10 @@
         private ComboBox cmbLoaiPhong;
         private DateTimePicker dtpCheckIn;
         private DataGridView dgvDanhSachPhong;
+        private Label lblChonPhong;
+        private Label lblPhongDaChon;
+        private ListBox lstPhongDaChon;
+        private Button btnBoPhong;
         private Button btnTaoBooking;
         private Button btnHuy;
         private DateTimePicker dtpCheckOut;

@@ -17,6 +17,8 @@ namespace HotelBookingManagement.Forms
         private int _currentCustomerId = -1;
         private Customer? _currentCustomer;
         private bool _isRoomListFresh = false;
+        private List<Room> _availableRooms = new();
+        private readonly HashSet<int> _selectedRoomIds = new();
 
         public FrmBooking()
         {
@@ -46,15 +48,37 @@ namespace HotelBookingManagement.Forms
             txtSDT.TextChanged += CustomerInput_TextChanged;
             txtCCCD.TextChanged += CustomerInput_TextChanged;
 
-            // Bấm vào bất kỳ ô nào trên lưới cũng chọn cả dòng phòng
-            DataGridViewStyler.ApplyStandardStyle(dgvDanhSachPhong, allowMultiSelect: true);
-
-            // [TASK BOOK08] Tự động tính ước tính giá khi chọn hoặc bỏ chọn phòng
-            dgvDanhSachPhong.SelectionChanged += (s, args) => UpdateEstimatedCost();
+            // Chọn nhiều phòng qua checkbox, độc lập với bộ lọc.
+            DataGridViewStyler.ApplyStandardStyle(dgvDanhSachPhong);
+            dgvDanhSachPhong.Columns.Add(new DataGridViewCheckBoxColumn
+            {
+                Name = "Selected", HeaderText = "Chọn", Width = 64,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+                DefaultCellStyle = new DataGridViewCellStyle { Padding = new Padding(0) }
+            });
+            dgvDanhSachPhong.KeyDown += (_, args) =>
+            {
+                if (args.KeyCode == Keys.Space && dgvDanhSachPhong.CurrentRow != null)
+                {
+                    ToggleRoom(dgvDanhSachPhong.CurrentRow);
+                    args.SuppressKeyPress = true;
+                }
+            };
+            AppButtonStyler.Apply(btnBoPhong, AppButtonVariant.Secondary);
+            btnBoPhong.Click += (_, _) =>
+            {
+                if (lstPhongDaChon.SelectedItem is SelectedRoomItem item)
+                {
+                    _selectedRoomIds.Remove(item.RoomId);
+                    ApplyRoomFilter();
+                }
+            };
+            lstPhongDaChon.SelectedIndexChanged += (_, _) =>
+                btnBoPhong.Enabled = lstPhongDaChon.SelectedIndex >= 0;
 
             // Nạp danh sách loại phòng vào ComboBox lọc
             LoadRoomTypesComboBox();
-            cmbLoaiPhong.SelectedIndexChanged += (s, args) => ClearRoomSelectionForNewDates();
+            cmbLoaiPhong.SelectedIndexChanged += (_, _) => ApplyRoomFilter();
 
             // Tải luôn danh sách phòng trống cho ngày mặc định
             LoadAvailableRooms();
@@ -125,12 +149,10 @@ namespace HotelBookingManagement.Forms
         private void ClearRoomSelectionForNewDates()
         {
             _isRoomListFresh = false;
-            dgvDanhSachPhong.ClearSelection();
+            _selectedRoomIds.Clear();
+            _availableRooms.Clear();
             dgvDanhSachPhong.DataSource = null;
-            if (lblUocTinhGia != null)
-            {
-                lblUocTinhGia.Text = "Ước tính giá: 0 VNĐ";
-            }
+            UpdateEstimatedCost();
         }
 
         // ==========================================
@@ -196,46 +218,67 @@ namespace HotelBookingManagement.Forms
                 DateTime checkIn = dtpCheckIn.Value.Date;
                 DateTime checkOut = dtpCheckOut.Value.Date;
 
-                int? selectedRoomTypeId = null;
-                if (cmbLoaiPhong.SelectedValue is int typeId && typeId > 0)
-                {
-                    selectedRoomTypeId = typeId;
-                }
-
-                var availableRooms = _roomService.GetAvailableRoomsByDateRange(checkIn, checkOut, selectedRoomTypeId).ToList();
-
-                var displayList = availableRooms.Select(r => new
-                {
-                    RoomId = r.RoomId,
-                    RoomNumber = r.RoomNumber,
-                    TypeName = r.RoomType?.Name ?? "N/A",
-                    PricePerNight = r.RoomType?.PricePerNight ?? 0,
-                    Floor = r.Floor
-                }).ToList();
-
-                dgvDanhSachPhong.DataSource = displayList;
-                dgvDanhSachPhong.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
-                // Đổi tên và định dạng các cột
-                if (dgvDanhSachPhong.Columns["RoomId"] != null) dgvDanhSachPhong.Columns["RoomId"]!.Visible = false;
-                if (dgvDanhSachPhong.Columns["RoomNumber"] != null) dgvDanhSachPhong.Columns["RoomNumber"]!.HeaderText = "Số phòng";
-                if (dgvDanhSachPhong.Columns["TypeName"] != null) dgvDanhSachPhong.Columns["TypeName"]!.HeaderText = "Loại phòng";
-                if (dgvDanhSachPhong.Columns["PricePerNight"] != null)
-                {
-                    dgvDanhSachPhong.Columns["PricePerNight"]!.HeaderText = "Giá mỗi đêm (₫)";
-                    dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Format = "N0";
-                    dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                }
-                if (dgvDanhSachPhong.Columns["Floor"] != null) dgvDanhSachPhong.Columns["Floor"]!.HeaderText = "Tầng";
-                dgvDanhSachPhong.CurrentCell = null;
+                _availableRooms = _roomService.GetAvailableRoomsByDateRange(checkIn, checkOut).ToList();
+                var availableIds = _availableRooms.Select(room => room.RoomId).ToHashSet();
+                int removed = _selectedRoomIds.RemoveWhere(id => !availableIds.Contains(id));
                 _isRoomListFresh = true;
-                UpdateEstimatedCost();
+                ApplyRoomFilter();
+                if (removed > 0)
+                    AppNotification.ShowWarning(this, $"{removed} phòng đã chọn không còn trống và đã được bỏ khỏi danh sách.");
             }
             catch (Exception ex)
             {
                 ClearRoomSelectionForNewDates();
                 MessageBox.Show("Không thể tải danh sách phòng trống: " + ex.Message, "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void ApplyRoomFilter()
+        {
+            if (!_isRoomListFresh)
+                return;
+
+            int typeId = cmbLoaiPhong.SelectedValue is int id ? id : 0;
+            var displayList = _availableRooms.Where(room => typeId == 0 || room.RoomTypeId == typeId).Select(r => new
+            {
+                RoomId = r.RoomId,
+                RoomNumber = r.RoomNumber,
+                TypeName = r.RoomType?.Name ?? "N/A",
+                PricePerNight = r.RoomType?.PricePerNight ?? 0,
+                Floor = r.Floor
+            }).ToList();
+
+            dgvDanhSachPhong.DataSource = displayList;
+            dgvDanhSachPhong.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            // Đổi tên và định dạng các cột
+            if (dgvDanhSachPhong.Columns["RoomId"] != null) dgvDanhSachPhong.Columns["RoomId"]!.Visible = false;
+            if (dgvDanhSachPhong.Columns["RoomNumber"] is { } numberColumn)
+            {
+                numberColumn.HeaderText = "Số phòng";
+                numberColumn.FillWeight = 80;
+            }
+            if (dgvDanhSachPhong.Columns["TypeName"] is { } typeColumn)
+            {
+                typeColumn.HeaderText = "Loại phòng";
+                typeColumn.FillWeight = 150;
+            }
+            if (dgvDanhSachPhong.Columns["PricePerNight"] != null)
+            {
+                dgvDanhSachPhong.Columns["PricePerNight"]!.HeaderText = "Giá mỗi đêm (₫)";
+                dgvDanhSachPhong.Columns["PricePerNight"]!.FillWeight = 120;
+                dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Format = "N0";
+                dgvDanhSachPhong.Columns["PricePerNight"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            if (dgvDanhSachPhong.Columns["Floor"] is { } floorColumn)
+            {
+                floorColumn.HeaderText = "Tầng";
+                floorColumn.FillWeight = 50;
+            }
+            foreach (DataGridViewRow row in dgvDanhSachPhong.Rows)
+                row.Cells["Selected"].Value = _selectedRoomIds.Contains(Convert.ToInt32(row.Cells["RoomId"].Value));
+            dgvDanhSachPhong.CurrentCell = null;
+            UpdateEstimatedCost();
         }
 
         private void btnKiemTraPhong_Click(object sender, EventArgs e)
@@ -267,7 +310,7 @@ namespace HotelBookingManagement.Forms
                     return;
                 }
                 // 1. Kiểm tra chọn phòng trên DataGridView
-                if (dgvDanhSachPhong.SelectedRows.Count == 0)
+                if (_selectedRoomIds.Count == 0)
                 {
                    
                     MessageBox.Show("Vui lòng chọn ít nhất một phòng từ danh sách!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -341,18 +384,9 @@ namespace HotelBookingManagement.Forms
                 }
 
                 // 3. Gom danh sách các phòng được chọn và tính tạm tổng giá phòng 1 đêm
-                List<int> selectedRoomIds = new List<int>();
-                decimal pricePerNight = 0;
-
-                foreach (DataGridViewRow row in dgvDanhSachPhong.SelectedRows)
-                {
-                    if (row.Cells["RoomId"].Value == null) continue;
-                    int roomId = Convert.ToInt32(row.Cells["RoomId"].Value);
-                    selectedRoomIds.Add(roomId);
-
-                    decimal price = Convert.ToDecimal(row.Cells["PricePerNight"].Value);
-                    pricePerNight += price;
-                }
+                List<int> selectedRoomIds = _selectedRoomIds.ToList();
+                decimal pricePerNight = _availableRooms.Where(room => _selectedRoomIds.Contains(room.RoomId))
+                    .Sum(room => room.RoomType?.PricePerNight ?? 0m);
 
                 // 4. Tính số đêm và Tổng tiền dự kiến
                 DateTime checkIn = dtpCheckIn.Value.Date;
@@ -389,6 +423,7 @@ namespace HotelBookingManagement.Forms
                     txtCCCD.Clear();
                     txtSDT.Clear();
 
+                    _selectedRoomIds.Clear();
                     LoadAvailableRooms();
                 }
                 else
@@ -409,56 +444,44 @@ namespace HotelBookingManagement.Forms
             this.Close();
         }
 
-        private void dgvDanhSachPhong_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvDanhSachPhong_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && dgvDanhSachPhong.Columns[e.ColumnIndex].Name == "Selected")
+                ToggleRoom(dgvDanhSachPhong.Rows[e.RowIndex]);
+        }
+
+        private void ToggleRoom(DataGridViewRow row)
+        {
+            if (!_isRoomListFresh || row.Cells["RoomId"].Value == null)
+                return;
+            int roomId = Convert.ToInt32(row.Cells["RoomId"].Value);
+            if (!_selectedRoomIds.Add(roomId))
+                _selectedRoomIds.Remove(roomId);
+            row.Cells["Selected"].Value = _selectedRoomIds.Contains(roomId);
+            UpdateEstimatedCost();
+        }
+
+        private sealed record SelectedRoomItem(int RoomId, string Label)
+        {
+            public override string ToString() => Label;
         }
         // ==========================================
         // TASK BOOK08: ƯỚC TÍNH GIÁ BOOKING
         // ==========================================
         private void UpdateEstimatedCost()
         {
-            if (lblUocTinhGia == null)
-                return;
+            var selectedRooms = _availableRooms.Where(room => _selectedRoomIds.Contains(room.RoomId)).ToList();
+            lstPhongDaChon.Items.Clear();
+            foreach (var room in selectedRooms)
+                lstPhongDaChon.Items.Add(new SelectedRoomItem(room.RoomId, $"{room.RoomNumber} • {room.RoomType?.Name}"));
 
-            DateTime checkIn = dtpCheckIn.Value.Date;
-            DateTime checkOut = dtpCheckOut.Value.Date;
-
-            if (!_isRoomListFresh || checkOut <= checkIn || dgvDanhSachPhong.SelectedRows.Count == 0)
-            {
-                lblUocTinhGia.Text = "Ước tính giá: 0 VNĐ";
-                return;
-            }
-
-            var countedRoomIds = new HashSet<int>();
-            decimal totalPricePerNight = 0m;
-
-            foreach (DataGridViewRow row in dgvDanhSachPhong.SelectedRows)
-            {
-                if (row.Cells["RoomId"]?.Value == null || row.Cells["RoomId"].Value == DBNull.Value)
-                    continue;
-
-                int roomId = Convert.ToInt32(row.Cells["RoomId"].Value);
-                if (!countedRoomIds.Add(roomId))
-                    continue;
-
-                object? rawPrice = row.Cells["PricePerNight"]?.Value;
-                if (rawPrice != null && rawPrice != DBNull.Value)
-                {
-                    decimal pricePerNight = rawPrice is decimal d ? d : Convert.ToDecimal(rawPrice);
-                    totalPricePerNight += pricePerNight;
-                }
-            }
-
-            if (countedRoomIds.Count == 0)
-            {
-                lblUocTinhGia.Text = "Ước tính giá: 0 VNĐ";
-                return;
-            }
-
-            int nights = Math.Max(1, (checkOut - checkIn).Days);
-            decimal estimatedCost = totalPricePerNight * nights;
-
-            lblUocTinhGia.Text = $"Ước tính giá ({countedRoomIds.Count} phòng × {nights} đêm): {estimatedCost:N0} VNĐ";
+            lblPhongDaChon.Text = $"Phòng đã chọn ({selectedRooms.Count})";
+            btnBoPhong.Enabled = false;
+            int nights = (dtpCheckOut.Value.Date - dtpCheckIn.Value.Date).Days;
+            decimal totalPricePerNight = selectedRooms.Sum(room => room.RoomType?.PricePerNight ?? 0m);
+            lblUocTinhGia.Text = selectedRooms.Count == 0
+                ? "Ước tính giá: 0 VNĐ"
+                : $"Ước tính giá ({selectedRooms.Count} phòng × {nights} đêm): {totalPricePerNight * nights:N0} VNĐ";
         }
 
     }

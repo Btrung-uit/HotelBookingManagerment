@@ -9,7 +9,12 @@ public class PaymentsControl : UserControl
 {
     private readonly PaymentService _service = new();
     private readonly TextBox _id = new() { Width = 120, PlaceholderText = "Mã đơn", AccessibleName = "Mã đơn đặt phòng" };
-    private readonly Label _summary = new() { AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(12, 6, 8, 8) };
+    private readonly Label _summary = new()
+    {
+        AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(12, 4, 12, 4),
+        Padding = new Padding(14, 12, 14, 12), TextAlign = ContentAlignment.MiddleLeft
+    };
+    private readonly Font _selectedSummaryFont = new("Segoe UI", 10F, FontStyle.Bold);
     private readonly NumericUpDown _amount = new()
     {
         ThousandsSeparator = true, DecimalPlaces = 2, Maximum = 9999999999999999.99m, Width = 175
@@ -20,6 +25,8 @@ public class PaymentsControl : UserControl
     private readonly Button _invoice = ActionButton("Xem hóa đơn");
     private readonly DateTimePicker _from = DateFilter();
     private readonly DateTimePicker _to = DateFilter();
+    private bool _showAllTransactions;
+    private readonly Control _historyToolbar;
     private readonly DataGridView _grid = new()
     {
         Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, RowHeadersVisible = false,
@@ -37,7 +44,8 @@ public class PaymentsControl : UserControl
         _method.Items.AddRange(["Tiền mặt", "Chuyển khoản", "Thẻ"]);
         _method.SelectedIndex = 0;
         var search = ActionButton("Tra cứu");
-        var all = ActionButton("Tất cả");
+        var all = ActionButton("Tất cả đơn");
+        var history = ActionButton("Lịch sử giao dịch");
         var filter = ActionButton("Lọc lịch sử");
         var layout = new TableLayoutPanel
         {
@@ -50,12 +58,14 @@ public class PaymentsControl : UserControl
         DataGridViewStyler.ApplyStandardStyle(_grid);
         AppButtonStyler.Apply(_collect, AppButtonVariant.Primary);
         AppButtonStyler.Apply(AppButtonVariant.Success, _confirm);
-        AppButtonStyler.Apply(AppButtonVariant.Secondary, search, all, filter, _invoice);
-        layout.Controls.Add(AppToolbar.Create(_id, search, all, _confirm, _invoice));
-        layout.Controls.Add(_summary);
-        layout.Controls.Add(AppToolbar.Create(Caption("Số tiền (₫)"), _amount, _method, _collect));
-        layout.Controls.Add(AppToolbar.Create(Caption("Từ"), _from, Caption("Đến"), _to, filter));
-        layout.Controls.Add(_grid);
+        AppButtonStyler.Apply(AppButtonVariant.Secondary, search, all, history, filter, _invoice);
+        layout.Controls.Add(AppToolbar.Create(_id, search, all, history, _confirm, _invoice), 0, 0);
+        layout.Controls.Add(_summary, 0, 1);
+        layout.Controls.Add(AppToolbar.Create(Caption("Số tiền (₫)"), _amount, _method, _collect), 0, 2);
+        _historyToolbar = AppToolbar.Create(Caption("Từ"), _from, Caption("Đến"), _to, filter);
+        layout.Controls.Add(_historyToolbar, 0, 3);
+        // Giữ bảng ở hàng Percent để lấp đầy phần còn lại khi ẩn bộ lọc lịch sử.
+        layout.Controls.Add(_grid, 0, 4);
         Controls.Add(layout);
         AppFormStyler.ApplyControlDefaults(this);
 
@@ -63,6 +73,14 @@ public class PaymentsControl : UserControl
         filter.Click += (_, _) => Reload();
         all.Click += (_, _) =>
         {
+            _showAllTransactions = false;
+            _id.Clear();
+            _from.Checked = _to.Checked = false;
+            Reload();
+        };
+        history.Click += (_, _) =>
+        {
+            _showAllTransactions = true;
             _id.Clear();
             _from.Checked = _to.Checked = false;
             Reload();
@@ -87,7 +105,7 @@ public class PaymentsControl : UserControl
         };
         _grid.CellFormatting += (_, args) =>
         {
-            if (args.RowIndex < 0 || _grid.Columns[args.ColumnIndex].DataPropertyName != "TrạngThái" ||
+            if (args.RowIndex < 0 || args.ColumnIndex < 0 || _grid.Columns[args.ColumnIndex].DataPropertyName != "TrạngThái" ||
                 args.Value is not string status)
                 return;
 
@@ -138,15 +156,27 @@ public class PaymentsControl : UserControl
         _booking = null;
         _amount.Value = 0;
         _collect.Enabled = _invoice.Enabled = _amount.Enabled = _method.Enabled = false;
-        _summary.Text = "Nhập mã đơn hoặc nhấp đúp vào một giao dịch để xem chi tiết.";
+        _summary.Text = "Nhập mã đơn hoặc nhấp đúp vào một dòng để xem chi tiết thanh toán.";
+        _summary.BackColor = AppFormStyler.BackgroundColor;
+        _summary.ForeColor = AppFormStyler.TextSecondaryColor;
+        _summary.Font = Font;
     }
 
     public void Reload()
     {
         ClearSelection();
         _grid.DataSource = null;
+        _grid.Columns.Clear();
         try
         {
+            bool showHistory = _showAllTransactions || !string.IsNullOrWhiteSpace(_id.Text);
+            _historyToolbar.Visible = showHistory;
+            if (!showHistory)
+            {
+                LoadBookingList();
+                return;
+            }
+
             if (!string.IsNullOrWhiteSpace(_id.Text))
             {
                 if (!int.TryParse(_id.Text.Trim().TrimStart('#'), out int id) || id <= 0)
@@ -159,13 +189,20 @@ public class PaymentsControl : UserControl
                 string bookingStatus = BookingStatusText.Format(_booking.Status);
                 _summary.Text = $"#{id}   ·   {_booking.Customer?.FullName}   ·   {bookingStatus}";
                 _summary.Text += _booking.Status == "CANCELLED"
-                    ? $"\nĐã hoàn  {_booking.Payments.Where(p => p.Status == "REFUNDED").Sum(p => p.Amount):N2} ₫"
+                    ? $"\nĐã hoàn  {PaymentService.Refunded(_booking):N2} ₫"
                     : $"   ·   {status}\nTổng  {_booking.TotalAmount:N2} ₫     Đã thu  {paid:N2} ₫     Còn lại  {balance:N2} ₫";
+                _summary.BackColor = ColorTranslator.FromHtml("#DDF3F3");
+                _summary.ForeColor = ColorTranslator.FromHtml("#075D66");
+                _summary.Font = _selectedSummaryFont;
                 _confirm.Visible = _booking.Status == "PENDING";
                 _invoice.Enabled = _booking.Status == "COMPLETED";
                 _collect.Enabled = _amount.Enabled = _method.Enabled =
                     balance > 0 && _booking.Status is "CHECKED_IN" or "CONFIRMED";
+                if (_booking.Payments.Count == 0)
+                    _summary.Text += "\nChưa có giao dịch thanh toán.";
             }
+            else
+                _summary.Text = "Lịch sử giao dịch thanh toán — nhấp đúp vào một dòng để xem đơn.";
 
             var rows = _service.History(_booking, _from.Checked ? _from.Value : null,
                 _to.Checked ? _to.Value : null);
@@ -192,6 +229,53 @@ public class PaymentsControl : UserControl
         }
     }
 
+    private void LoadBookingList()
+    {
+        var rows = _service.GetBookings().Select(booking =>
+        {
+            decimal paid = PaymentService.Paid(booking);
+            decimal refunded = PaymentService.Refunded(booking);
+            decimal balance = booking.TotalAmount - paid;
+            bool cancelled = booking.Status == "CANCELLED";
+            return new
+            {
+                Booking = booking.BookingId,
+                KháchHàng = booking.Customer?.FullName ?? "—",
+                TrạngTháiĐơn = BookingStatusText.Format(booking.Status, booking.CheckOutDate),
+                TổngTiền = booking.TotalAmount,
+                ĐãThu = paid,
+                CònLại = cancelled ? 0m : balance,
+                ĐãHoàn = refunded,
+                TrạngThái = cancelled ? (refunded > 0 ? "REFUNDED" : "CLOSED_UNPAID")
+                    : balance < 0 ? "OVERPAID" : balance == 0 ? "PAID"
+                    : paid > 0 ? "PARTIALLY_PAID" : "UNPAID"
+            };
+        }).ToList();
+
+        _grid.DataSource = rows;
+        _grid.Columns["Booking"]!.HeaderText = "Mã đơn";
+        _grid.Columns["Booking"]!.FillWeight = 60;
+        _grid.Columns["KháchHàng"]!.HeaderText = "Khách hàng";
+        _grid.Columns["KháchHàng"]!.FillWeight = 150;
+        _grid.Columns["TrạngTháiĐơn"]!.HeaderText = "Trạng thái đơn";
+        _grid.Columns["TrạngThái"]!.HeaderText = "Thanh toán";
+        _grid.Columns["TrạngThái"]!.FillWeight = 130;
+        FormatMoneyColumn("TổngTiền", "Tổng tiền (₫)");
+        FormatMoneyColumn("ĐãThu", "Đã thu (₫)");
+        FormatMoneyColumn("CònLại", "Còn lại (₫)");
+        FormatMoneyColumn("ĐãHoàn", "Đã hoàn (₫)");
+        _grid.CurrentCell = null;
+        _summary.Text = $"{rows.Count} đơn — nhấp đúp vào một đơn để xác nhận hoặc thanh toán.";
+    }
+
+    private void FormatMoneyColumn(string name, string title)
+    {
+        var column = _grid.Columns[name]!;
+        column.HeaderText = title;
+        column.DefaultCellStyle.Format = "N2";
+        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+    }
+
     private void Collect(object? sender, EventArgs args)
     {
         if (_booking == null) return;
@@ -213,5 +297,12 @@ public class PaymentsControl : UserControl
             AppNotification.ShowWarning(this, $"{ex.Message}\nVui lòng kiểm tra lại số tiền và phương thức thanh toán.", "Thu tiền thất bại");
         }
         Reload();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+            _selectedSummaryFont.Dispose();
     }
 }

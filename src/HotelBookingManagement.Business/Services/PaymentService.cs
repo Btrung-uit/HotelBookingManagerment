@@ -11,6 +11,8 @@ public class PaymentService
     public Booking Find(int id) => _bookings.GetById(id)
         ?? throw new InvalidOperationException("Không tìm thấy đơn đặt phòng.");
 
+    public IEnumerable<Booking> GetBookings() => _bookings.GetAll();
+
     public void ConfirmBooking(int id)
     {
         if (!_bookings.ConfirmPending(id))
@@ -19,6 +21,9 @@ public class PaymentService
 
     public static decimal Paid(Booking booking) =>
         booking.Payments.Where(p => p.Status == "COMPLETED").Sum(p => p.Amount);
+
+    public static decimal Refunded(Booking booking) =>
+        booking.Payments.Where(p => p.Status == "REFUNDED").Sum(p => p.Amount);
 
     public static void Validate(decimal amount, decimal remaining, string method)
     {
