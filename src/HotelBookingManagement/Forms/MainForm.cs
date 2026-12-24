@@ -65,6 +65,7 @@ namespace HotelBookingManagement.Forms
         public MainForm()
         {
             InitializeComponent();
+            lblSidebarFooter.Text = $"IT008 - Đồ án Cuối kỳ\nv{typeof(MainForm).Assembly.GetName().Version?.ToString(3)}";
             InitializeBookingStatsSection();
             AppButtonStyler.Apply(btnLogout, AppButtonVariant.Danger);
             AppButtonStyler.Apply(btnRefreshDashboard, AppButtonVariant.Secondary);

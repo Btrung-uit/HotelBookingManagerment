@@ -332,7 +332,7 @@ namespace HotelBookingManagement.Forms
 			lblSidebarFooter.Name = "lblSidebarFooter";
 			lblSidebarFooter.Size = new Size(230, 50);
 			lblSidebarFooter.TabIndex = 6;
-			lblSidebarFooter.Text = "IT008 - Đồ án Cuối kỳ\nv1.0.1";
+			lblSidebarFooter.Text = "IT008 - Đồ án Cuối kỳ";
 			lblSidebarFooter.TextAlign = ContentAlignment.MiddleCenter;
 			// 
 			// panelContent
