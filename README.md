@@ -303,12 +303,14 @@ Hệ thống được nạp sẵn 2 tài khoản mẫu trong tệp `seed.sql` v�
 
 Dự án được thực hiện bởi nhóm sinh viên **IT008.R12 - Lập trình trực quan**:
 
-| STT | Họ và Tên | Mã số sinh viên (MSSV) | Vai trò | Trách nhiệm chính |
-| :---: | :--- | :---: | :---: | :--- |
-| 1 | **Nguyễn Đức Bảo Trung** | **25521963** | **TV01 — Leader** | Foundation, GitHub/PR review, authentication, integration, release. |
-| 2 | **Lê Gia Bảo** | **25520132** | **TV02** | Customer, Room/RoomType, shared model/repository contract, room statistics. |
-| 3 | **Nguyễn Thành Phát** | **25521372** | **TV03** | Booking, Check-in/Check-out, service contract, booking statistics. |
-| 4 | **Lê Anh Duy** | **23520365** | **TV04** | Payment/Invoice, UI system, dashboard/report, screenshots, documentation and slides. |
+Phân công cuối kỳ gồm **86 task**, cập nhật ngày 24/12/2026. Chi tiết từng task được liệt kê tại mục 23 trong [Project Blueprint](PROJECT%20BLUEPRINT%20v1.0%20%E2%80%94%20Hotel%20%26%20Booking%20Management.md#23-backlog-v10).
+
+| STT | Họ và tên | MSSV | Vai trò | Trách nhiệm chính | Số task |
+| :---: | :--- | :---: | :---: | :--- | :---: |
+| 1 | **Nguyễn Đức Bảo Trung** | **25521963** | **TV01 — Leader** | Xác định bài toán, phạm vi và duyệt kế hoạch (P01, P03, P08), solution, layers và dependency flow (A01, A02, A06), cơ sở dữ liệu (DB01–DB07), xác thực (AUTH01–AUTH04), điều hướng (UI02), thanh toán và hóa đơn (PAY01–PAY05), kiểm thử Payment, tích hợp, sửa lỗi và hồi quy (TEST05–TEST08), ảnh UI, README, sơ đồ, báo cáo (DOC01–DOC03), slide, kịch bản và tập demo (PRES01–PRES04), chốt bản nộp (REL01). | **35** |
+| 2 | **Lê Gia Bảo** | **25520132** | **TV02** | Use Case (P06), shared Models và repository interfaces (A03–A04), quản lý khách hàng (CUS01–CUS05), phòng và loại phòng (ROOM01–ROOM06), thống kê phòng (DASH02), chuẩn hóa giao diện (UI03–UI06), kiểm thử Customer/Room (TEST01–TEST02), tập demo và thuyết trình (PRES05). | **22** |
+| 3 | **Nguyễn Thành Phát** | **25521372** | **TV03** | Yêu cầu chức năng và user flow (P04, P07), service interfaces (A05), đặt phòng (BOOK01–BOOK08), nhận/trả phòng (CI01–CI04, CO01–CO03), thống kê đơn, doanh thu và màn hình báo cáo (DASH03–DASH05), kiểm thử Booking/Check-in/out (TEST03–TEST04), tập demo và thuyết trình (PRES06). | **24** |
+| 4 | **Lê Anh Duy** | **23520365** | **TV04** | Xác định người dùng mục tiêu (P02), yêu cầu phi chức năng (P05), sơ đồ kiến trúc (A07), design system chung (UI01) và bố cục Dashboard (DASH01). | **5** |
 
 ---
 
@@ -620,12 +622,14 @@ Actual WinForms screenshots using sample SQL Server data.
 
 Developed by students of course **IT008.R12 - Visual Programming (Lập trình trực quan)**:
 
-| # | Full Name | Student ID (MSSV) | Role | Primary Responsibilities |
-| :---: | :--- | :---: | :---: | :--- |
-| 1 | **Nguyễn Đức Bảo Trung** | **25521963** | **TV01 — Leader** | Foundation, GitHub/PR review, authentication, integration, release. |
-| 2 | **Lê Gia Bảo** | **25520132** | **TV02** | Customer, Room/RoomType, shared model/repository contract, room statistics. |
-| 3 | **Nguyễn Thành Phát** | **25521372** | **TV03** | Booking, check-in/check-out, service contract, booking statistics. |
-| 4 | **Lê Anh Duy** | **23520365** | **TV04** | Payment/invoice, UI system, dashboard/report, screenshots, documentation, and slides. |
+The final allocation covers **86 tasks**, updated on December 24, 2026. Individual task ownership is listed in section 23 of the [Project Blueprint](PROJECT%20BLUEPRINT%20v1.0%20%E2%80%94%20Hotel%20%26%20Booking%20Management.md#23-backlog-v10).
+
+| # | Full Name | Student ID (MSSV) | Role | Primary Responsibilities | Tasks |
+| :---: | :--- | :---: | :---: | :--- | :---: |
+| 1 | **Nguyễn Đức Bảo Trung** | **25521963** | **TV01 — Leader** | Problem, scope and blueprint approval (P01, P03, P08), solution, layers and dependency flow (A01, A02, A06), database (DB01–DB07), authentication (AUTH01–AUTH04), navigation (UI02), payment and invoice (PAY01–PAY05), payment, integration, bug fixing and regression testing (TEST05–TEST08), UI screenshots, README, diagrams and report (DOC01–DOC03), slides, presentation script and rehearsal (PRES01–PRES04), submission finalization (REL01). | **35** |
+| 2 | **Lê Gia Bảo** | **25520132** | **TV02** | Use case (P06), shared models and repository interfaces (A03–A04), customer management (CUS01–CUS05), room and room-type management (ROOM01–ROOM06), room statistics (DASH02), UI standardization (UI03–UI06), customer/room tests (TEST01–TEST02), demo and presentation rehearsal (PRES05). | **22** |
+| 3 | **Nguyễn Thành Phát** | **25521372** | **TV03** | Functional requirements and user flow (P04, P07), service interfaces (A05), booking (BOOK01–BOOK08), check-in/out (CI01–CI04, CO01–CO03), booking and revenue statistics and report screen (DASH03–DASH05), booking and check-in/out tests (TEST03–TEST04), demo and presentation rehearsal (PRES06). | **24** |
+| 4 | **Lê Anh Duy** | **23520365** | **TV04** | Target users (P02), non-functional requirements (P05), architecture diagram (A07), shared design system (UI01), dashboard layout (DASH01). | **5** |
 
 ---
 

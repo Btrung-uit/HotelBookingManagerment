@@ -977,80 +977,65 @@ Nếu không đủ thời gian, chỉ cần báo cáo dạng bảng.
 
 # 17. TEAM STRUCTURE
 
-Phân công cập nhật ngày 18/12/2026. TV01 tiếp nhận Payment và kiểm thử Payment/Invoice, TV03 tiếp nhận Dashboard/Report còn lại, TV02 tiếp nhận chuẩn hóa UI còn lại. Theo dõi Owner từng task trong [timeline nhóm](https://docs.google.com/spreadsheets/d/1yGsYUffg9vA8gsQ2gE1DiugGsMJ9MA_JmzzgwFhy874/edit?gid=545511042#gid=545511042).
+Phân công cuối kỳ cập nhật ngày 24/12/2026 gồm 86 task. TV04 phụ trách P02, P05, A07, UI01 và DASH01. TV01 phụ trách Payment/Invoice, TEST05, tài liệu và slide. TV02 phụ trách UI03–UI06, TV03 phụ trách DASH03–DASH05. Chi tiết owner từng task ở mục 23, tiến độ được theo dõi trong [timeline nhóm](https://docs.google.com/spreadsheets/d/1yGsYUffg9vA8gsQ2gE1DiugGsMJ9MA_JmzzgwFhy874/edit?gid=545511042#gid=545511042).
+
+| Thành viên | MSSV | Vai trò | Số task |
+| :--- | :---: | :--- | :---: |
+| Nguyễn Đức Bảo Trung | 25521963 | TV01 — Leader | 35 |
+| Lê Gia Bảo | 25520132 | TV02 | 22 |
+| Nguyễn Thành Phát | 25521372 | TV03 | 24 |
+| Lê Anh Duy | 23520365 | TV04 | 5 |
 
 ## MEMBER 01 — TV01 / LEADER
 
-### Owner
+Trưởng nhóm điều phối tích hợp, GitHub và review.
 
-- Architecture.
-- GitHub.
-- Authentication.
-- Payment và Invoice (PAY01–PAY05), gồm kiểm thử Payment/Invoice (TEST05).
-- Integration.
-- Database coordination.
-- Code review.
-- Report integration.
-- Demo.
+- Planning (P01, P03, P08).
+- Architecture (A01, A02, A06).
+- Database (DB01, DB02, DB03, DB04, DB05, DB06, DB07).
+- Authentication (AUTH01, AUTH02, AUTH03, AUTH04).
+- Payment (PAY01, PAY02, PAY03, PAY04, PAY05).
+- UI/UX (UI02).
+- Testing (TEST05, TEST06, TEST07, TEST08).
+- Documentation (DOC01, DOC02, DOC03).
+- Presentation (PRES01, PRES02, PRES03, PRES04).
+- Release (REL01).
 
 ---
 
 ## MEMBER 02 — TV02 / CUSTOMER, ROOM & UI
 
-### Owner
-
-- Customer.
-- Room Type.
-- Room.
-- Chuẩn hóa nút, form và thông báo lỗi/thành công (UI03, UI04, UI06).
-
-### Deliverables
-
-- Forms.
-- CRUD.
-- Validation.
-- Search/filter.
-- Repository.
-- Service.
-- Shared model/repository contract cho Customer/Room.
-- Room statistics trên dashboard (DASH02) và chuẩn hóa DataGridView (UI05).
+- Planning (P06).
+- Architecture (A03, A04).
+- Customer (CUS01, CUS02, CUS03, CUS04, CUS05).
+- Room (ROOM01, ROOM02, ROOM03, ROOM04, ROOM05, ROOM06).
+- Dashboard / Report (DASH02).
+- UI/UX (UI03, UI04, UI05, UI06).
+- Testing (TEST01, TEST02).
+- Presentation (PRES05).
 
 ---
 
 ## MEMBER 03 — TV03 / BOOKING, CHECK-IN/OUT & DASHBOARD
 
-### Owner
-
-- Booking.
-- Booking Detail.
-- Room availability.
-- Booking conflict detection.
-- Thống kê doanh thu và màn hình báo cáo (DASH04–DASH05).
-
-### Deliverables
-
-- Booking UI.
-- Availability logic.
-- Validation.
-- Repository.
-- Service.
-- Tests.
-- Check-in / Check-out workflow.
-- Booking statistics trên dashboard (DASH03).
+- Planning (P04, P07).
+- Architecture (A05).
+- Booking (BOOK01, BOOK02, BOOK03, BOOK04, BOOK05, BOOK06, BOOK07, BOOK08).
+- Check-in / Check-out (CI01, CI02, CI03, CI04, CO01, CO02, CO03).
+- Dashboard / Report (DASH03, DASH04, DASH05).
+- Testing (TEST03, TEST04).
+- Presentation (PRES06).
 
 ---
 
-## MEMBER 04 — TV04 / DOCUMENTATION & PRESENTATION
+## MEMBER 04 — TV04 / PLANNING, ARCHITECTURE & UI
 
-### Owner
+TV04 thực hiện các nhiệm vụ đã phân công ở giai đoạn lập kế hoạch, thiết kế kiến trúc và giao diện.
 
-- Chụp ảnh UI và cập nhật README (DOC01).
-- Hoàn thiện ERD, sơ đồ kiến trúc và use case (DOC02).
-- Thiết kế slide demo và tham gia tổng duyệt (PRES02, PRES07).
-
-### Lịch sử phân công
-
-UI01 (Design system) và DASH01 (Dashboard layout) đã hoàn thành. Timeline giữ TV04 ở cột Owner của hai task này để lưu phân công ban đầu. Cột căn cứ từ repo ghi nhận phần triển khai.
+- Planning (P02, P05).
+- Architecture (A07).
+- Dashboard / Report (DASH01).
+- UI/UX (UI01).
 
 ---
 
@@ -1218,177 +1203,210 @@ Status
 
 # 23. BACKLOG V1.0
 
+Danh sách phân công cuối kỳ ngày 24/12/2026. Các mã task và owner theo bảng đã chốt của nhóm.
+
 ## A. Planning — 8 tasks
 
-```text
-P01 Define problem statement
-P02 Define target users
-P03 Define system scope
-P04 Define functional requirements
-P05 Define non-functional requirements
-P06 Draw use case diagram
-P07 Define user flows
-P08 Approve project blueprint
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| P01 | Xác định bài toán và mục tiêu | TV01 |
+| P02 | Xác định người dùng mục tiêu | TV04 |
+| P03 | Chốt phạm vi v1.0 | TV01 |
+| P04 | Chốt yêu cầu chức năng | TV03 |
+| P05 | Chốt yêu cầu phi chức năng | TV04 |
+| P06 | Hoàn thiện Use Case | TV02 |
+| P07 | Hoàn thiện user flow | TV03 |
+| P08 | Duyệt blueprint và phân công | TV01 |
 
 ---
 
 ## B. Architecture — 7 tasks
 
-```text
-A01 Create solution
-A02 Define project layers
-A03 Define Models
-A04 Define repository interfaces
-A05 Define service interfaces
-A06 Setup dependency flow
-A07 Create architecture diagram
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| A01 | Tạo solution WinForms hợp lệ | TV01 |
+| A02 | Thiết lập project layers | TV01 |
+| A03 | Khai báo shared Models | TV02 |
+| A04 | Khai báo repository interfaces | TV02 |
+| A05 | Khai báo service interfaces | TV03 |
+| A06 | Thiết lập dependency flow | TV01 |
+| A07 | Hoàn thiện sơ đồ kiến trúc | TV04 |
 
 ---
 
 ## C. Database — 7 tasks
 
-```text
-DB01 Create database
-DB02 Create Users table
-DB03 Create Customers table
-DB04 Create RoomTypes table
-DB05 Create Rooms table
-DB06 Create Bookings/Details/Payments
-DB07 Create seed data
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| DB01 | Tạo database và connection mẫu | TV01 |
+| DB02 | Tạo bảng Users | TV01 |
+| DB03 | Tạo bảng Customers | TV01 |
+| DB04 | Tạo bảng RoomTypes | TV01 |
+| DB05 | Tạo bảng Rooms | TV01 |
+| DB06 | Tạo Bookings, Details, Payments | TV01 |
+| DB07 | Tạo seed data phục vụ demo | TV01 |
 
 ---
 
 ## D. Authentication — 4 tasks
 
-```text
-AUTH01 Login form
-AUTH02 Authentication service
-AUTH03 Password handling
-AUTH04 Logout
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| AUTH01 | Làm giao diện đăng nhập | TV01 |
+| AUTH02 | Xây authentication service | TV01 |
+| AUTH03 | Xử lý mật khẩu và tài khoản inactive | TV01 |
+| AUTH04 | Thêm logout và session cơ bản | TV01 |
 
 ---
 
 ## E. Customer — 5 tasks
 
-```text
-CUS01 Customer form
-CUS02 Customer CRUD
-CUS03 Customer validation
-CUS04 Customer search
-CUS05 Booking history
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| CUS01 | Làm form Customer | TV02 |
+| CUS02 | Xây Customer CRUD | TV02 |
+| CUS03 | Thêm Customer validation | TV02 |
+| CUS04 | Thêm Customer search | TV02 |
+| CUS05 | Hiển thị booking history | TV02 |
 
 ---
 
 ## F. Room — 6 tasks
 
-```text
-ROOM01 Room type form
-ROOM02 Room CRUD
-ROOM03 Room status
-ROOM04 Room search
-ROOM05 Room filtering
-ROOM06 Room validation
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| ROOM01 | Làm RoomType form | TV02 |
+| ROOM02 | Xây Room CRUD | TV02 |
+| ROOM03 | Quản lý room status | TV02 |
+| ROOM04 | Thêm Room search | TV02 |
+| ROOM05 | Thêm lọc theo loại/trạng thái | TV02 |
+| ROOM06 | Thêm Room validation | TV02 |
 
 ---
 
 ## G. Booking — 8 tasks
 
-```text
-BOOK01 Booking form
-BOOK02 Customer selection
-BOOK03 Date validation
-BOOK04 Available room query
-BOOK05 Overlap detection
-BOOK06 Booking creation
-BOOK07 Booking cancellation
-BOOK08 Price estimation
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| BOOK01 | Làm Booking form | TV03 |
+| BOOK02 | Chọn khách hàng cho booking | TV03 |
+| BOOK03 | Kiểm tra ngày hợp lệ | TV03 |
+| BOOK04 | Truy vấn phòng còn trống | TV03 |
+| BOOK05 | Chặn trùng lịch đặt phòng | TV03 |
+| BOOK06 | Tạo và lưu booking | TV03 |
+| BOOK07 | Hủy booking | TV03 |
+| BOOK08 | Ước tính giá booking | TV03 |
 
 ---
 
 ## H. Check-in / Check-out — 7 tasks
 
-```text
-CI01 Check-in form
-CI02 Find booking
-CI03 Validate check-in
-CI04 Update room status
-CO01 Check-out form
-CO02 Calculate final bill
-CO03 Update booking/room status
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| CI01 | Làm Check-in form | TV03 |
+| CI02 | Tìm booking để check-in | TV03 |
+| CI03 | Xác thực điều kiện check-in | TV03 |
+| CI04 | Cập nhật room status khi check-in | TV03 |
+| CO01 | Làm Check-out form | TV03 |
+| CO02 | Tính hóa đơn cuối kỳ lưu trú | TV03 |
+| CO03 | Cập nhật booking/room khi check-out | TV03 |
 
 ---
 
 ## I. Payment — 5 tasks
 
-Owner hiện tại của PAY01–PAY05 là TV01.
-
-```text
-PAY01 Payment form
-PAY02 Payment validation
-PAY03 Payment creation
-PAY04 Invoice generation
-PAY05 Payment history
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| PAY01 | Làm Payment form | TV01 |
+| PAY02 | Thêm Payment validation | TV01 |
+| PAY03 | Tạo và lưu payment | TV01 |
+| PAY04 | Sinh invoice | TV01 |
+| PAY05 | Hiển thị payment history | TV01 |
 
 ---
 
 ## J. Dashboard / Report — 5 tasks
 
-DASH01 đã hoàn thành và giữ Owner ban đầu là TV04. TV02 phụ trách DASH02. TV03 phụ trách DASH03 và tiếp nhận DASH04–DASH05.
-
-```text
-DASH01 Dashboard layout
-DASH02 Room statistics
-DASH03 Booking statistics
-DASH04 Revenue statistics
-DASH05 Report screen
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| DASH01 | Làm dashboard layout | TV04 |
+| DASH02 | Thống kê trạng thái phòng | TV02 |
+| DASH03 | Thống kê booking | TV03 |
+| DASH04 | Thống kê doanh thu | TV03 |
+| DASH05 | Làm Report screen | TV03 |
 
 ---
 
 ## K. UI/UX — 6 tasks
 
-UI01 đã hoàn thành và giữ Owner ban đầu là TV04. TV01 phụ trách UI02. TV02 phụ trách UI05 và tiếp nhận UI03, UI04, UI06.
-
-```text
-UI01 Design system
-UI02 Main navigation
-UI03 Standardize buttons
-UI04 Standardize forms
-UI05 Standardize DataGridView
-UI06 Error/success notifications
-```
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| UI01 | Xây design system chung | TV04 |
+| UI02 | Xây main navigation | TV01 |
+| UI03 | Chuẩn hóa buttons | TV02 |
+| UI04 | Chuẩn hóa forms | TV02 |
+| UI05 | Chuẩn hóa DataGridView | TV02 |
+| UI06 | Thông báo lỗi/thành công | TV02 |
 
 ---
 
-## L. Testing / Release — 8 tasks
+## L. Testing — 8 tasks
 
-TV01 tiếp nhận TEST05 để kiểm thử Payment/Invoice cùng các task PAY01–PAY05.
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| TEST01 | Test Customer module | TV02 |
+| TEST02 | Test Room module | TV02 |
+| TEST03 | Test Booking và conflict | TV03 |
+| TEST04 | Test Check-in/out | TV03 |
+| TEST05 | Test Payment/Invoice | TV01 |
+| TEST06 | Integration testing end-to-end | TV01 |
+| TEST07 | Fix bugs theo mức độ ưu tiên | TV01 |
+| TEST08 | Final regression testing | TV01 |
 
-```text
-TEST01 Customer tests
-TEST02 Room tests
-TEST03 Booking tests
-TEST04 Check-in tests
-TEST05 Payment tests
-TEST06 Integration testing
-TEST07 Bug fixing
-TEST08 Final regression testing
-```
+---
 
-Total backlog:
+## M. Documentation — 3 tasks
 
-**76 tasks nhỏ**
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| DOC01 | Chụp ảnh UI và cập nhật README | TV01 |
+| DOC02 | Hoàn thiện ERD, architecture, use case | TV01 |
+| DOC03 | Viết báo cáo và phân công đóng góp | TV01 |
 
-Nhóm không nhất thiết phải làm 76 task riêng thành 76 commit. Có thể gom các task nhỏ thành milestone hợp lý.
+---
+
+## N. Presentation — 6 tasks
+
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| PRES01 | Lên outline slide | TV01 |
+| PRES02 | Thiết kế slide demo | TV01 |
+| PRES03 | Viết kịch bản thuyết trình | TV01 |
+| PRES04 | Tập demo và thuyết trình | TV01 |
+| PRES05 | Tập demo và thuyết trình | TV02 |
+| PRES06 | Tập demo và thuyết trình | TV03 |
+
+---
+
+## O. Release — 1 task
+
+| Mã task | Công việc | Owner |
+| :--- | :--- | :---: |
+| REL01 | Sửa lỗi sau buổi tập và chốt bản nộp | TV01 |
+
+---
+
+**Tổng cộng: 86 task**
+
+| Thành viên | Số task |
+| :--- | :---: |
+| TV01 | 35 |
+| TV02 | 22 |
+| TV03 | 24 |
+| TV04 | 5 |
+| Tổng | 86 |
+
+Số task dùng để theo dõi phân công và tiến độ. Mức độ đóng góp được xem xét dựa trên công việc và minh chứng thực tế theo mục 18.
 
 ---
 
