@@ -1,0 +1,29 @@
+# Generated code/build output and local Graphify data
+.graphify-tools/
+graphify-out/
+bin/
+obj/
+.vs/
+.git/
+.codex/
+.agents/
+*.Designer.cs
+*.resx
+scripts/Setup-Graphify.ps1
+scripts/Measure-Graphify.py
+scripts/GraphifyDocuments.py
+docs/Graphify-Guide.md
+
+# Presentation and submission artifacts
+outputs/
+docs/Report/
+docs/UI/
+*.pdf
+*.docx
+*.pptx
+*.xlsx
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.zip
