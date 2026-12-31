@@ -4,6 +4,36 @@ using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
 using Microsoft.Data.SqlClient;
 
+if (args.Length != 0)
+{
+    // Read-only T03 probe: exercise the exact app configuration and startup path.
+    if (args.Length != 3 || args[0] != "--connection-only" || args[1] != "--database")
+        throw new ArgumentException("Usage: --connection-only --database HotelBookingDB_T03_<run>");
+    string probeDatabase = args[2];
+    if (!System.Text.RegularExpressions.Regex.IsMatch(probeDatabase, @"^HotelBookingDB_T03_[A-Za-z0-9_]+$"))
+        throw new InvalidOperationException("Connection probe requires an isolated T03 database.");
+
+    string resolved = ConnectionSettings.Resolve();
+    var probeBuilder = new SqlConnectionStringBuilder(resolved);
+    if (!string.Equals(probeBuilder.InitialCatalog, probeDatabase, StringComparison.Ordinal))
+        throw new InvalidOperationException("Connection probe target differs from the expected database.");
+
+    using (var probeConnection = new SqlConnection(resolved))
+    {
+        probeConnection.Open();
+        using var guard = new SqlCommand("SELECT DB_NAME();", probeConnection);
+        if (!string.Equals(Convert.ToString(guard.ExecuteScalar()), probeDatabase, StringComparison.Ordinal))
+            throw new InvalidOperationException("Connection probe SQL context differs from the expected database.");
+    }
+
+    DatabaseConnection.ConnectionString = resolved;
+    Check(DatabaseConnection.TestConnection(out string message), message);
+    var auth = new AuthService(new UserRepository());
+    Check(auth.Login("admin", "Admin@123", out var loginError), $"demo login: {loginError}");
+    Console.WriteLine($"PASS: T03 application configuration and startup schema guard for {probeDatabase}.");
+    return;
+}
+
 const string expectedDatabase = "HotelBookingDB_T01";
 string? connectionString = Environment.GetEnvironmentVariable("HOTELBOOKING_CONNECTION_STRING");
 if (string.IsNullOrWhiteSpace(connectionString))

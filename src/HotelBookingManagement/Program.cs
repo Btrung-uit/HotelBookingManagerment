@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using HotelBookingManagement.Business;
+using HotelBookingManagement.Data.Database;
 using HotelBookingManagement.Forms;
 
 namespace HotelBookingManagement
@@ -14,6 +15,13 @@ namespace HotelBookingManagement
 		static void Main()
 		{
 			ApplicationConfiguration.Initialize();
+
+			if (!DatabaseConnection.TestConnection(out string connectionMessage))
+			{
+				MessageBox.Show(connectionMessage, "Cấu hình cơ sở dữ liệu",
+					MessageBoxButtons.OK, MessageBoxIcon.Error);
+				return;
+			}
 
 			// Vòng lặp điều hướng phiên làm việc: Hỗ trợ Đăng xuất -> Quay lại Đăng nhập
 			while (true)
