@@ -314,21 +314,21 @@ Phân công cuối kỳ gồm **86 task**, cập nhật ngày 24/12/2026. Chi ti
 
 ---
 
-## GitHub Workflow (Quy trình làm việc nhóm)
+## Git Workflow (Quy trình phát triển dự án cá nhân)
 
 ### Mô hình nhánh (Branching Strategy)
-* `main`: Bản ổn định/release. Mọi thay đổi đi qua Pull Request.
-* `develop`: Nhánh tích hợp cho feature đã được review.
+* `main`: Nhánh ổn định để phát hành các phiên bản đã được kiểm thử.
+* `develop`: Nhánh tích hợp cho các thay đổi đã được kiểm tra.
 * Branch hiện có: `feature/foundation`, `feature/auth`, `feature/customer`, `feature/room`, `feature/booking`, `feature/checkin`, `feature/payment`, `feature/dashboard`, `feature/ui-system`.
-* `feature/<task-name>`: Ưu tiên branch ngắn theo task/PR; không giữ một branch dở dang quá lâu.
+* `feature/<task-name>`: Dùng nhánh ngắn theo task khi cần cô lập thay đổi.
 * `docs/<topic>`: Tài liệu, README, report hoặc slide; chỉ tạo khi cần.
 * `bugfix/<issue-name>`: Sửa lỗi phát sinh.
 
-Quy trình chuẩn: `feature/* → Pull Request → develop`. Khi `develop` đã ổn định và qua kiểm thử tích hợp: `develop → Pull Request → main`. Riêng tài liệu nền tảng có thể tạo PR trực tiếp vào `main` khi chưa ảnh hưởng đến code phát hành.
+Dự án hiện được phát triển như một portfolio cá nhân. Có thể commit và push trực tiếp lên nhánh phù hợp, hoặc merge trực tiếp nhánh task vào `develop` sau khi nghiệm thu. Khi `develop` ổn định và qua kiểm thử tích hợp, merge trực tiếp vào `main` để chuẩn bị phát hành. Pull Request là tùy chọn và chỉ được tạo khi chủ dự án yêu cầu.
 
 ### CI/CD (GitHub Actions)
 
-- CI chạy trên Windows với .NET 10 khi có PR vào `develop` hoặc `main`, khi push vào hai nhánh này hoặc khi chạy thủ công từ tab Actions. Pipeline restore, build Release, chạy test trong solution và lưu kết quả `.trx` trong 14 ngày.
+- CI chạy trên Windows với .NET 10 khi push trực tiếp hoặc merge vào `develop` hay `main`, khi có Pull Request tùy chọn vào hai nhánh này, hoặc khi chạy thủ công từ tab Actions. Pipeline restore, build Release, chạy test trong solution và lưu kết quả `.trx` trong 14 ngày.
 - CD chạy khi push tag phiên bản dạng `vMAJOR.MINOR.PATCH`, ví dụ `v2.0.0`. Tag phải trỏ tới commit đã có trên `main` và khớp với thuộc tính `Version` trong `src/HotelBookingManagement/HotelBookingManagement.csproj`.
 - Sau khi CI thành công, pipeline đóng gói ứng dụng WinForms self-contained cho Windows x64 kèm script SQL, README, gói mã nguồn và tệp kiểm tra SHA-256. GitHub Release được tạo ở trạng thái nháp để chủ dự án kiểm tra và công bố sau nghiệm thu.
 - CI chạy các test tự động hiện có trong solution. Kiểm thử tích hợp SQL Server và smoke test giao diện vẫn cần môi trường kiểm thử riêng. Máy sử dụng ứng dụng cần SQL Server và cấu hình kết nối phù hợp.
@@ -640,21 +640,21 @@ The final allocation covers **86 tasks**, updated on December 24, 2026. Individu
 
 ---
 
-## GitHub Workflow
+## Git Workflow (Personal Portfolio Development)
 
 ### Branching Model
-* `main`: Stable release branch. Every change is merged through a pull request.
-* `develop`: Integration branch for reviewed features.
+* `main`: Stable branch for tested releases.
+* `develop`: Integration branch for verified changes.
 * Existing branches: `feature/foundation`, `feature/auth`, `feature/customer`, `feature/room`, `feature/booking`, `feature/checkin`, `feature/payment`, `feature/dashboard`, and `feature/ui-system`.
-* `feature/<task-name>`: Prefer short-lived task/PR branches.
+* `feature/<task-name>`: Use short-lived task branches when changes need isolation.
 * `docs/<topic>`: Documentation, report, or slide work when needed.
 * `bugfix/<name>`: Isolated bug fixes.
 
-Standard flow: `feature/* → Pull Request → develop`; after integration testing, `develop → Pull Request → main`.
+The project is now developed as a personal portfolio. Commit and push directly to the appropriate branch, or merge task branches directly into `develop` after acceptance. Once `develop` is stable and integration tests pass, merge it directly into `main` for release preparation. Pull requests are optional and created only at the project owner's request.
 
 ### CI/CD (GitHub Actions)
 
-- CI runs on Windows with .NET 10 for pull requests to `develop` or `main`, pushes to those branches, and manual runs from the Actions tab. The pipeline restores dependencies, builds Release, runs solution tests, and retains `.trx` results for 14 days.
+- CI runs on Windows with .NET 10 for direct pushes or merges into `develop` or `main`, optional pull requests targeting those branches, and manual runs from the Actions tab. The pipeline restores dependencies, builds Release, runs solution tests, and retains `.trx` results for 14 days.
 - CD runs when pushing a version tag in the format `vMAJOR.MINOR.PATCH`, such as `v2.0.0`. The tag must point to a commit on `main` and match the application project file's `Version` property.
 - After CI passes, the pipeline packages a self-contained Windows x64 application with SQL scripts, README, source archive and SHA-256 checksums. It creates a draft GitHub Release for the project owner's acceptance and publication.
 - CI runs the automated tests in the solution. SQL Server integration and UI smoke tests require a separate test environment. The application still requires SQL Server and a suitable connection configuration.
