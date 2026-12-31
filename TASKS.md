@@ -8,7 +8,7 @@ File này là nơi theo dõi tiến độ triển khai dự án portfolio theo t
 - Stack: C#, .NET 10, WinForms, SQL Server, ADO.NET và kiến trúc phân tầng hiện tại.
 - Mục tiêu v2.0: PMS cho một khách sạn nhỏ, có đầy đủ các luồng nghiệp vụ P0 và một bộ kiểm thử có thể tái lập.
 - Mục tiêu v2.1: hoàn thiện các nghiệp vụ P1 còn lại. P2 được xem xét sau khi v2.1 ổn định.
-- Trạng thái hiện tại: T01 đã được chủ dự án kiểm thử và nghiệm thu. T02 đang thiết kế; các task T03–T33 chờ thực hiện.
+- Trạng thái hiện tại: T01 và T02 đã được chủ dự án nghiệm thu, D01–D12 đã chốt. Các task T03–T33 chờ thực hiện.
 
 ## 2. Vai trò và quy trình làm việc
 
@@ -119,10 +119,11 @@ Các ID audit (`US-xx`, `BK-xx`, v.v.) tham chiếu trực tiếp đến kế ho
 
 #### T02 — Chốt quy tắc nghiệp vụ, phạm vi và thiết kế dữ liệu v2.0
 
-- [ ] `IN_PROGRESS` | P0 | Toàn bộ 35 mã audit | Luna khảo sát, Terra xây bản thiết kế, Astra* review kiến trúc khi cần.
+- [x] `DONE` | P0 | Toàn bộ 35 mã audit | Luna khảo sát, Terra xây bản thiết kế, Astra* review kiến trúc khi cần.
 - Việc làm: xác định actor/ma trận quyền, trạng thái booking/phòng/thanh toán và các ca ngoại lệ; chốt chính sách cọc, no-show, hủy/hoàn, giá/ngày giờ, định nghĩa báo cáo, ranh giới P0/P1; ERD + hợp đồng dữ liệu cho phòng, khách, tiền, dịch vụ, hóa đơn và audit. Định nghĩa phân kỳ dữ liệu lịch sử, cách đánh dấu thông tin thiếu và thứ tự migration.
 - Nghiệm thu: tài liệu quyết định nghiệp vụ có ví dụ số tiền và thời điểm, quy tắc trạng thái, liên kết use case/ERD với 35 hạng mục; giải quyết dependency giữa booking, hoàn tiền, từng phòng và hóa đơn. Có kế hoạch nâng schema theo từng task trên DB đang chạy.
 - Chủ dự án quyết định các chính sách nghiệp vụ còn mở và duyệt thiết kế. Các task sau triển khai schema theo chức năng.
+- Bàn giao: [quy tắc nghiệp vụ và D01–D12 đã duyệt](docs/T02-Business-Rules.md), [ERD, hợp đồng dữ liệu và migration](docs/T02-Data-Design.md), [kết quả rà soát và nghiệm thu](docs/T02-Handover.md).
 
 #### T03 — Nền tảng cấu hình, migration và SQL integration test
 
@@ -363,7 +364,7 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 
 | Milestone | Phạm vi task | Hoàn thành | Trạng thái |
 |---|---|---:|---|
-| M0 | T01–T03 | 1/3 | TODO (T02 tiếp theo) |
+| M0 | T01–T03 | 2/3 | TODO (T03 tiếp theo) |
 | M1 | T04–T06 | 0/3 | TODO |
 | M2 | T07–T09 | 0/3 | TODO |
 | M3 | T10–T14 | 0/5 | TODO |
@@ -372,11 +373,11 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | M6 | T22–T23 | 0/2 | TODO |
 | M7 | T24–T32 | 0/9 | TODO |
 | M8 | T33 | 0/1 | TODO |
-| Tổng | T01–T33 | 1/33 | TODO (T02 tiếp theo) |
+| Tổng | T01–T33 | 2/33 | TODO (T03 tiếp theo) |
 
-- Task gần nhất đã hoàn thành: **T01 (DONE)**.
-- Task đang thực hiện: **T02 (IN_PROGRESS)**.
-- Task tiếp theo: T03 sau khi T02 DONE.
+- Task gần nhất đã hoàn thành: **T02 (DONE)**.
+- Task đang thực hiện: chưa có.
+- Task tiếp theo: **T03 (TODO)**, chờ chủ dự án yêu cầu bắt đầu.
 - Mốc v2.0: T01–T23.
 - Mốc v2.1: T24–T32, sau khi v2.0 được nghiệm thu.
 - Task tùy chọn: T33.
@@ -389,6 +390,9 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | T01 | 2026-12-30 | IN_PROGRESS | Tạo nhánh feat/portfolio-t01-baseline, kiểm kê hiện trạng và phân công subagent. | — |
 | T01 | 2026-12-30 | READY_FOR_TEST | [Kết quả kiểm thử và hướng dẫn nghiệm thu](docs/T01-Baseline-Test.md); build PASS, 37/37 test, SQL smoke #11 PASS và đăng nhập app trên DB test. | Chờ kiểm thử |
 | T01 | 2026-12-31 | DONE | Chủ dự án kiểm thử và xác nhận mọi thứ hoạt động ổn. Không yêu cầu sửa thêm. | Đã nghiệm thu |
+| T02 | 2026-12-31 | IN_PROGRESS | Khảo sát schema, thiết kế quy tắc, ERD và migration theo task. | — |
+| T02 | 2026-12-31 | READY_FOR_TEST | [Bàn giao thiết kế](docs/T02-Handover.md), truy vết 35/35 audit, 12 đề xuất D01–D12. | Chờ chốt chính sách và nghiệm thu |
+| T02 | 2026-12-31 | DONE | Chủ dự án duyệt toàn bộ D01–D12 và thiết kế. [Tài liệu nghiệm thu](docs/T02-Handover.md). | Đã nghiệm thu |
 | — | 2026-12-30 | Quyết định quy trình | Chuyển sang Git workflow cho dự án cá nhân, commit/push/merge trực tiếp, giữ nguyên nghiệm thu task và CI. | Chủ dự án xác nhận |
 
 ### Mẫu bàn giao task
