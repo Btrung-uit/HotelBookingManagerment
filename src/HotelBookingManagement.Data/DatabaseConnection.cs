@@ -8,7 +8,9 @@ public static class DatabaseConnection
 {
 	// Chuỗi kết nối mặc định sử dụng Windows Authentication
 	// Lưu ý: TrustServerCertificate=True là bắt buộc đối với Microsoft.Data.SqlClient thế hệ mới
-	public static string ConnectionString { get; set; } = @"Server=localhost\SQL2025DEV;Database=HotelBookingDB;Integrated Security=True;TrustServerCertificate=True;";
+	public static string ConnectionString { get; set; } =
+		Environment.GetEnvironmentVariable("HOTELBOOKING_CONNECTION_STRING")
+		?? @"Server=localhost\SQL2025DEV;Database=HotelBookingDB;Integrated Security=True;TrustServerCertificate=True;";
 
 	/// <summary>
 	/// Tạo và trả về một đối tượng SqlConnection mới
