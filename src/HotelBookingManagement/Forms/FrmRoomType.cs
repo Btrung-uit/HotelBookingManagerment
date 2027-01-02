@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
@@ -43,6 +44,7 @@ namespace HotelBookingManagement.Forms
 			AppButtonStyler.Apply(btnDelete, AppButtonVariant.Danger);
 			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnClose);
 			DataGridViewStyler.ApplyStandardStyle(dgvRoomTypes);
+			ApplyPermissions();
 			dgvRoomTypes.AutoGenerateColumns = false;
 			colPricePerNight.DefaultCellStyle.Format = "N0";
 			colPricePerNight.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -52,6 +54,15 @@ namespace HotelBookingManagement.Forms
 
 			ResetForm();
 			LoadRoomTypeData();
+		}
+
+		private void ApplyPermissions()
+		{
+			bool canManage = UserSession.IsManager;
+			btnAdd.Enabled = btnUpdate.Enabled = btnDelete.Enabled = canManage;
+			txtName.ReadOnly = txtDescription.ReadOnly = !canManage;
+			numCapacity.Enabled = numPricePerNight.Enabled = canManage;
+			if (!canManage) Text = "Danh mục loại phòng (chỉ xem)";
 		}
 
 		/// <summary>
@@ -160,6 +171,7 @@ namespace HotelBookingManagement.Forms
 			}
 			catch (Exception ex)
 			{
+				ApplyPermissions();
 				MessageBox.Show(ex.Message, "Lỗi kiểm tra dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}
 		}
@@ -202,6 +214,7 @@ namespace HotelBookingManagement.Forms
 			}
 			catch (Exception ex)
 			{
+				ApplyPermissions();
 				MessageBox.Show(ex.Message, "Lỗi kiểm tra dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}
 		}
@@ -245,6 +258,7 @@ namespace HotelBookingManagement.Forms
 				}
 				catch (Exception ex)
 				{
+					ApplyPermissions();
 					MessageBox.Show(ex.Message, "Không thể xóa loại phòng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				}
 			}

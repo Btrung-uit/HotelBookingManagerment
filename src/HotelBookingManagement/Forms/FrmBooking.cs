@@ -115,13 +115,21 @@ namespace HotelBookingManagement.Forms
 
             // Nếu nhập CCCD thì tìm theo CCCD, nếu không có hoặc trống thì tìm tiếp theo SĐT
             Customer? foundCustomer = null;
-            if (!string.IsNullOrEmpty(cccd))
+            try
             {
-                foundCustomer = _customerService.GetCustomerByIdentityNumber(cccd);
+                if (!string.IsNullOrEmpty(cccd))
+                {
+                    foundCustomer = _customerService.GetCustomerByIdentityNumber(cccd);
+                }
+                if (foundCustomer == null && !string.IsNullOrEmpty(phone))
+                {
+                    foundCustomer = _customerService.GetCustomerByPhone(phone);
+                }
             }
-            if (foundCustomer == null && !string.IsNullOrEmpty(phone))
+            catch (Exception ex)
             {
-                foundCustomer = _customerService.GetCustomerByPhone(phone);
+                AppNotification.ShowWarning(this, ex.Message, "Không thể tra cứu khách hàng");
+                return;
             }
 
             if (foundCustomer != null)
@@ -298,7 +306,7 @@ namespace HotelBookingManagement.Forms
             try
             {
                 // 0. Kiểm tra phiên đăng nhập của nhân viên
-                if (UserSession.CurrentUser == null || UserSession.CurrentUser.UserId <= 0)
+                if (UserSession.UserId is not int actorId || actorId <= 0)
                 {
                     MessageBox.Show("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại!", "Lỗi phiên làm việc", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
@@ -403,7 +411,7 @@ namespace HotelBookingManagement.Forms
                     CheckOutDate = checkOut,
                     Status = "PENDING",
                     TotalAmount = totalAmount,
-                    CreatedBy = UserSession.CurrentUser.UserId,
+                    CreatedBy = actorId,
                     CreatedAt = DateTime.Now
                 };
 

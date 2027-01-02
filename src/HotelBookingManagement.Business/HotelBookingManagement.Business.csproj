@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="HotelBookingManagement.Tests" />
     <ProjectReference Include="..\HotelBookingManagement.Data\HotelBookingManagement.Data.csproj" />
     <ProjectReference Include="..\HotelBookingManagement.Models\HotelBookingManagement.Models.csproj" />
   </ItemGroup>

@@ -14,14 +14,19 @@ public class CustomerService : ICustomerService
 {
 	private readonly ICustomerRepository _customerRepository;
 	private readonly IBookingRepository _bookingRepository;
+	private readonly AuthorizationService _authorization;
 
 	/// <summary>
 	/// Constructor hỗ trợ Dependency Injection với đầy đủ Repository
 	/// </summary>
 	public CustomerService(ICustomerRepository customerRepository, IBookingRepository bookingRepository)
+		: this(customerRepository, bookingRepository, null) { }
+
+	internal CustomerService(ICustomerRepository customerRepository, IBookingRepository bookingRepository, IUserRepository? users)
 	{
 		_customerRepository = customerRepository ?? throw new ArgumentNullException(nameof(customerRepository));
 		_bookingRepository = bookingRepository ?? throw new ArgumentNullException(nameof(bookingRepository));
+		_authorization = new AuthorizationService(users);
 	}
 
 	/// <summary>
@@ -40,29 +45,34 @@ public class CustomerService : ICustomerService
 
 	public IEnumerable<Customer> GetAllCustomers()
 	{
+		_authorization.Demand(Permission.Staff);
 		return _customerRepository.GetAll();
 	}
 
 	public Customer? GetCustomerById(int customerId)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (customerId <= 0) return null;
 		return _customerRepository.GetById(customerId);
 	}
 
 	public Customer? GetCustomerByPhone(string phone)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (string.IsNullOrWhiteSpace(phone)) return null;
 		return _customerRepository.GetByPhone(phone.Trim());
 	}
 
 	public Customer? GetCustomerByIdentityNumber(string identityNumber)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (string.IsNullOrWhiteSpace(identityNumber)) return null;
 		return _customerRepository.GetByIdentityNumber(identityNumber.Trim());
 	}
 
 	public IEnumerable<Customer> SearchCustomers(string keyword)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (string.IsNullOrWhiteSpace(keyword))
 		{
 			return _customerRepository.GetAll();
@@ -73,6 +83,7 @@ public class CustomerService : ICustomerService
 
 	public bool CreateCustomer(Customer customer, out string errorMessage)
 	{
+		_authorization.Demand(Permission.Staff);
 		errorMessage = string.Empty;
 
 		try
@@ -115,6 +126,7 @@ public class CustomerService : ICustomerService
 
 	public bool UpdateCustomer(Customer customer, out string errorMessage)
 	{
+		_authorization.Demand(Permission.Staff);
 		errorMessage = string.Empty;
 
 		if (customer == null)
@@ -164,6 +176,7 @@ public class CustomerService : ICustomerService
 
 	public bool DeleteCustomer(int customerId, out string errorMessage)
 	{
+		_authorization.Demand(Permission.Manager);
 		errorMessage = string.Empty;
 
 		if (customerId <= 0)
@@ -209,6 +222,7 @@ public class CustomerService : ICustomerService
 	/// <returns>Danh sách các đơn đặt phòng kèm chi tiết phòng và thanh toán</returns>
 	public IEnumerable<Booking> GetCustomerBookingHistory(int customerId)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (customerId <= 0)
 		{
 			return Enumerable.Empty<Booking>();

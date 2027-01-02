@@ -155,10 +155,17 @@ public partial class BookingsControl : UserControl
         if (!AppNotification.ConfirmDanger(this, prompt, refund > 0 ? "Xác nhận đã hoàn tiền và hủy đơn" : "Xác nhận hủy đơn"))
             return;
 
-        if (_bookingService.CancelBooking(booking.BookingId, out string error, refund))
-            AppNotification.ShowSuccess(this, $"Đã hủy đơn #{booking.BookingId}. Đã hoàn {refund:N2} ₫.");
-        else
-            AppNotification.ShowWarning(this, error, "Không thể hủy đơn");
+        try
+        {
+            if (_bookingService.CancelBooking(booking.BookingId, out string error, refund))
+                AppNotification.ShowSuccess(this, $"Đã hủy đơn #{booking.BookingId}. Đã hoàn {refund:N2} ₫.");
+            else
+                AppNotification.ShowWarning(this, error, "Không thể hủy đơn");
+        }
+        catch (Exception ex)
+        {
+            AppNotification.ShowWarning(this, ex.Message, "Không thể hủy đơn");
+        }
 
         Reload();
     }

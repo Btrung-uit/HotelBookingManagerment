@@ -13,23 +13,29 @@ public class UserSession
 	public static User? CurrentUser { get; private set; }
 
 	// Kiểm tra xem hiện tại đã có người đăng nhập hay chưa
-	public static bool IsLoggedIn => CurrentUser != null;
+	public static bool IsLoggedIn => UserId.HasValue;
+
+	public static int? UserId { get; private set; }
 
 	// Kiểm tra nhanh người dùng có quyền Quản lý hay không	(Không phân biệt hoa thường)
-	public static bool IsManager => CurrentUser?.Role.Equals("Manager", StringComparison.OrdinalIgnoreCase) == true;
+	public static bool IsManager => string.Equals(CurrentUser?.Role, "Manager", StringComparison.OrdinalIgnoreCase);
 
 	// Kiểm tra nhanh người dùng có quyền Tiếp tân hay không
-	public static bool IsReceptionist => CurrentUser?.Role.Equals("Receptionist", StringComparison.OrdinalIgnoreCase) == true;
+	public static bool IsReceptionist => string.Equals(CurrentUser?.Role, "Receptionist", StringComparison.OrdinalIgnoreCase);
 
 	// Thiết lập phiên làm việc khi người dùng đăng nhập thành công
-	public static void Login(User user)
+	internal static void Login(User user)
 	{
 		CurrentUser = user ?? throw new ArgumentNullException(nameof(user));
+		UserId = user.UserId;
 	}
+
+	internal static void Refresh(User user) => CurrentUser = user;
 
 	// Xóa phiên làm việc khi người dùng bấm Đăng xuất
 	public static void Logout()
 	{
 		CurrentUser = null;
+		UserId = null;
 	}
 }

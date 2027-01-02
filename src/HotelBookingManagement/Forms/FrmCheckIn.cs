@@ -242,7 +242,18 @@ namespace HotelBookingManagement.Forms
                 return;
             }
 
-            bool isValid = _checkInService.ValidateBookingForCheckIn(_currentBooking, dtpActualCheckIn.Value, out string errorMsg);
+            bool isValid;
+            string errorMsg;
+            try
+            {
+                isValid = _checkInService.ValidateBookingForCheckIn(_currentBooking, dtpActualCheckIn.Value, out errorMsg);
+            }
+            catch (Exception ex)
+            {
+                SetValidationBanner(false, ex.Message);
+                SetConfirmButtonEnabled(false);
+                return;
+            }
             if (isValid)
             {
                 SetValidationBanner(true, $"Đơn #{_currentBooking.BookingId} đủ điều kiện nhận phòng ({_currentBooking.BookingDetails.Count} phòng sẵn sàng).");

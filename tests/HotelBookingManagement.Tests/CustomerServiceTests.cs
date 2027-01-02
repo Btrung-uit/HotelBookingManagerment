@@ -11,16 +11,19 @@ namespace HotelBookingManagement.Tests;
 /// <summary>
 /// Unit Tests cho CustomerService (Task TEST01 - TV02)
 /// </summary>
+[Collection("Authorization session")]
 public class CustomerServiceTests
 {
 	private readonly FakeBookingRepository _bookingRepo = new();
+	private readonly FakeUserRepository _users;
 	private readonly FakeCustomerRepository _customerRepo;
 	private readonly CustomerService _service;
 
 	public CustomerServiceTests()
 	{
+		_users = AuthorizationTestSession.Login("Manager");
 		_customerRepo = new FakeCustomerRepository(_bookingRepo);
-		_service = new CustomerService(_customerRepo, _bookingRepo);
+		_service = new CustomerService(_customerRepo, _bookingRepo, _users);
 	}
 
 	private static Customer CreateValidCustomer(string suffix = "1") => new()

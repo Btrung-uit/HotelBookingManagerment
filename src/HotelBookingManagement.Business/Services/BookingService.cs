@@ -12,20 +12,26 @@ namespace HotelBookingManagement.Business.Services
     {
         private readonly IBookingRepository _bookingRepo;
         private readonly IRoomRepository _roomRepo;
+        private readonly AuthorizationService _authorization;
 
         public BookingService() : this(new BookingRepository(), new RoomRepository())
         {
         }
 
         public BookingService(IBookingRepository bookingRepo, IRoomRepository roomRepo)
+            : this(bookingRepo, roomRepo, null) { }
+
+        internal BookingService(IBookingRepository bookingRepo, IRoomRepository roomRepo, IUserRepository? users)
         {
             _bookingRepo = bookingRepo ?? throw new ArgumentNullException(nameof(bookingRepo));
             _roomRepo = roomRepo ?? throw new ArgumentNullException(nameof(roomRepo));
+            _authorization = new AuthorizationService(users);
         }
 
         // --- TASK BOOK05 & BOOK06: Tạo Booking và chặn trùng lịch ---
         public Booking? CreateBooking(Booking newBooking, List<int> selectedRoomIds)
         {
+            _authorization.Demand(Permission.Staff, newBooking?.CreatedBy);
             if (newBooking == null || selectedRoomIds == null || selectedRoomIds.Count == 0)
                 return null;
 
@@ -55,6 +61,7 @@ namespace HotelBookingManagement.Business.Services
         // --- TASK BOOK04: Lấy danh sách phòng trống ---
         public List<Room> GetAvailableRooms(DateTime checkInDate, DateTime checkOutDate, int roomTypeId)
         {
+            _authorization.Demand(Permission.Staff);
             int? filterTypeId = roomTypeId > 0 ? roomTypeId : null;
             return _roomRepo.GetAvailableRoomsByDateRange(checkInDate, checkOutDate, filterTypeId).ToList();
         }
@@ -62,6 +69,7 @@ namespace HotelBookingManagement.Business.Services
         // --- TASK BOOK05: Kiểm tra phòng có trống trong khoảng ngày không ---
         public bool IsRoomAvailable(int roomId, DateTime checkInDate, DateTime checkOutDate)
         {
+            _authorization.Demand(Permission.Staff);
             if (roomId <= 0 || checkOutDate <= checkInDate)
                 return false;
 
@@ -75,6 +83,7 @@ namespace HotelBookingManagement.Business.Services
         // --- Tính toán chi phí dự kiến ---
         public decimal EstimateBookingCost(List<int> roomIds, DateTime checkInDate, DateTime checkOutDate)
         {
+            _authorization.Demand(Permission.Staff);
             if (roomIds == null || roomIds.Count == 0 || checkOutDate <= checkInDate)
                 return 0m;
 
@@ -96,6 +105,7 @@ namespace HotelBookingManagement.Business.Services
         // --- TASK BOOK07: Hủy Booking (chống ghi đè đồng thời với Check-in) ---
         public bool CancelBooking(int bookingId, out string errorMessage, decimal confirmedRefund = 0)
         {
+            _authorization.Demand(Permission.Staff);
             errorMessage = string.Empty;
             if (bookingId <= 0)
             {
@@ -145,6 +155,7 @@ namespace HotelBookingManagement.Business.Services
 
         public IEnumerable<Booking> GetAll()
         {
+            _authorization.Demand(Permission.Staff);
             return _bookingRepo.GetAll();
         }
     }

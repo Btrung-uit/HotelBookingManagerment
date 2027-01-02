@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Data.Repositories;
@@ -631,6 +632,7 @@ namespace HotelBookingManagement.Controls
 
             try
             {
+                new AuthorizationService().Demand(Permission.Manager);
                 WriteReportCsv(dialog.FileName, fromDate, toDate, _latestSummary);
                 MessageBox.Show($"Đã xuất báo cáo thành công:\n{dialog.FileName}", "Xuất CSV",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);

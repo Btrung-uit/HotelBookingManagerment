@@ -3,7 +3,6 @@ using System.Windows.Forms;
 using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
-using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.UI;
 
 namespace HotelBookingManagement.Forms
@@ -14,8 +13,7 @@ namespace HotelBookingManagement.Forms
 		public LoginForm()
 		{
 			InitializeComponent();
-			var userRepository = new UserRepository();
-			_authService =  new AuthService(userRepository);
+			_authService = new AuthService();
 		}
 
 		private void LoginForm_Load(object sender, EventArgs e)

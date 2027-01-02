@@ -17,6 +17,8 @@ namespace HotelBookingManagement.Forms
         private readonly Color _activeNavColor = Color.FromArgb(13, 110, 253);
         private readonly Color _defaultNavColor = Color.FromArgb(34, 40, 60);
         private readonly IDashboardService _dashboardService;
+        private readonly AuthorizationService _authorization = new();
+        private readonly System.Windows.Forms.Timer _sessionTimer = new() { Interval = 10000 };
         private DashboardStats? _latestStats;
         private BookingStatusStats? _latestBookingStats;
         private bool _bookingFilterReady;
@@ -72,6 +74,15 @@ namespace HotelBookingManagement.Forms
             AppButtonStyler.Apply(btnGoToRooms, AppButtonVariant.Primary);
             var dashboardRepo = new DashboardRepository();
             _dashboardService = new DashboardService(dashboardRepo);
+            _sessionTimer.Tick += (_, _) =>
+            {
+                if (Form.ActiveForm == this) RefreshSession();
+            };
+            Activated += (_, _) =>
+            {
+                if (_sessionTimer.Enabled) RefreshSession();
+            };
+            FormClosed += (_, _) => _sessionTimer.Dispose();
         }
 
         private void InitializeBookingStatsSection()
@@ -399,20 +410,8 @@ namespace HotelBookingManagement.Forms
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-            // 1. Hiển thị thông tin người đăng nhập từ UserSession
-            if (UserSession.IsLoggedIn)
-            {
-                string roleName = UserSession.IsManager ? "Quản lý (Manager)" : "Tiếp tân (Receptionist)";
-                lblUserGreeting.Text = $"Xin chào: {UserSession.CurrentUser?.FullName} | Vai trò: {roleName}";
-            }
-            else
-            {
-                lblUserGreeting.Text = "Chưa đăng nhập";
-            }
-
-            // 2. PHÂN QUYỀN (Role-Based Authorization):
-            // Nút Báo cáo & Doanh thu chỉ Quản lý mới được phép truy cập
-            btnNavReports.Visible = UserSession.IsManager;
+            if (!RefreshSession()) return;
+            _sessionTimer.Start();
 
             // Nạp dữ liệu thống kê ban đầu cho Dashboard
             ShowDashboard();
@@ -421,6 +420,38 @@ namespace HotelBookingManagement.Forms
             if (UserSession.IsLoggedIn)
             {
                 Shown += OnMainFormShownShowGreeting;
+            }
+        }
+
+        private bool RefreshSession()
+        {
+            try
+            {
+                var user = _authorization.Demand(Permission.Staff);
+                bool isManager = UserSession.IsManager;
+                string roleName = isManager ? "Quản lý (Manager)" : "Tiếp tân (Receptionist)";
+                lblUserGreeting.Text = $"Xin chào: {user.FullName} | Vai trò: {roleName}";
+                btnNavReports.Visible = isManager;
+                _roomsControl?.ApplyPermissions();
+                _customersControl?.ApplyPermissions();
+                _paymentsControl?.ApplyPermissions();
+
+                if (!isManager && _reportsControl != null)
+                {
+                    bool wasVisible = _reportsControl.Visible;
+                    _reportsControl.Dispose();
+                    _reportsControl = null;
+                    if (wasVisible) ShowDashboard();
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _sessionTimer.Stop();
+                UserSession.Logout();
+                AppNotification.ShowWarning(this, ex.Message, "Không thể xác thực phiên đăng nhập");
+                Close();
+                return false;
             }
         }
 
@@ -605,7 +636,7 @@ namespace HotelBookingManagement.Forms
 
         private void btnRefreshDashboard_Click(object? sender, EventArgs e)
         {
-            LoadDashboardStats();
+            if (RefreshSession()) LoadDashboardStats();
         }
 
         private void btnGoToRooms_Click(object? sender, EventArgs e)
@@ -688,12 +719,13 @@ namespace HotelBookingManagement.Forms
         // 1. Click nút Tổng quan (Dashboard)
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
-            ShowDashboard();
+            if (RefreshSession()) ShowDashboard();
         }
 
         // 2. Click nút Quản lý Phòng (Module TV02)
         private void btnNavRooms_Click(object sender, EventArgs e)
         {
+            if (!RefreshSession()) return;
             bool returning = _roomsControl != null;
             _roomsControl ??= new RoomsControl();
             SetActiveTab(btnNavRooms, "Phòng và loại phòng");
@@ -705,6 +737,7 @@ namespace HotelBookingManagement.Forms
         // 3. Click nút Quản lý Khách hàng (Module TV02)
         private void btnNavCustomers_Click(object sender, EventArgs e)
         {
+            if (!RefreshSession()) return;
             bool returning = _customersControl != null;
             _customersControl ??= new CustomersControl();
             SetActiveTab(btnNavCustomers, "Khách hàng");
@@ -716,6 +749,7 @@ namespace HotelBookingManagement.Forms
         // 4. Click nút Đặt phòng (Module TV03)
         private void btnNavBookings_Click(object sender, EventArgs e)
         {
+            if (!RefreshSession()) return;
             _bookingsControl ??= new BookingsControl();
             SetActiveTab(btnNavBookings, "Đặt phòng");
             ShowView(_bookingsControl);
@@ -725,6 +759,7 @@ namespace HotelBookingManagement.Forms
         // 5. Click nút Nhận / Trả phòng (Module TV03)
         private void btnNavCheckIn_Click(object sender, EventArgs e)
         {
+            if (!RefreshSession()) return;
             _checkInOutControl ??= new CheckInOutControl();
             SetActiveTab(btnNavCheckIn, "Nhận và trả phòng");
             ShowView(_checkInOutControl);
@@ -734,6 +769,7 @@ namespace HotelBookingManagement.Forms
         // 6. Click nút Báo cáo doanh thu (Module TV04)
         private void btnNavPayments_Click(object sender, EventArgs e)
         {
+            if (!RefreshSession()) return;
             const string title = "Thanh toán và hóa đơn";
             _paymentsControl ??= new PaymentsControl();
             SetActiveTab(btnNavPayments, title);
@@ -743,6 +779,7 @@ namespace HotelBookingManagement.Forms
 
         private void btnNavReports_Click(object sender, EventArgs e)
         {
+            if (!RefreshSession() || !UserSession.IsManager) return;
             _reportsControl ??= new ReportsControl();
             SetActiveTab(btnNavReports, "Báo cáo doanh thu");
             ShowView(_reportsControl);

@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
@@ -45,6 +46,7 @@ namespace HotelBookingManagement.Controls
 			AppButtonStyler.Apply(AppButtonVariant.Danger, btnDelete, btnSetMaintenance);
 			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnManageRoomTypes, btnSearch, btnResetFilter);
 			DataGridViewStyler.ApplyStandardStyle(dgvRooms);
+			ApplyPermissions();
 			dgvRooms.CurrentCellChanged += (_, _) => UpdateSelectedRoom();
 
 			// Ngăn DataGridView tự động sinh cột từ navigation properties
@@ -155,6 +157,15 @@ namespace HotelBookingManagement.Controls
 		/// Nạp danh sách phòng dựa trên từ khóa tìm kiếm (ROOM04) và bộ lọc đa tiêu chí (ROOM05)
 		/// </summary>
 		public void Reload() => LoadRooms();
+
+		internal void ApplyPermissions()
+		{
+			bool canManage = UserSession.IsManager;
+			btnAdd.Enabled = btnUpdate.Enabled = btnDelete.Enabled = canManage;
+			txtRoomNumber.ReadOnly = txtDescription.ReadOnly = !canManage;
+			cboRoomType.Enabled = numFloor.Enabled = canManage;
+			btnManageRoomTypes.Text = canManage ? "Quản lý loại phòng" : "Xem loại phòng";
+		}
 
 		private void LoadRooms()
 		{

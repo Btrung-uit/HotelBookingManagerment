@@ -16,6 +16,7 @@ public class RoomService : IRoomService
 {
 	private readonly IRoomRepository _roomRepository;
 	private readonly IRoomTypeRepository _roomTypeRepository;
+	private readonly AuthorizationService _authorization;
 
 	private static readonly HashSet<string> ValidStatuses = new(StringComparer.OrdinalIgnoreCase)
 	{
@@ -26,9 +27,13 @@ public class RoomService : IRoomService
 	/// Constructor hỗ trợ Dependency Injection với đầy đủ Repository
 	/// </summary>
 	public RoomService(IRoomRepository roomRepository, IRoomTypeRepository roomTypeRepository)
+		: this(roomRepository, roomTypeRepository, null) { }
+
+	internal RoomService(IRoomRepository roomRepository, IRoomTypeRepository roomTypeRepository, IUserRepository? users)
 	{
 		_roomRepository = roomRepository ?? throw new ArgumentNullException(nameof(roomRepository));
 		_roomTypeRepository = roomTypeRepository ?? throw new ArgumentNullException(nameof(roomTypeRepository));
+		_authorization = new AuthorizationService(users);
 	}
 
 	/// <summary>
@@ -42,23 +47,27 @@ public class RoomService : IRoomService
 
 	public IEnumerable<RoomType> GetAllRoomTypes()
 	{
+		_authorization.Demand(Permission.Staff);
 		return _roomTypeRepository.GetAll();
 	}
 
 	public RoomType? GetRoomTypeById(int roomTypeId)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (roomTypeId <= 0) return null;
 		return _roomTypeRepository.GetById(roomTypeId);
 	}
 
 	public int CreateRoomType(RoomType roomType)
 	{
+		_authorization.Demand(Permission.Manager);
 		ValidateRoomType(roomType, isUpdate: false);
 		return _roomTypeRepository.Add(roomType);
 	}
 
 	public bool UpdateRoomType(RoomType roomType)
 	{
+		_authorization.Demand(Permission.Manager);
 		if (roomType.RoomTypeId <= 0)
 		{
 			throw new ArgumentException("Mã loại phòng không hợp lệ để cập nhật.");
@@ -70,6 +79,7 @@ public class RoomService : IRoomService
 
 	public bool DeleteRoomType(int roomTypeId)
 	{
+		_authorization.Demand(Permission.Manager);
 		if (roomTypeId <= 0)
 		{
 			throw new ArgumentException("Mã loại phòng không hợp lệ để xóa.");
@@ -125,29 +135,34 @@ public class RoomService : IRoomService
 
 	public IEnumerable<Room> GetAllRooms()
 	{
+		_authorization.Demand(Permission.Staff);
 		return _roomRepository.GetAll();
 	}
 
 	public Room? GetRoomById(int roomId)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (roomId <= 0) return null;
 		return _roomRepository.GetById(roomId);
 	}
 
 	public Room? GetRoomByNumber(string roomNumber)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (string.IsNullOrWhiteSpace(roomNumber)) return null;
 		return _roomRepository.GetByRoomNumber(roomNumber.Trim());
 	}
 
 	public int CreateRoom(Room room)
 	{
+		_authorization.Demand(Permission.Manager);
 		ValidateRoom(room, isUpdate: false);
 		return _roomRepository.Add(room);
 	}
 
 	public bool UpdateRoom(Room room)
 	{
+		_authorization.Demand(Permission.Manager);
 		if (room.RoomId <= 0)
 		{
 			throw new ArgumentException("Mã phòng không hợp lệ để cập nhật.");
@@ -168,6 +183,7 @@ public class RoomService : IRoomService
 
 	public bool DeleteRoom(int roomId)
 	{
+		_authorization.Demand(Permission.Manager);
 		if (roomId <= 0)
 		{
 			throw new ArgumentException("Mã phòng không hợp lệ để xóa.");
@@ -261,6 +277,7 @@ public class RoomService : IRoomService
 
 	public bool ApplyStatusAction(int roomId, string expectedStatus, RoomStatusAction action, string? maintenanceNote = null)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (roomId <= 0)
 		{
 			throw new ArgumentException("Mã phòng không hợp lệ.");
@@ -339,6 +356,7 @@ public class RoomService : IRoomService
 
 	public (int Total, int Available, int Reserved, int Occupied, int Cleaning, int Maintenance) GetRoomStatusSummary()
 	{
+		_authorization.Demand(Permission.Staff);
 		var allRooms = _roomRepository.GetAll().ToList();
 		int total = allRooms.Count;
 		int available = allRooms.Count(r => string.Equals(r.Status, "AVAILABLE", StringComparison.OrdinalIgnoreCase));
@@ -356,6 +374,7 @@ public class RoomService : IRoomService
 
 	public IEnumerable<Room> SearchRooms(string keyword)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (string.IsNullOrWhiteSpace(keyword))
 		{
 			return GetAllRooms();
@@ -374,11 +393,13 @@ public class RoomService : IRoomService
 
 	public IEnumerable<Room> FilterRooms(int? roomTypeId, string? status, int? floor)
 	{
+		_authorization.Demand(Permission.Staff);
 		return _roomRepository.GetByFilter(roomTypeId, status, floor);
 	}
 
 	public IEnumerable<int> GetDistinctFloors()
 	{
+		_authorization.Demand(Permission.Staff);
 		return _roomRepository.GetAll()
 			.Select(r => r.Floor)
 			.Distinct()
@@ -387,11 +408,13 @@ public class RoomService : IRoomService
 
 	public IEnumerable<Room> GetAvailableRooms(int? roomTypeId = null)
 	{
+		_authorization.Demand(Permission.Staff);
 		return _roomRepository.GetAvailableRooms(roomTypeId);
 	}
 
 	public IEnumerable<Room> GetAvailableRoomsByDateRange(DateTime checkIn, DateTime checkOut, int? roomTypeId = null)
 	{
+		_authorization.Demand(Permission.Staff);
 		if (checkOut <= checkIn)
 		{
 			throw new ArgumentException("Ngày trả phòng (Check-out) phải sau ngày nhận phòng (Check-in).");

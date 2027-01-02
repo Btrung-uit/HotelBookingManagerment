@@ -11,15 +11,18 @@ namespace HotelBookingManagement.Tests;
 /// <summary>
 /// Unit Tests cho RoomService (Task TEST02 - TV02)
 /// </summary>
+[Collection("Authorization session")]
 public class RoomServiceTests
 {
 	private readonly FakeRoomRepository _roomRepo = new();
 	private readonly FakeRoomTypeRepository _roomTypeRepo = new();
+	private readonly FakeUserRepository _users;
 	private readonly RoomService _service;
 
 	public RoomServiceTests()
 	{
-		_service = new RoomService(_roomRepo, _roomTypeRepo);
+		_users = AuthorizationTestSession.Login("Manager");
+		_service = new RoomService(_roomRepo, _roomTypeRepo, _users);
 	}
 
 	private int SeedRoomType(string name = "Standard", int capacity = 2, decimal price = 500_000m)
@@ -219,7 +222,7 @@ public class RoomServiceTests
 		Assert.Equal((5, 1, 1, 1, 1, 1), summary);
 	}
 
-	private sealed class FakeRoomTypeRepository : IRoomTypeRepository
+	internal sealed class FakeRoomTypeRepository : IRoomTypeRepository
 	{
 		private readonly List<RoomType> _items = new();
 		private int _nextId = 1;
@@ -249,7 +252,7 @@ public class RoomServiceTests
 				(!excludeRoomTypeId.HasValue || rt.RoomTypeId != excludeRoomTypeId.Value));
 	}
 
-	private sealed class FakeRoomRepository : IRoomRepository
+	internal sealed class FakeRoomRepository : IRoomRepository
 	{
 		private readonly List<Room> _items = new();
 		private int _nextId = 1;

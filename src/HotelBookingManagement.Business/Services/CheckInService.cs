@@ -14,6 +14,7 @@ public class CheckInService : ICheckInService
     private readonly IRoomRepository _roomRepo;
     private readonly IPaymentRepository _paymentRepo;
     private readonly ICheckInRepository _checkInRepo;
+    private readonly AuthorizationService _authorization;
 
     public CheckInService()
         : this(new BookingRepository(), new RoomRepository(), new PaymentRepository(), new CheckInRepository())
@@ -25,11 +26,16 @@ public class CheckInService : ICheckInService
         IRoomRepository roomRepo,
         IPaymentRepository paymentRepo,
         ICheckInRepository checkInRepo)
+        : this(bookingRepo, roomRepo, paymentRepo, checkInRepo, null) { }
+
+    internal CheckInService(IBookingRepository bookingRepo, IRoomRepository roomRepo,
+        IPaymentRepository paymentRepo, ICheckInRepository checkInRepo, IUserRepository? users)
     {
         _bookingRepo = bookingRepo ?? throw new ArgumentNullException(nameof(bookingRepo));
         _roomRepo = roomRepo ?? throw new ArgumentNullException(nameof(roomRepo));
         _paymentRepo = paymentRepo ?? throw new ArgumentNullException(nameof(paymentRepo));
         _checkInRepo = checkInRepo ?? throw new ArgumentNullException(nameof(checkInRepo));
+        _authorization = new AuthorizationService(users);
     }
 
     private static bool TryParseBookingId(string keyword, out int bookingId)
@@ -45,6 +51,7 @@ public class CheckInService : ICheckInService
     // [TASK CI02] Lấy thông tin chi tiết đơn đặt phòng theo BookingId
     public Booking GetBookingForCheckIn(int bookingId)
     {
+        _authorization.Demand(Permission.Staff);
         if (bookingId <= 0)
             throw new ArgumentException("Mã đặt phòng không hợp lệ.", nameof(bookingId));
 
@@ -58,6 +65,7 @@ public class CheckInService : ICheckInService
     // [TASK CI02] Tìm kiếm các đơn đặt phòng chờ nhận phòng (ưu tiên khớp chính xác BookingId)
     public List<Booking> SearchBookingsForCheckIn(string? keyword)
     {
+        _authorization.Demand(Permission.Staff);
         var allBookings = _bookingRepo.GetAll()
             .Where(b => string.Equals(b.Status, "PENDING", StringComparison.OrdinalIgnoreCase)
                      || string.Equals(b.Status, "CONFIRMED", StringComparison.OrdinalIgnoreCase))
@@ -87,6 +95,7 @@ public class CheckInService : ICheckInService
     // [TASK CO01] Tìm kiếm các đơn đang lưu trú (ưu tiên khớp chính xác BookingId)
     public List<Booking> SearchBookingsForCheckOut(string? keyword)
     {
+        _authorization.Demand(Permission.Staff);
         var stayingBookings = _bookingRepo.GetAll()
             .Where(b => string.Equals(b.Status, "CHECKED_IN", StringComparison.OrdinalIgnoreCase))
             .ToList();
@@ -125,6 +134,7 @@ public class CheckInService : ICheckInService
     // Lấy danh sách đơn phục vụ màn hình tổng quan Check-in / Check-out
     public List<Booking> GetActiveBookingsForFrontDesk(string? keyword = null, string? statusFilter = null)
     {
+        _authorization.Demand(Permission.Staff);
         var list = _bookingRepo.GetAll()
             .Where(b => b.Status == "PENDING" || b.Status == "CONFIRMED" || b.Status == "CHECKED_IN")
             .ToList();
@@ -168,6 +178,7 @@ public class CheckInService : ICheckInService
     // [TASK CI03] Xác thực đầy đủ điều kiện nghiệp vụ trước khi check-in
     public bool ValidateBookingForCheckIn(Booking? booking, DateTime actualCheckInTime, out string errorMessage)
     {
+        _authorization.Demand(Permission.Staff);
         errorMessage = string.Empty;
 
         if (booking == null)
@@ -254,6 +265,7 @@ public class CheckInService : ICheckInService
     // [TASK CI03 + CI04] Thực hiện check-in và lưu ActualCheckInAt
     public bool ProcessCheckIn(int bookingId, DateTime actualCheckInTime)
     {
+        _authorization.Demand(Permission.Staff);
         var booking = GetBookingForCheckIn(bookingId);
 
         if (!ValidateBookingForCheckIn(booking, actualCheckInTime, out string errorMessage))
@@ -266,6 +278,7 @@ public class CheckInService : ICheckInService
 
     public decimal GetTotalPaid(int bookingId)
     {
+        _authorization.Demand(Permission.Staff);
         return _paymentRepo.GetTotalPaidByBookingId(bookingId);
     }
 
@@ -357,6 +370,7 @@ public class CheckInService : ICheckInService
     // [TASK CO02] Tính tổng hóa đơn cuối kỳ lưu trú theo chuẩn interface
     public decimal CalculateFinalBill(int bookingId, DateTime actualCheckOutTime)
     {
+        _authorization.Demand(Permission.Staff);
         var booking = GetBookingForCheckIn(bookingId);
         return CalculateFinalBill(booking, actualCheckOutTime, 0m);
     }
@@ -382,6 +396,7 @@ public class CheckInService : ICheckInService
     public bool ProcessCheckOut(int bookingId, DateTime actualCheckOutTime, decimal surcharge, string paymentMethod,
         decimal? expectedBalance = null)
     {
+        _authorization.Demand(surcharge != 0m ? Permission.Manager : Permission.Staff);
         var booking = GetBookingForCheckIn(bookingId);
 
         if (!ValidateBookingForCheckOut(booking, actualCheckOutTime, out string errorMessage))
@@ -399,6 +414,7 @@ public class CheckInService : ICheckInService
         if (remaining > 0)
             PaymentService.Validate(remaining, remaining, paymentMethod);
 
+        _authorization.Demand(surcharge != 0m ? Permission.Manager : Permission.Staff);
         return _checkInRepo.ExecuteCheckOutTransaction(bookingId, finalBill, remaining, paymentMethod, actualCheckOutTime);
     }
 }

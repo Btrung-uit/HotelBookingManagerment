@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
 using HotelBookingManagement.UI;
@@ -95,6 +96,7 @@ namespace HotelBookingManagement.Forms
 
         private void FrmCheckOut_Load(object? sender, EventArgs e)
         {
+            ApplyPermissions();
             dtpActualCheckOut.Value = DateTime.Now;
             SetConfirmButtonEnabled(false);
 
@@ -107,6 +109,12 @@ namespace HotelBookingManagement.Forms
             {
                 ExecuteSearch(showEmptyAlert: false);
             }
+        }
+
+        private void ApplyPermissions()
+        {
+            nudSurcharge.Enabled = UserSession.IsManager;
+            if (!nudSurcharge.Enabled) nudSurcharge.Value = 0;
         }
 
         // [TASK CO01] Tìm đơn đang lưu trú (ưu tiên mã đơn khớp chính xác; nhiều đơn khớp thì yêu cầu chọn)
@@ -381,6 +389,7 @@ namespace HotelBookingManagement.Forms
             catch (Exception ex)
             {
                 AppNotification.ShowWarning(this, $"Không thể hoàn tất trả phòng:\n{ex.Message}", "Lỗi trả phòng");
+                ApplyPermissions();
                 LoadSpecificBooking(_currentBooking.BookingId);
             }
         }

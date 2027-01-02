@@ -1,4 +1,5 @@
 using HotelBookingManagement.Business.Services;
+using HotelBookingManagement.Business;
 using HotelBookingManagement.Data.Database;
 using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
@@ -6,6 +7,84 @@ using Microsoft.Data.SqlClient;
 
 if (args.Length != 0)
 {
+    if (args.Length == 3 && args[0] == "--t04-authorization" && args[1] == "--database")
+    {
+        string expectedDatabaseT04 = args[2];
+        if (!System.Text.RegularExpressions.Regex.IsMatch(expectedDatabaseT04, @"^HotelBookingDB_T04_[A-Za-z0-9_]+$"))
+            throw new InvalidOperationException("T04 smoke requires an isolated HotelBookingDB_T04_<run> database.");
+        string t04Connection = ConnectionSettings.Resolve();
+        var t04Builder = new SqlConnectionStringBuilder(t04Connection);
+        if (!string.Equals(t04Builder.InitialCatalog, expectedDatabaseT04, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("T04 connection target differs from the expected isolated database.");
+        using (var guardConnection = new SqlConnection(t04Builder.ConnectionString))
+        {
+            guardConnection.Open();
+            using var guardCommand = new SqlCommand("SELECT DB_NAME();", guardConnection);
+            if (!string.Equals(Convert.ToString(guardCommand.ExecuteScalar()), expectedDatabaseT04, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("T04 SQL context differs from the expected isolated database.");
+        }
+        DatabaseConnection.ConnectionString = t04Builder.ConnectionString;
+        var authT04 = new AuthService();
+        var roomServiceT04 = new RoomService();
+        var checkInServiceT04 = new CheckInService();
+        var dashboardT04 = new DashboardService(new DashboardRepository());
+        var userRepoT04 = new UserRepository();
+        var receptionistT04 = userRepoT04.GetByUsername("receptionist") ?? throw new InvalidOperationException("T04 seeded Receptionist is missing.");
+        Check(authT04.Login("receptionist", "Reception@123", out var loginErrorT04), $"Receptionist login: {loginErrorT04}");
+        AssertDenied(() => roomServiceT04.CreateRoomType(new RoomType()));
+        AssertDenied(() => dashboardT04.GetRevenueSummary(DateTime.Today, DateTime.Today));
+        AssertDenied(() => checkInServiceT04.ProcessCheckOut(1, DateTime.Now, 1m, "CASH"));
+        Check(authT04.Login("admin", "Admin@123", out loginErrorT04), $"Manager login: {loginErrorT04}");
+        string typeNameT04 = $"T04 {Guid.NewGuid():N}";
+        int typeIdT04 = roomServiceT04.CreateRoomType(new RoomType { Name = typeNameT04, Capacity = 1, PricePerNight = 1m });
+        Check(typeIdT04 > 0 && roomServiceT04.DeleteRoomType(typeIdT04), "Manager direct service create and delete succeeded");
+
+        try
+        {
+            Check(authT04.Login("receptionist", "Reception@123", out loginErrorT04), $"login before live role change: {loginErrorT04}");
+            using (var updateConnection = new SqlConnection(t04Builder.ConnectionString))
+            {
+                updateConnection.Open();
+                using var promote = new SqlCommand("UPDATE dbo.Users SET Role = 'Manager' WHERE UserId = @UserId;", updateConnection);
+                promote.Parameters.AddWithValue("@UserId", receptionistT04.UserId);
+                Check(promote.ExecuteNonQuery() == 1, "isolated Receptionist fixture promoted");
+            }
+            int promotedTypeId = roomServiceT04.CreateRoomType(new RoomType { Name = $"T04 promoted {Guid.NewGuid():N}", Capacity = 1, PricePerNight = 1m });
+            Check(promotedTypeId > 0, "active session recognized live Manager role after database change");
+            Check(roomServiceT04.DeleteRoomType(promotedTypeId), "promoted Manager removed the temporary room type");
+            using (var updateConnection = new SqlConnection(t04Builder.ConnectionString))
+            {
+                updateConnection.Open();
+                using var demote = new SqlCommand("UPDATE dbo.Users SET Role = 'Receptionist' WHERE UserId = @UserId;", updateConnection);
+                demote.Parameters.AddWithValue("@UserId", receptionistT04.UserId);
+                Check(demote.ExecuteNonQuery() == 1, "isolated Manager fixture demoted");
+            }
+            AssertDenied(() => roomServiceT04.CreateRoomType(new RoomType { Name = $"T04 demoted {Guid.NewGuid():N}", Capacity = 1, PricePerNight = 1m }));
+            using (var updateConnection = new SqlConnection(t04Builder.ConnectionString))
+            {
+                updateConnection.Open();
+                using var lockAccount = new SqlCommand("UPDATE dbo.Users SET IsActive = 0 WHERE UserId = @UserId;", updateConnection);
+                lockAccount.Parameters.AddWithValue("@UserId", receptionistT04.UserId);
+                Check(lockAccount.ExecuteNonQuery() == 1, "isolated Receptionist fixture locked");
+            }
+            AssertDenied(() => roomServiceT04.ApplyStatusAction(1, "CLEANING", RoomStatusAction.FinishCleaning));
+            Check(!UserSession.IsLoggedIn, "locked account invalidated the live session");
+        }
+        finally
+        {
+            using var restoreConnection = new SqlConnection(t04Builder.ConnectionString);
+            restoreConnection.Open();
+            using var restore = new SqlCommand("UPDATE dbo.Users SET Role = @Role, IsActive = @IsActive WHERE UserId = @UserId;", restoreConnection);
+            restore.Parameters.AddWithValue("@Role", receptionistT04.Role);
+            restore.Parameters.AddWithValue("@IsActive", receptionistT04.IsActive);
+            restore.Parameters.AddWithValue("@UserId", receptionistT04.UserId);
+            restore.ExecuteNonQuery();
+            UserSession.Logout();
+        }
+        Console.WriteLine($"T04 AUTHORIZATION SMOKE PASS: Database={expectedDatabaseT04}; ReceptionistId={receptionistT04.UserId}.");
+        return;
+    }
+
     // Read-only T03 probe: exercise the exact app configuration and startup path.
     if (args.Length != 3 || args[0] != "--connection-only" || args[1] != "--database")
         throw new ArgumentException("Usage: --connection-only --database HotelBookingDB_T03_<run>");
@@ -28,7 +107,7 @@ if (args.Length != 0)
 
     DatabaseConnection.ConnectionString = resolved;
     Check(DatabaseConnection.TestConnection(out string message), message);
-    var auth = new AuthService(new UserRepository());
+    var auth = new AuthService();
     Check(auth.Login("admin", "Admin@123", out var loginError), $"demo login: {loginError}");
     Console.WriteLine($"PASS: T03 application configuration and startup schema guard for {probeDatabase}.");
     return;
@@ -61,6 +140,20 @@ static void Check(bool condition, string assertion)
     Console.WriteLine($"PASS: {assertion}");
 }
 
+static void AssertDenied(Action operation)
+{
+    try
+    {
+        operation();
+    }
+    catch (UnauthorizedAccessException)
+    {
+        Console.WriteLine("PASS: direct unauthorized service call rejected");
+        return;
+    }
+    throw new InvalidOperationException("ASSERTION FAILED: unauthorized direct service call was accepted.");
+}
+
 var customers = new CustomerRepository();
 var rooms = new RoomRepository();
 var users = new UserRepository();
@@ -71,6 +164,7 @@ var roomService = new RoomService();
 
 var actor = users.GetByUsername("admin") ?? throw new InvalidOperationException("Seeded admin user not found.");
 Check(actor.IsActive, $"seeded actor {actor.Username} is active (UserId={actor.UserId})");
+Check(new AuthService().Login(actor.Username, "Admin@123", out var actorLoginError), $"service session login: {actorLoginError}");
 
 var room = bookingService.GetAvailableRooms(DateTime.Today, DateTime.Today.AddDays(1), 0)
         .FirstOrDefault(r => r.Status == "AVAILABLE" && r.RoomType?.PricePerNight > 0m)

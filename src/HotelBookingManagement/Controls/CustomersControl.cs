@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
@@ -42,6 +43,7 @@ namespace HotelBookingManagement.Controls
 			AppButtonStyler.Apply(btnDelete, AppButtonVariant.Danger);
 			AppButtonStyler.Apply(AppButtonVariant.Secondary, btnClear, btnBookingHistory, btnSearch, btnRefresh);
 			DataGridViewStyler.ApplyStandardStyle(dgvCustomers);
+			ApplyPermissions();
 
 			// Ngăn DataGridView tự động sinh cột từ navigation properties (như Bookings)
 			dgvCustomers.AutoGenerateColumns = false;
@@ -62,6 +64,8 @@ namespace HotelBookingManagement.Controls
 		/// Tải danh sách khách hàng từ Service lên DataGridView
 		/// </summary>
 		public void Reload() => LoadCustomerData(txtSearch.Text);
+
+		internal void ApplyPermissions() => btnDelete.Enabled = UserSession.IsManager;
 
 		private void LoadCustomerData(string? searchKeyword = null)
 		{
@@ -169,34 +173,42 @@ namespace HotelBookingManagement.Controls
 		/// </summary>
 		private void btnAdd_Click(object? sender, EventArgs e)
 		{
-			var customer = new Customer
+			try
 			{
-				FullName = txtFullName.Text.Trim(),
-				Phone = txtPhone.Text.Trim(),
-				IdentityNumber = txtIdentityNumber.Text.Trim(),
-				Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
-				Address = string.IsNullOrWhiteSpace(txtAddress.Text) ? null : txtAddress.Text.Trim(),
-				DateOfBirth = dtpDateOfBirth.Checked ? dtpDateOfBirth.Value.Date : null
-			};
+				var customer = new Customer
+				{
+					FullName = txtFullName.Text.Trim(),
+					Phone = txtPhone.Text.Trim(),
+					IdentityNumber = txtIdentityNumber.Text.Trim(),
+					Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
+					Address = string.IsNullOrWhiteSpace(txtAddress.Text) ? null : txtAddress.Text.Trim(),
+					DateOfBirth = dtpDateOfBirth.Checked ? dtpDateOfBirth.Value.Date : null
+				};
 
-			if (!_customerService.CreateCustomer(customer, out string errorMessage))
-			{
+				if (!_customerService.CreateCustomer(customer, out string errorMessage))
+				{
+					MessageBox.Show(
+						errorMessage,
+						"Kiểm tra thông tin",
+						MessageBoxButtons.OK,
+						MessageBoxIcon.Warning);
+					return;
+				}
+
 				MessageBox.Show(
-					errorMessage,
-					"Kiểm tra thông tin",
+					$"Thêm mới khách hàng '{customer.FullName}' thành công!\nMã khách hàng: {customer.CustomerId}",
+					"Thành công",
 					MessageBoxButtons.OK,
-					MessageBoxIcon.Warning);
-				return;
+					MessageBoxIcon.Information);
+
+				LoadCustomerData();
+				ResetForm();
 			}
-
-			MessageBox.Show(
-				$"Thêm mới khách hàng '{customer.FullName}' thành công!\nMã khách hàng: {customer.CustomerId}",
-				"Thành công",
-				MessageBoxButtons.OK,
-				MessageBoxIcon.Information);
-
-			LoadCustomerData();
-			ResetForm();
+			catch (Exception ex)
+			{
+				AppNotification.ShowWarning(this, ex.Message, "Không thể thực hiện thao tác");
+				ApplyPermissions();
+			}
 		}
 
 		/// <summary>
@@ -204,45 +216,53 @@ namespace HotelBookingManagement.Controls
 		/// </summary>
 		private void btnUpdate_Click(object? sender, EventArgs e)
 		{
-			if (!int.TryParse(txtCustomerId.Text, out int customerId) || customerId <= 0)
+			try
 			{
+				if (!int.TryParse(txtCustomerId.Text, out int customerId) || customerId <= 0)
+				{
+					MessageBox.Show(
+						"Vui lòng chọn một khách hàng từ danh sách bên phải để thực hiện cập nhật!",
+						"Chưa chọn khách hàng",
+						MessageBoxButtons.OK,
+						MessageBoxIcon.Warning);
+					return;
+				}
+
+				var customer = new Customer
+				{
+					CustomerId = customerId,
+					FullName = txtFullName.Text.Trim(),
+					Phone = txtPhone.Text.Trim(),
+					IdentityNumber = txtIdentityNumber.Text.Trim(),
+					Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
+					Address = string.IsNullOrWhiteSpace(txtAddress.Text) ? null : txtAddress.Text.Trim(),
+					DateOfBirth = dtpDateOfBirth.Checked ? dtpDateOfBirth.Value.Date : null
+				};
+
+				if (!_customerService.UpdateCustomer(customer, out string errorMessage))
+				{
+					MessageBox.Show(
+						errorMessage,
+						"Cập nhật thất bại",
+						MessageBoxButtons.OK,
+						MessageBoxIcon.Warning);
+					return;
+				}
+
 				MessageBox.Show(
-					"Vui lòng chọn một khách hàng từ danh sách bên phải để thực hiện cập nhật!",
-					"Chưa chọn khách hàng",
+					$"Cập nhật thông tin khách hàng '{customer.FullName}' thành công!",
+					"Thành công",
 					MessageBoxButtons.OK,
-					MessageBoxIcon.Warning);
-				return;
+					MessageBoxIcon.Information);
+
+				LoadCustomerData();
+				ResetForm();
 			}
-
-			var customer = new Customer
+			catch (Exception ex)
 			{
-				CustomerId = customerId,
-				FullName = txtFullName.Text.Trim(),
-				Phone = txtPhone.Text.Trim(),
-				IdentityNumber = txtIdentityNumber.Text.Trim(),
-				Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
-				Address = string.IsNullOrWhiteSpace(txtAddress.Text) ? null : txtAddress.Text.Trim(),
-				DateOfBirth = dtpDateOfBirth.Checked ? dtpDateOfBirth.Value.Date : null
-			};
-
-			if (!_customerService.UpdateCustomer(customer, out string errorMessage))
-			{
-				MessageBox.Show(
-					errorMessage,
-					"Cập nhật thất bại",
-					MessageBoxButtons.OK,
-					MessageBoxIcon.Warning);
-				return;
+				AppNotification.ShowWarning(this, ex.Message, "Không thể thực hiện thao tác");
+				ApplyPermissions();
 			}
-
-			MessageBox.Show(
-				$"Cập nhật thông tin khách hàng '{customer.FullName}' thành công!",
-				"Thành công",
-				MessageBoxButtons.OK,
-				MessageBoxIcon.Information);
-
-			LoadCustomerData();
-			ResetForm();
 		}
 
 		/// <summary>
@@ -250,33 +270,41 @@ namespace HotelBookingManagement.Controls
 		/// </summary>
 		private void btnDelete_Click(object? sender, EventArgs e)
 		{
-			if (!int.TryParse(txtCustomerId.Text, out int customerId) || customerId <= 0)
+			try
 			{
-				AppNotification.ShowWarning(
+				if (!int.TryParse(txtCustomerId.Text, out int customerId) || customerId <= 0)
+				{
+					AppNotification.ShowWarning(
+						this,
+						"Vui lòng chọn một khách hàng từ danh sách bên phải để xóa!",
+						"Chưa chọn khách hàng");
+					return;
+				}
+
+				if (!AppNotification.ConfirmDanger(
 					this,
-					"Vui lòng chọn một khách hàng từ danh sách bên phải để xóa!",
-					"Chưa chọn khách hàng");
-				return;
+					$"Bạn có chắc chắn muốn xóa khách hàng '{txtFullName.Text}' (Mã KH: {customerId}) không?\n\nHậu quả: Dữ liệu khách hàng sẽ bị xóa vĩnh viễn và không thể hoàn tác.",
+					"Xác nhận xóa khách hàng")) return;
+
+				if (!_customerService.DeleteCustomer(customerId, out string errorMessage))
+				{
+					AppNotification.ShowError(
+						this,
+						$"{errorMessage}\nVui lòng kiểm tra các đơn đặt phòng liên quan trước khi thử lại.",
+						"Không thể xóa khách hàng");
+					return;
+				}
+
+				AppNotification.ShowSuccess(this, $"Đã xóa khách hàng '{txtFullName.Text}' thành công!");
+
+				LoadCustomerData();
+				ResetForm();
 			}
-
-			if (!AppNotification.ConfirmDanger(
-				this,
-				$"Bạn có chắc chắn muốn xóa khách hàng '{txtFullName.Text}' (Mã KH: {customerId}) không?\n\nHậu quả: Dữ liệu khách hàng sẽ bị xóa vĩnh viễn và không thể hoàn tác.",
-				"Xác nhận xóa khách hàng")) return;
-
-			if (!_customerService.DeleteCustomer(customerId, out string errorMessage))
+			catch (Exception ex)
 			{
-				AppNotification.ShowError(
-					this,
-					$"{errorMessage}\nVui lòng kiểm tra các đơn đặt phòng liên quan trước khi thử lại.",
-					"Không thể xóa khách hàng");
-				return;
+				AppNotification.ShowWarning(this, ex.Message, "Không thể thực hiện thao tác");
+				ApplyPermissions();
 			}
-
-			AppNotification.ShowSuccess(this, $"Đã xóa khách hàng '{txtFullName.Text}' thành công!");
-
-			LoadCustomerData();
-			ResetForm();
 		}
 
 		/// <summary>

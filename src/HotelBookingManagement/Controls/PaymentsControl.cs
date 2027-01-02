@@ -1,3 +1,4 @@
+using HotelBookingManagement.Business;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Forms;
 using HotelBookingManagement.Models;
@@ -23,6 +24,7 @@ public class PaymentsControl : UserControl
     private readonly Button _collect = ActionButton("Thu tiền");
     private readonly Button _confirm = ActionButton("Xác nhận đặt phòng");
     private readonly Button _invoice = ActionButton("Xem hóa đơn");
+    private readonly Button _history = ActionButton("Lịch sử giao dịch");
     private readonly DateTimePicker _from = DateFilter();
     private readonly DateTimePicker _to = DateFilter();
     private bool _showAllTransactions;
@@ -45,7 +47,6 @@ public class PaymentsControl : UserControl
         _method.SelectedIndex = 0;
         var search = ActionButton("Tra cứu");
         var all = ActionButton("Tất cả đơn");
-        var history = ActionButton("Lịch sử giao dịch");
         var filter = ActionButton("Lọc lịch sử");
         var layout = new TableLayoutPanel
         {
@@ -58,8 +59,8 @@ public class PaymentsControl : UserControl
         DataGridViewStyler.ApplyStandardStyle(_grid);
         AppButtonStyler.Apply(_collect, AppButtonVariant.Primary);
         AppButtonStyler.Apply(AppButtonVariant.Success, _confirm);
-        AppButtonStyler.Apply(AppButtonVariant.Secondary, search, all, history, filter, _invoice);
-        layout.Controls.Add(AppToolbar.Create(_id, search, all, history, _confirm, _invoice), 0, 0);
+        AppButtonStyler.Apply(AppButtonVariant.Secondary, search, all, _history, filter, _invoice);
+        layout.Controls.Add(AppToolbar.Create(_id, search, all, _history, _confirm, _invoice), 0, 0);
         layout.Controls.Add(_summary, 0, 1);
         layout.Controls.Add(AppToolbar.Create(Caption("Số tiền (₫)"), _amount, _method, _collect), 0, 2);
         _historyToolbar = AppToolbar.Create(Caption("Từ"), _from, Caption("Đến"), _to, filter);
@@ -78,7 +79,7 @@ public class PaymentsControl : UserControl
             _from.Checked = _to.Checked = false;
             Reload();
         };
-        history.Click += (_, _) =>
+        _history.Click += (_, _) =>
         {
             _showAllTransactions = true;
             _id.Clear();
@@ -134,6 +135,20 @@ public class PaymentsControl : UserControl
             if (_booking != null) FrmInvoice.Open(this, _booking.BookingId);
         };
         ClearSelection();
+        ApplyPermissions();
+    }
+
+    internal void ApplyPermissions()
+    {
+        _history.Visible = UserSession.IsManager;
+        if (!UserSession.IsManager && _showAllTransactions)
+        {
+            _showAllTransactions = false;
+            _id.Clear();
+            _grid.DataSource = null;
+            ClearSelection();
+            if (Visible) Reload();
+        }
     }
 
     private static Label Caption(string text) => new() { Text = text, AutoSize = true, Padding = new Padding(0, 5, 0, 0) };

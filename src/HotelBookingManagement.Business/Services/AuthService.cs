@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Data.Interfaces;
+using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
 
 namespace HotelBookingManagement.Business.Services;
@@ -16,13 +17,16 @@ public class AuthService : IAuthService
 
 	// Kỹ thuật Constructor Dependency Injection:
 	// Nhận IUserRepository từ bên ngoài truyền vào, giúp tách biệt hoàn toàn Bussiness và Data
-	public AuthService(IUserRepository userRepository)
+	public AuthService() : this(new UserRepository()) { }
+
+	internal AuthService(IUserRepository userRepository)
 	{
 		_userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
 	}
 
 	public bool Login(string username, string password, out string errorMessage)
 	{
+		UserSession.Logout();
 		errorMessage = string.Empty;
 
 		// Bước 1: Validate dữ liệu đầu vào cơ bản
@@ -51,6 +55,12 @@ public class AuthService : IAuthService
 		if (!user.IsActive)
 		{
 			errorMessage = "Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ Quản lý!";
+			return false;
+		}
+		if (user.UserId <= 0 || !(string.Equals(user.Role, "Manager", StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(user.Role, "Receptionist", StringComparison.OrdinalIgnoreCase)))
+		{
+			errorMessage = "Tài khoản không có quyền đăng nhập hợp lệ.";
 			return false;
 		}
 

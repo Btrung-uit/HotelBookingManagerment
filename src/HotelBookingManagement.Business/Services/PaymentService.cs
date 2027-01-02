@@ -1,4 +1,5 @@
 using HotelBookingManagement.Data.Repositories;
+using HotelBookingManagement.Data.Interfaces;
 using HotelBookingManagement.Models;
 
 namespace HotelBookingManagement.Business.Services;
@@ -7,14 +8,27 @@ public class PaymentService
 {
     private readonly BookingRepository _bookings = new();
     private readonly PaymentRepository _payments = new();
+    private readonly AuthorizationService _authorization;
 
-    public Booking Find(int id) => _bookings.GetById(id)
-        ?? throw new InvalidOperationException("Không tìm thấy đơn đặt phòng.");
+    public PaymentService() : this(null) { }
 
-    public IEnumerable<Booking> GetBookings() => _bookings.GetAll();
+    internal PaymentService(IUserRepository? users) => _authorization = new AuthorizationService(users);
+
+    public Booking Find(int id)
+    {
+        _authorization.Demand(Permission.Staff);
+        return _bookings.GetById(id) ?? throw new InvalidOperationException("Không tìm thấy đơn đặt phòng.");
+    }
+
+    public IEnumerable<Booking> GetBookings()
+    {
+        _authorization.Demand(Permission.Staff);
+        return _bookings.GetAll();
+    }
 
     public void ConfirmBooking(int id)
     {
+        _authorization.Demand(Permission.Staff);
         if (!_bookings.ConfirmPending(id))
             throw new InvalidOperationException("Đơn không còn ở trạng thái chờ xác nhận.");
     }
@@ -37,6 +51,7 @@ public class PaymentService
 
     public int Collect(Booking booking, decimal amount, string method)
     {
+        _authorization.Demand(Permission.Staff);
         if (booking.Status is not ("CONFIRMED" or "CHECKED_IN"))
             throw new InvalidOperationException("Chỉ thu tiền đơn đã xác nhận hoặc đang lưu trú.");
 
@@ -47,6 +62,7 @@ public class PaymentService
 
     public List<Payment> History(Booking? booking, DateTime? from, DateTime? to)
     {
+        _authorization.Demand(booking == null ? Permission.Manager : Permission.Staff);
         if (from?.Date > to?.Date)
             throw new InvalidOperationException("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
         var rows = booking?.Payments ?? _payments.GetAll();
