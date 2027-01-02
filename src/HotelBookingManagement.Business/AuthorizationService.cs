@@ -15,7 +15,7 @@ public sealed class AuthorizationService
         if (!id.HasValue || id <= 0 || (actorId.HasValue && actorId != id))
             throw new UnauthorizedAccessException("Phiên đăng nhập không hợp lệ hoặc nhân viên không khớp.");
         var user = _users.GetById(id.Value);
-        if (user == null || user.UserId != id || !user.IsActive ||
+        if (user == null || user.UserId != id || !user.IsActive || UserSession.CurrentUser == null || user.AuthVersion != UserSession.AuthVersion ||
             !(string.Equals(user.Role, "Manager", StringComparison.OrdinalIgnoreCase) || string.Equals(user.Role, "Receptionist", StringComparison.OrdinalIgnoreCase)))
         {
             UserSession.Logout();

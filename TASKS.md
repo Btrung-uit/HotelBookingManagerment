@@ -8,7 +8,7 @@ File này là nơi theo dõi tiến độ triển khai dự án portfolio theo t
 - Stack: C#, .NET 10, WinForms, SQL Server, ADO.NET và kiến trúc phân tầng hiện tại.
 - Mục tiêu v2.0: PMS cho một khách sạn nhỏ, có đầy đủ các luồng nghiệp vụ P0 và một bộ kiểm thử có thể tái lập.
 - Mục tiêu v2.1: hoàn thiện các nghiệp vụ P1 còn lại. P2 được xem xét sau khi v2.1 ổn định.
-- Trạng thái hiện tại: T01–T04 đã được chủ dự án nghiệm thu, D01–D12 đã chốt; các task T05–T33 chờ thực hiện.
+- Trạng thái hiện tại: T01–T04 đã được chủ dự án nghiệm thu, D01–D12 đã chốt; T05 đã bàn giao và chờ nghiệm thu, các task T06–T33 chờ thực hiện.
 
 ## 2. Vai trò và quy trình làm việc
 
@@ -161,10 +161,11 @@ Các ID audit (`US-xx`, `BK-xx`, v.v.) tham chiếu trực tiếp đến kế ho
 
 #### T05 — Quản lý tài khoản nhân viên
 
-- [ ] `TODO` | P0 | US-01, US-03 | Terra CRUD/BLL/UI, Luna test, Astra* review bảo mật khi cần.
+- [ ] `READY_FOR_TEST` | P0 | US-01, US-03 | Terra CRUD/BLL/UI, Luna test, Astra* review bảo mật khi cần.
 - Việc làm: danh sách, tạo, sửa, đổi vai trò, khóa/mở, đổi/đặt lại mật khẩu; bảo vệ Manager cuối cùng, giữ liên kết lịch sử. Triển khai hash mật khẩu mới và tương thích hash cũ theo thiết kế T02.
 - Nghiệm thu: tài khoản mới đăng nhập được, trạng thái khóa có hiệu lực, không trùng username, quyền cập nhật đúng; không mất lịch sử đơn; mật khẩu cũ nâng cấp theo quy tắc đã chốt.
 - Chủ dự án test CRUD, đổi mật khẩu, khóa và mở lại nhân viên (AT-01/02).
+- Bàn giao: [Quản lý tài khoản, migration, bảo mật và nghiệm thu T05](docs/T05-Staff-Accounts.md). Build PASS, 68/68 unit test, SQL T05 và lifecycle PASS, 48 xác nhận hồi quy migration T03, kiểm tra UI hai vai trò PASS.
 
 #### T06 — Nhật ký nghiệp vụ
 
@@ -383,7 +384,7 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | Milestone | Phạm vi task | Hoàn thành | Trạng thái |
 |---|---|---:|---|
 | M0 | T01–T03 | 3/3 | DONE |
-| M1 | T04–T06 | 1/3 | TODO (T05) |
+| M1 | T04–T06 | 1/3 | READY_FOR_TEST (T05) |
 | M2 | T07–T09 | 0/3 | TODO |
 | M3 | T10–T14 | 0/5 | TODO |
 | M4 | T15–T18 | 0/4 | TODO |
@@ -391,11 +392,11 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | M6 | T22–T23 | 0/2 | TODO |
 | M7 | T24–T32 | 0/9 | TODO |
 | M8 | T33 | 0/1 | TODO |
-| Tổng | T01–T33 | 4/33 | TODO (T05) |
+| Tổng | T01–T33 | 4/33 | READY_FOR_TEST (T05) |
 
 - Task gần nhất đã hoàn thành: **T04 (DONE)**.
-- Task chờ nghiệm thu: Không có.
-- Task tiếp theo: T05.
+- Task chờ nghiệm thu: **T05 (READY_FOR_TEST)**.
+- Task tiếp theo: T06 sau khi T05 DONE.
 - Mốc v2.0: T01–T23.
 - Mốc v2.1: T24–T32, sau khi v2.0 được nghiệm thu.
 - Task tùy chọn: T33.
@@ -417,6 +418,8 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | T04 | 2027-01-02 | IN_PROGRESS | Nhánh feat/portfolio-t04-authorization. | — |
 | T04 | 2027-01-02 | READY_FOR_TEST | [Kết quả kiểm thử](docs/T04-Authorization.md); build 0 lỗi/0 warning, 57/57 unit test, SQL smoke và UI PASS. | Chờ nghiệm thu hai vai trò |
 | T04 | 2027-01-02 | DONE | Chủ dự án xác nhận đã nghiệm thu T04. | Đã nghiệm thu |
+| T05 | 2027-01-02 | IN_PROGRESS | Nhánh feat/portfolio-t05-staff-accounts. | — |
+| T05 | 2027-01-02 | READY_FOR_TEST | [Kết quả kiểm thử](docs/T05-Staff-Accounts.md); build 0 lỗi/0 warning, 68/68 test, SQL và UI PASS, 48 ca hồi quy migration. | Chờ nghiệm thu tài khoản nhân viên |
 | — | 2026-12-31 | Quyết định quy trình | Từ T04 áp dụng quy tắc ngữ cảnh hẹp, subagent không fork mặc định, truy xuất/Graphify theo nhu cầu, wait và checkpoint usage tại mục 2.2/2.5. Giữ tiêu chí nghiệm thu và kiểm thử. | Chủ dự án yêu cầu |
 | — | 2026-12-30 | Quyết định quy trình | Chuyển sang Git workflow cho dự án cá nhân, commit/push/merge trực tiếp, giữ nguyên nghiệm thu task và CI. | Chủ dự án xác nhận |
 

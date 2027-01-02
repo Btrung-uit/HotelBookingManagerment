@@ -37,8 +37,7 @@ public static class DatabaseConnection
 
     private static void CheckSchemaCompatibility(SqlConnection connection)
     {
-        // T03 accepts the original v1.0.4 schema and the same schema with the migration ledger.
-        // Later application versions must update this contract alongside their migrations.
+        // T05 requires the user security migration before login or account management.
         using var command = connection.CreateCommand();
         command.CommandText = """
             IF EXISTS (
@@ -50,6 +49,8 @@ public static class DatabaseConnection
                 (N'dbo.Users',N'Role'),
                 (N'dbo.Users',N'IsActive'),
                 (N'dbo.Users',N'CreatedAt'),
+                (N'dbo.Users',N'AuthVersion'),
+                (N'dbo.Users',N'UpdatedAt'),
                 (N'dbo.Customers',N'CustomerId'),
                 (N'dbo.Customers',N'FullName'),
                 (N'dbo.Customers',N'Phone'),
@@ -97,14 +98,26 @@ public static class DatabaseConnection
                 WHERE OBJECT_ID(expected.TableName,N'U') IS NULL
                    OR COL_LENGTH(expected.TableName,expected.ColumnName) IS NULL
             )
-                THROW 50101, 'Database schema is not compatible with v1.0.4/T03.', 1;
+                THROW 50101, 'Database schema is not compatible with T05. Run the versioned migration before starting the app.', 1;
 
-            IF OBJECT_ID(N'dbo.SchemaVersions', N'U') IS NOT NULL
+            IF NOT EXISTS (SELECT 1 FROM sys.columns c JOIN sys.default_constraints dc ON dc.object_id=c.default_object_id
+                WHERE c.object_id=OBJECT_ID(N'dbo.Users') AND c.name=N'AuthVersion'
+                    AND c.system_type_id=TYPE_ID(N'int') AND c.is_nullable=0 AND dc.name=N'DF_Users_AuthVersion')
+                OR NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID(N'dbo.Users') AND name=N'UpdatedAt'
+                    AND system_type_id=TYPE_ID(N'datetime2') AND scale=7 AND is_nullable=1)
+                OR NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.Users')
+                    AND name=N'CK_Users_AuthVersion' AND is_disabled=0 AND is_not_trusted=0)
+                THROW 50101, 'Database security schema is not compatible with T05.', 1;
+
+            IF OBJECT_ID(N'dbo.SchemaVersions', N'U') IS NULL
+                THROW 50102, 'Database migration version is not compatible with this application. Run the versioned migration.', 1;
+            ELSE
             BEGIN
                 EXEC sys.sp_executesql N'
-                    IF (SELECT COUNT(*) FROM dbo.SchemaVersions) <> 2
+                    IF (SELECT COUNT(*) FROM dbo.SchemaVersions) <> 3
                         OR NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE MigrationId COLLATE Latin1_General_100_BIN2 = ''BASELINE_V1_0_4'' AND ScriptChecksum = ''9E1E23BE184FD2AD4259D834D817E230FF45393557D87C59CB2C1AA0427621A4'' AND Source IN (''LEGACY'',''FRESH''))
                         OR NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE MigrationId COLLATE Latin1_General_100_BIN2 = ''M003_001_SchemaVersions'' AND ScriptChecksum = ''8B14A762230A4C09A592404A5C4389C9F783768611C8766C5203E83EB0338EA0'' AND Source = ''MIGRATION'')
+                        OR NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE MigrationId COLLATE Latin1_General_100_BIN2 = ''M005_001_UserSecurity'' AND ScriptChecksum = ''180C6A7876DD30FE9E698927B5B936609E694E52C21DBBCF2EED493EA24095C3'' AND Source = ''MIGRATION'')
                         THROW 50102, ''Database migration version is not compatible with this application.'', 1;';
             END;
             """;

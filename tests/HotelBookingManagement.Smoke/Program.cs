@@ -5,8 +5,158 @@ using HotelBookingManagement.Data.Repositories;
 using HotelBookingManagement.Models;
 using Microsoft.Data.SqlClient;
 
+string? expectedDatabaseOverride = null;
+if (args.Length == 3 && args[0] == "--t05-lifecycle" && args[1] == "--database")
+{
+    string lifecycleDatabase = args[2];
+    if (!System.Text.RegularExpressions.Regex.IsMatch(lifecycleDatabase, @"^HotelBookingDB_T05_[A-Za-z0-9_]+$"))
+        throw new InvalidOperationException("T05 lifecycle requires an isolated HotelBookingDB_T05_<run> database.");
+    string lifecycleConnection = ConnectionSettings.Resolve();
+    var lifecycleBuilder = new SqlConnectionStringBuilder(lifecycleConnection);
+    if (!string.Equals(lifecycleBuilder.InitialCatalog, lifecycleDatabase, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("T05 lifecycle connection target differs from the expected database.");
+    using var lifecycleGuardConnection = new SqlConnection(lifecycleBuilder.ConnectionString);
+    lifecycleGuardConnection.Open();
+    using var lifecycleGuardCommand = new SqlCommand("SELECT DB_NAME();", lifecycleGuardConnection);
+    if (!string.Equals(Convert.ToString(lifecycleGuardCommand.ExecuteScalar()), lifecycleDatabase, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("T05 lifecycle SQL context differs from the expected database.");
+    Environment.SetEnvironmentVariable("HOTELBOOKING_CONNECTION_STRING", lifecycleBuilder.ConnectionString);
+    expectedDatabaseOverride = lifecycleDatabase;
+    args = Array.Empty<string>();
+}
+
 if (args.Length != 0)
 {
+    if (args.Length == 3 && args[0] == "--t05-staff-accounts" && args[1] == "--database")
+    {
+        string expectedDatabaseT05 = args[2];
+        if (!System.Text.RegularExpressions.Regex.IsMatch(expectedDatabaseT05, @"^HotelBookingDB_T05_[A-Za-z0-9_]+$"))
+            throw new InvalidOperationException("T05 smoke requires an isolated HotelBookingDB_T05_<run> database.");
+        string t05Connection = ConnectionSettings.Resolve();
+        var t05Builder = new SqlConnectionStringBuilder(t05Connection);
+        if (!string.Equals(t05Builder.InitialCatalog, expectedDatabaseT05, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("T05 connection target differs from the expected isolated database.");
+        using (var guardConnection = new SqlConnection(t05Builder.ConnectionString))
+        {
+            guardConnection.Open();
+            using var guardCommand = new SqlCommand("SELECT DB_NAME();", guardConnection);
+            if (!string.Equals(Convert.ToString(guardCommand.ExecuteScalar()), expectedDatabaseT05, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("T05 SQL context differs from the expected isolated database.");
+        }
+        DatabaseConnection.ConnectionString = t05Builder.ConnectionString;
+        var authT05 = new AuthService();
+        var accountService = new StaffAccountService();
+        var usersT05 = new UserRepository();
+        var managerT05 = usersT05.GetByUsername("admin") ?? throw new InvalidOperationException("T05 seeded Manager is missing.");
+        var receptionistT05 = usersT05.GetByUsername("receptionist") ?? throw new InvalidOperationException("T05 seeded Receptionist is missing.");
+        string originalHash = receptionistT05.PasswordHash;
+        int originalVersion = receptionistT05.AuthVersion;
+        DateTime? originalUpdatedAt = receptionistT05.UpdatedAt;
+        int originalReceptionistBookings = CountCreatedBookings(t05Builder.ConnectionString, receptionistT05.UserId);
+        string testUsername = $"t05_{Guid.NewGuid():N}";
+        int createdUserId = 0;
+        try
+        {
+            Check(authT05.Login("admin", "Admin@123", out var loginError), $"Manager login: {loginError}");
+            accountService.Create(testUsername, "T05 Staff Fixture", "Receptionist", "OldPassword@123");
+            var created = accountService.List().Single(a => a.Username == testUsername);
+            createdUserId = created.UserId;
+            Check(created.IsActive && created.Role == "Receptionist", "Manager created a Receptionist account");
+            Check(authT05.Login(testUsername, "OldPassword@123", out var newAccountError), $"new account login: {newAccountError}");
+            Check(!authT05.Login(testUsername, "wrong", out _), "new account rejects an incorrect password");
+            Check(authT05.Login("admin", "Admin@123", out loginError), $"Manager relogin: {loginError}");
+            AssertThrows<InvalidOperationException>(() => accountService.Create(testUsername, "Duplicate", "Receptionist", "Password@123"));
+            Check(authT05.Login("receptionist", "Reception@123", out loginError), $"Receptionist login: {loginError}");
+            AssertDenied(() => new StaffAccountService().Create($"denied_{Guid.NewGuid():N}", "Should Fail", "Receptionist", "Password@123"));
+            Check(authT05.Login("admin", "Admin@123", out loginError), $"Manager relogin: {loginError}");
+
+            accountService.Update(createdUserId, testUsername, "T05 Staff Renamed", "Manager", isActive: true, expected: created);
+            AssertThrows<InvalidOperationException>(() => accountService.Update(createdUserId, created.Username, "Stale edit", created.Role, created.IsActive, created));
+            Check(usersT05.GetById(createdUserId)?.Role == "Manager", "Manager changed account role");
+            accountService.ResetPassword(createdUserId, "ResetPassword@123");
+            Check(usersT05.GetById(createdUserId)?.AuthVersion >= 2, "role update and password reset advanced AuthVersion");
+            Check(!authT05.Login(testUsername, "OldPassword@123", out _), "reset invalidated the old password");
+            Check(authT05.Login(testUsername, "ResetPassword@123", out loginError), $"reset password accepted: {loginError}");
+            var accountSelfService = new StaffAccountService();
+            accountSelfService.ChangePassword("ResetPassword@123", "SelfChanged@123");
+            Check(!UserSession.IsLoggedIn, "own password change invalidated the current session");
+            Check(authT05.Login(testUsername, "SelfChanged@123", out loginError), $"self-changed password accepted: {loginError}");
+            Check(authT05.Login("admin", "Admin@123", out loginError), $"Manager relogin after own password change: {loginError}");
+
+            Check(authT05.Login("receptionist", "Reception@123", out loginError), $"legacy-upgrade login: {loginError}");
+            using (var updateConnection = new SqlConnection(t05Builder.ConnectionString))
+            {
+                updateConnection.Open();
+                using var legacy = new SqlCommand("UPDATE dbo.Users SET PasswordHash=@hash WHERE UserId=@id;", updateConnection);
+                legacy.Parameters.AddWithValue("@hash", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("Legacy@123"))));
+                legacy.Parameters.AddWithValue("@id", receptionistT05.UserId);
+                Check(legacy.ExecuteNonQuery() == 1, "legacy hash fixture installed");
+            }
+            Check(authT05.Login("receptionist", "Legacy@123", out loginError), $"legacy password accepted and upgraded: {loginError}");
+            Check(usersT05.GetById(receptionistT05.UserId)?.PasswordHash.StartsWith("pbkdf2-sha256$", StringComparison.Ordinal) == true,
+                "legacy SHA-256 hash upgraded to PBKDF2 after successful login");
+
+            Check(authT05.Login("receptionist", "Legacy@123", out loginError), $"login before AuthVersion invalidation: {loginError}");
+            using (var updateConnection = new SqlConnection(t05Builder.ConnectionString))
+            {
+                updateConnection.Open();
+                using var invalidateSession = new SqlCommand("UPDATE dbo.Users SET AuthVersion=AuthVersion+1 WHERE UserId=@id;", updateConnection);
+                invalidateSession.Parameters.AddWithValue("@id", receptionistT05.UserId);
+                Check(invalidateSession.ExecuteNonQuery() == 1, "isolated session version fixture incremented");
+            }
+            AssertDenied(() => new RoomService().GetAllRooms());
+            Check(!UserSession.IsLoggedIn, "version change invalidated the active Receptionist session");
+
+            Check(authT05.Login("admin", "Admin@123", out loginError), $"Manager relogin: {loginError}");
+            accountService.SetActive(createdUserId, false);
+            Check(!usersT05.GetById(createdUserId)!.IsActive, "Manager locked the test account");
+            Check(!authT05.Login(testUsername, "SelfChanged@123", out _), "locked account login rejected");
+            Check(authT05.Login("admin", "Admin@123", out loginError), $"Manager relogin before unlock: {loginError}");
+            accountService.SetActive(createdUserId, true);
+            Check(authT05.Login(testUsername, "SelfChanged@123", out loginError), $"unlocked account login: {loginError}");
+            Check(authT05.Login("admin", "Admin@123", out loginError), $"Manager relogin after unlock: {loginError}");
+
+            accountService.Update(createdUserId, testUsername, "T05 Staff Renamed", "Receptionist", isActive: true);
+            string secondManagerUsername = $"t05_manager_{Guid.NewGuid():N}";
+            accountService.Create(secondManagerUsername, "Second Manager", "Manager", "SecondManager@123");
+            var managers = accountService.List().Where(a => a.Role == "Manager" && a.IsActive).ToList();
+            var secondManager = managers.Single(a => a.Username == secondManagerUsername);
+            Check(managers.Count == 2, "concurrency fixture has exactly two active Managers");
+            var firstActor = usersT05.GetById(managerT05.UserId)!;
+            var secondActor = usersT05.GetById(secondManager.UserId)!;
+            CheckConcurrentManagerLocks(t05Builder.ConnectionString, firstActor, secondActor);
+            Check(authT05.Login("admin", "Admin@123", out loginError), $"Manager relogin after concurrency fixture: {loginError}");
+            accountService.Update(secondManager.UserId, secondManager.Username, secondManager.FullName, "Receptionist", isActive: true);
+            AssertThrows<InvalidOperationException>(() => accountService.Update(managerT05.UserId, managerT05.Username, managerT05.FullName, "Receptionist", isActive: true));
+            AssertThrows<InvalidOperationException>(() => accountService.Update(managerT05.UserId, managerT05.Username, managerT05.FullName, "Manager", isActive: false));
+
+            accountService.SetActive(receptionistT05.UserId, false);
+            Check(!usersT05.GetById(receptionistT05.UserId)!.IsActive &&
+                CountCreatedBookings(t05Builder.ConnectionString, receptionistT05.UserId) == originalReceptionistBookings,
+                "locking a seeded employee preserved historical booking links");
+            accountService.SetActive(receptionistT05.UserId, true);
+
+            Check(CountCreatedBookings(t05Builder.ConnectionString, receptionistT05.UserId) == originalReceptionistBookings,
+                "account role/password operations preserved booking history links");
+            Console.WriteLine($"T05 STAFF ACCOUNT SMOKE PASS: Database={expectedDatabaseT05}; fixtureUserId={createdUserId}.");
+        }
+        finally
+        {
+            UserSession.Logout();
+            using var restoreConnection = new SqlConnection(t05Builder.ConnectionString);
+            restoreConnection.Open();
+            using var restore = new SqlCommand("UPDATE dbo.Users SET PasswordHash=@hash, AuthVersion=@version, UpdatedAt=@updatedAt, IsActive=@active, Role=@role WHERE UserId=@id;", restoreConnection);
+            restore.Parameters.AddWithValue("@hash", originalHash);
+            restore.Parameters.AddWithValue("@version", originalVersion);
+            restore.Parameters.AddWithValue("@updatedAt", (object?)originalUpdatedAt ?? DBNull.Value);
+            restore.Parameters.AddWithValue("@id", receptionistT05.UserId);
+            restore.Parameters.AddWithValue("@active", receptionistT05.IsActive);
+            restore.Parameters.AddWithValue("@role", receptionistT05.Role);
+            restore.ExecuteNonQuery();
+        }
+        return;
+    }
+
     if (args.Length == 3 && args[0] == "--t04-authorization" && args[1] == "--database")
     {
         string expectedDatabaseT04 = args[2];
@@ -107,13 +257,13 @@ if (args.Length != 0)
 
     DatabaseConnection.ConnectionString = resolved;
     Check(DatabaseConnection.TestConnection(out string message), message);
-    var auth = new AuthService();
-    Check(auth.Login("admin", "Admin@123", out var loginError), $"demo login: {loginError}");
+    var admin = new UserRepository().GetByUsername("admin");
+    Check(admin is { IsActive: true, Role: "Manager" }, "demo Manager account is active and readable");
     Console.WriteLine($"PASS: T03 application configuration and startup schema guard for {probeDatabase}.");
     return;
 }
 
-const string expectedDatabase = "HotelBookingDB_T01";
+string expectedDatabase = expectedDatabaseOverride ?? "HotelBookingDB_T01";
 string? connectionString = Environment.GetEnvironmentVariable("HOTELBOOKING_CONNECTION_STRING");
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("Set HOTELBOOKING_CONNECTION_STRING to the dedicated T01 test database.");
@@ -140,6 +290,48 @@ static void Check(bool condition, string assertion)
     Console.WriteLine($"PASS: {assertion}");
 }
 
+static void CheckConcurrentManagerLocks(string connectionString, User first, User second)
+{
+    // Distinct actor snapshots model two WinForms processes; the DAL must serialize the writes.
+    using var start = new Barrier(2);
+    Task<bool> Attempt(User actor, User target) => Task.Run(() =>
+    {
+        if (!start.SignalAndWait(TimeSpan.FromSeconds(10))) throw new TimeoutException("Concurrency fixture did not start.");
+        try
+        {
+            new StaffAccountRepository().SetActive(actor.UserId, actor.AuthVersion, target.UserId, false);
+            return true;
+        }
+        catch (UnauthorizedAccessException) { return false; }
+        catch (InvalidOperationException) { return false; }
+    });
+    try
+    {
+        var firstAttempt = Attempt(first, second);
+        var secondAttempt = Attempt(second, first);
+        Task.WaitAll(firstAttempt, secondAttempt);
+        Check(firstAttempt.Result != secondAttempt.Result, "concurrent Manager lock attempts allow exactly one write");
+        using var connection = new SqlConnection(connectionString);
+        connection.Open();
+        using var count = new SqlCommand("SELECT COUNT(*) FROM dbo.Users WHERE Role='Manager' AND IsActive=1;", connection);
+        Check(Convert.ToInt32(count.ExecuteScalar()) == 1, "concurrent account operations preserved one active Manager");
+    }
+    finally
+    {
+        using var connection = new SqlConnection(connectionString);
+        connection.Open();
+        foreach (var user in new[] { first, second })
+        {
+            using var restore = new SqlCommand("UPDATE dbo.Users SET IsActive=@active, AuthVersion=@version, UpdatedAt=@updatedAt WHERE UserId=@id;", connection);
+            restore.Parameters.AddWithValue("@active", user.IsActive);
+            restore.Parameters.AddWithValue("@version", user.AuthVersion);
+            restore.Parameters.AddWithValue("@updatedAt", (object?)user.UpdatedAt ?? DBNull.Value);
+            restore.Parameters.AddWithValue("@id", user.UserId);
+            Check(restore.ExecuteNonQuery() == 1, "restored isolated concurrency account");
+        }
+    }
+}
+
 static void AssertDenied(Action operation)
 {
     try
@@ -152,6 +344,29 @@ static void AssertDenied(Action operation)
         return;
     }
     throw new InvalidOperationException("ASSERTION FAILED: unauthorized direct service call was accepted.");
+}
+
+static void AssertThrows<TException>(Action operation) where TException : Exception
+{
+    try
+    {
+        operation();
+    }
+    catch (TException)
+    {
+        Console.WriteLine($"PASS: expected {typeof(TException).Name} was thrown");
+        return;
+    }
+    throw new InvalidOperationException($"ASSERTION FAILED: expected {typeof(TException).Name}.");
+}
+
+static int CountCreatedBookings(string connectionString, int userId)
+{
+    using var connection = new SqlConnection(connectionString);
+    connection.Open();
+    using var command = new SqlCommand("SELECT COUNT(*) FROM dbo.Bookings WHERE CreatedBy=@UserId;", connection);
+    command.Parameters.AddWithValue("@UserId", userId);
+    return Convert.ToInt32(command.ExecuteScalar());
 }
 
 var customers = new CustomerRepository();

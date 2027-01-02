@@ -2,6 +2,7 @@ using HotelBookingManagement.Business;
 using HotelBookingManagement.Data.Interfaces;
 using HotelBookingManagement.Business.Services;
 using HotelBookingManagement.Models;
+using System.Security.Cryptography;
 
 namespace HotelBookingManagement.Tests;
 
@@ -11,6 +12,8 @@ public sealed class AuthorizationSessionCollection { }
 internal sealed class FakeUserRepository : IUserRepository
 {
     private readonly Dictionary<int, User> _users = new();
+    // Test fixture only: avoid expensive production hash generation for every pre-existing CRUD test.
+    private static readonly string FixtureHash = CreateFixtureHash();
     private int _getByIdCalls;
     public Action<int, User>? BeforeGetById { get; set; }
 
@@ -20,7 +23,7 @@ internal sealed class FakeUserRepository : IUserRepository
         {
             UserId = id,
             Username = $"staff{id}",
-            PasswordHash = new AuthService(this).HashPassword("test-password"),
+            PasswordHash = FixtureHash,
             FullName = $"Staff {id}",
             Role = role,
             IsActive = active
@@ -46,6 +49,8 @@ internal sealed class FakeUserRepository : IUserRepository
     public void Remove(int userId) => _users.Remove(userId);
     public void SetRole(int userId, string role) => _users[userId].Role = role;
     public void SetActive(int userId, bool active) => _users[userId].IsActive = active;
+    public void Replace(User user) => _users[user.UserId] = user;
+    public IReadOnlyList<User> All() => _users.Values.Select(Copy).ToArray();
     private static User Copy(User user) => new()
     {
         UserId = user.UserId,
@@ -54,8 +59,29 @@ internal sealed class FakeUserRepository : IUserRepository
         FullName = user.FullName,
         Role = user.Role,
         IsActive = user.IsActive,
+        AuthVersion = user.AuthVersion,
+        UpdatedAt = user.UpdatedAt,
         CreatedAt = user.CreatedAt
     };
+
+    public bool TryUpgradePassword(int userId, string oldHash, string newHash)
+    {
+        if (!_users.TryGetValue(userId, out var user) || !user.IsActive || !string.Equals(user.PasswordHash, oldHash, StringComparison.Ordinal)) return false;
+        user.PasswordHash = newHash;
+        user.UpdatedAt = DateTime.Now;
+        return true;
+    }
+
+    private static string CreateFixtureHash()
+    {
+        byte[] salt = new byte[16];
+        byte[] hash = Rfc2898DeriveBytes.Pbkdf2("test-password", salt, 10000, HashAlgorithmName.SHA256, 32);
+        return $"pbkdf2-sha256$10000${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
+    }
+
+    public void SetHash(int userId, string hash) => _users[userId].PasswordHash = hash;
+    public string GetHash(int userId) => _users[userId].PasswordHash;
+    public void ResetReadCount() => _getByIdCalls = 0;
 }
 
 internal static class AuthorizationTestSession
@@ -66,6 +92,7 @@ internal static class AuthorizationTestSession
         var users = new FakeUserRepository();
         users.Add(userId, role, active);
         Assert.True(new AuthService(users).Login($"staff{userId}", "test-password", out var error), error);
+        users.ResetReadCount();
         return users;
     }
 }

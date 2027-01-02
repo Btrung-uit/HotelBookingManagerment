@@ -10,9 +10,11 @@ internal static class Program
 {
     private const string BaselineId = "BASELINE_V1_0_4";
     private const string InitialMigration = "M003_001_SchemaVersions";
-    private const string AppVersion = "2.0.0-T03";
+    private const string SecurityMigration = "M005_001_UserSecurity";
+    private const string AppVersion = "2.0.0-T05";
     private const string BaselineChecksum = "9E1E23BE184FD2AD4259D834D817E230FF45393557D87C59CB2C1AA0427621A4";
     private const string InitialChecksum = "8B14A762230A4C09A592404A5C4389C9F783768611C8766C5203E83EB0338EA0";
+    private const string SecurityChecksum = "180C6A7876DD30FE9E698927B5B936609E694E52C21DBBCF2EED493EA24095C3";
     private static readonly Regex ScriptName = new(@"^M[0-9]{3}_[A-Za-z0-9_]+$", RegexOptions.CultureInvariant);
     private static readonly Regex InvalidSql = new(
         @"(?im)\b(?:use|commit|rollback|exec|execute)\b|\b(?:create|alter|drop)\s+database\b|\b(?:begin(?:\s+distributed)?|save)\s+tran(?:saction)?\b|\bset\s+(?:xact_abort|implicit_transactions)\b|^[ \t]*:",
@@ -208,6 +210,8 @@ internal static class Program
         }
         if (result.Count == 0 || result[0].Id != InitialMigration || result[0].Checksum != InitialChecksum)
             throw new InvalidOperationException($"The first migration must be {InitialMigration}.");
+        if (!result.Any(script => script.Id == SecurityMigration && script.Checksum == SecurityChecksum))
+            throw new InvalidOperationException($"Missing or changed security migration {SecurityMigration}.");
         if (result.Select(s => s.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != result.Count)
             throw new InvalidOperationException("Duplicate migration IDs.");
         return result;
@@ -245,17 +249,19 @@ internal static class Program
         }
         var applied = ReadApplied(connection, transaction);
         ValidateHistory(applied, baselineChecksum, scripts);
-        if (applied.Count == 2)
-        {
-            ValidateBaseline(connection, transaction, schemaBody);
-            if (applied[0].Fingerprint != fingerprint)
-                throw new InvalidOperationException("Baseline fingerprint has changed since adoption.");
-        }
+        ValidateBaseline(connection, transaction, schemaBody);
+        if (applied[^1].Fingerprint != fingerprint)
+            throw new InvalidOperationException("Schema fingerprint has changed since the latest migration.");
+        if (applied.Any(row => row.Id == SecurityMigration))
+            ValidateUserSecuritySchema(connection, transaction);
         PrintInventory(connection, transaction);
         for (var i = applied.Count - 1; i < scripts.Count; i++)
         {
             var script = scripts[i];
             ExecuteBatches(connection, transaction, script.Text);
+            if (script.Id == SecurityMigration)
+                ValidateUserSecuritySchema(connection, transaction);
+            fingerprint = ComputeFingerprint(connection, transaction);
             InsertVersion(connection, transaction, script.Id, script.Checksum, "MIGRATION", fingerprint);
             Console.WriteLine($"Applied {script.Id}.");
         }
@@ -272,6 +278,10 @@ internal static class Program
         }
         var applied = ReadApplied(connection, null);
         ValidateHistory(applied, Checksum(schema), scripts);
+        if (applied[^1].Fingerprint != ComputeFingerprint(connection, null))
+            throw new InvalidOperationException("Schema fingerprint has changed since the latest migration.");
+        if (applied.Any(row => row.Id == SecurityMigration))
+            ValidateUserSecuritySchema(connection, null);
         foreach (var row in applied)
             Console.WriteLine($"{row.Id} {row.Checksum} {row.Source} {row.Fingerprint}");
         Console.WriteLine($"Pending migrations: {scripts.Count + 1 - applied.Count}.");
@@ -356,7 +366,7 @@ internal static class Program
         return command.ExecuteScalar();
     }
 
-    private static string ComputeFingerprint(SqlConnection connection, SqlTransaction transaction)
+    private static string ComputeFingerprint(SqlConnection connection, SqlTransaction? transaction)
     {
         using var command = new SqlCommand("""
             SELECT CONCAT(s.name,'.',o.name,'|',c.name,'|',t.name,'|',
@@ -374,6 +384,32 @@ internal static class Program
         var lines = new StringBuilder();
         while (reader.Read()) lines.AppendLine(reader.GetString(0));
         return Checksum(lines.ToString().Replace("\r\n", "\n"));
+    }
+
+    private static void ValidateUserSecuritySchema(SqlConnection connection, SqlTransaction? transaction)
+    {
+        using var command = new SqlCommand("""
+            SELECT dc.definition
+            FROM sys.columns c
+            JOIN sys.default_constraints dc ON dc.object_id=c.default_object_id
+            WHERE c.object_id=OBJECT_ID(N'dbo.Users') AND c.name=N'AuthVersion'
+              AND c.system_type_id=TYPE_ID(N'int') AND c.is_nullable=0 AND c.is_identity=0
+              AND dc.name=N'DF_Users_AuthVersion';
+            """, connection, transaction);
+        if (command.ExecuteScalar() is not string defaultDefinition || NormalizeSql(defaultDefinition) != "0")
+            throw new InvalidOperationException("Users.AuthVersion column/default mismatch.");
+        command.CommandText = """
+            SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'dbo.Users') AND name=N'UpdatedAt'
+              AND system_type_id=TYPE_ID(N'datetime2') AND scale=7 AND is_nullable=1;
+            """;
+        if (Convert.ToInt32(command.ExecuteScalar()) != 1)
+            throw new InvalidOperationException("Users.UpdatedAt column mismatch.");
+        command.CommandText = """
+            SELECT definition FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.Users')
+              AND name=N'CK_Users_AuthVersion' AND is_disabled=0 AND is_not_trusted=0;
+            """;
+        if (command.ExecuteScalar() is not string checkDefinition || NormalizeSql(checkDefinition) != "authversion>=0")
+            throw new InvalidOperationException("Users.AuthVersion check constraint mismatch.");
     }
 
     private static void PrintInventory(SqlConnection connection, SqlTransaction transaction)

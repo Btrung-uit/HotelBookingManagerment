@@ -6,7 +6,7 @@ namespace HotelBookingManagement.Business.Interfaces;
 public interface IAuthService
 {
     /// <summary>
-    /// Xác thực đăng nhập: kiểm tra username, password, mã hóa SHA256 và trạng thái IsActive.
+    /// Xác thực đăng nhập: kiểm tra username, password và trạng thái IsActive.
     /// </summary>
     /// <param name="username">Tên tài khoản người dùng nhập</param>
     /// <param name="password">Mật khẩu thô (chưa băm)</param>
@@ -15,10 +15,9 @@ public interface IAuthService
     bool Login(string username, string password, out string errorMessage);
 
     /// <summary>
-    /// Băm mật khẩu người dùng nhập sang chuẩn mã hóa SHA-256 (64 ký tự Hex chữ hoa).
-    /// Khớp 100% với hàm HASHBYTES('SHA2_256', ...) trong Database SQL Server.
+    /// Tạo hash PBKDF2 có salt và tham số phiên bản.
     /// </summary>
     /// <param name="rawPassword">Mật khẩu thô</param>
-    /// <returns>Chuỗi mã băm SHA-256</returns>
+    /// <returns>Chuỗi hash PBKDF2 chứa salt và số vòng lặp</returns>
     string HashPassword(string rawPassword);
 }

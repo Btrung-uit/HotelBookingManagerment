@@ -8,4 +8,5 @@ public interface IUserRepository
 
 	// Lấy thông tin người dùng theo Id
 	User? GetById(int userId);
+	bool TryUpgradePassword(int userId, string oldHash, string newHash) => false;
 }

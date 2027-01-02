@@ -36,7 +36,19 @@ namespace HotelBookingManagement.Forms
 			string password = tbPassword.Text;
 
 			// Gọi tầng BLL để xác thực tài khoản và băm mật khẩu
-			if (_authService.Login(username, password, out string errorMessage))
+			bool authenticated;
+			string errorMessage;
+			try
+			{
+				authenticated = _authService.Login(username, password, out errorMessage);
+			}
+			catch (Exception)
+			{
+				UserSession.Logout();
+				authenticated = false;
+				errorMessage = "Không thể xác thực tài khoản. Vui lòng kiểm tra kết nối cơ sở dữ liệu và thử lại.";
+			}
+			if (authenticated)
 			{
 				// Đánh dấu kết quả OK và đóng Login Form để chuyển sang form chính
 				this.DialogResult = DialogResult.OK;

@@ -16,6 +16,7 @@ public class UserSession
 	public static bool IsLoggedIn => UserId.HasValue;
 
 	public static int? UserId { get; private set; }
+	internal static int AuthVersion { get; private set; }
 
 	// Kiểm tra nhanh người dùng có quyền Quản lý hay không	(Không phân biệt hoa thường)
 	public static bool IsManager => string.Equals(CurrentUser?.Role, "Manager", StringComparison.OrdinalIgnoreCase);
@@ -28,6 +29,7 @@ public class UserSession
 	{
 		CurrentUser = user ?? throw new ArgumentNullException(nameof(user));
 		UserId = user.UserId;
+		AuthVersion = user.AuthVersion;
 	}
 
 	internal static void Refresh(User user) => CurrentUser = user;
@@ -37,5 +39,6 @@ public class UserSession
 	{
 		CurrentUser = null;
 		UserId = null;
+		AuthVersion = 0;
 	}
 }

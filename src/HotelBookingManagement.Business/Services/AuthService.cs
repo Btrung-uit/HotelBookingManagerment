@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Security.Cryptography;
-using System.Text;
 using HotelBookingManagement.Business.Interfaces;
 using HotelBookingManagement.Data.Interfaces;
 using HotelBookingManagement.Data.Repositories;
@@ -35,6 +33,11 @@ public class AuthService : IAuthService
 			errorMessage = "Vui lòng nhập tên đăng nhâp!";
 			return false;
 		}
+		if (username.Trim().Length > 50)
+		{
+			errorMessage = "Tên đăng nhập không hợp lệ.";
+			return false;
+		}
 
 		if (string.IsNullOrWhiteSpace(password))
 		{
@@ -64,29 +67,32 @@ public class AuthService : IAuthService
 			return false;
 		}
 
-		// Bước 4: Băm mật khẩu vừa nhập ra SHA-256 và so khớp với PasswordHash trong Database
-		string hashedPassword = HashPassword(password);
-		if (!string.Equals(user.PasswordHash, hashedPassword, StringComparison.OrdinalIgnoreCase))
-		{
-			errorMessage = "Tên đăng nhập hoặc mật khẩu không chính xác!";
-			return false;
-		}
+        if (!PasswordHasher.Verify(password, user.PasswordHash, out bool legacy))
+        {
+            errorMessage = "Tên đăng nhập hoặc mật khẩu không chính xác!";
+            return false;
+        }
+        if (legacy && !_userRepository.TryUpgradePassword(user.UserId, user.PasswordHash, PasswordHasher.Hash(password)))
+        {
+            errorMessage = "Tài khoản đã thay đổi, vui lòng đăng nhập lại.";
+            return false;
+        }
+        // Re-read after verification to avoid starting a session from stale account state.
+        var current = _userRepository.GetById(user.UserId);
+        if (current == null || !current.IsActive || current.AuthVersion != user.AuthVersion ||
+            !string.Equals(current.Role, user.Role, StringComparison.OrdinalIgnoreCase) ||
+            (!legacy && !string.Equals(current.PasswordHash, user.PasswordHash, StringComparison.Ordinal)))
+        {
+            errorMessage = "Tài khoản đã thay đổi, vui lòng đăng nhập lại.";
+            return false;
+        }
+        user = current;
 
 		// Bước 5: Đăng nhập thành công -> Thiết lập phiên đăng nhập toàn cục
 		UserSession.Login(user);
 		return true;
 	}
 
-	/// <summary>
-	/// Thuật toán băm mật khẩu SHA-256 (khớp 100% với hàm HASHBYTES trong SQL Server)
-	/// </summary>
-	public string HashPassword(string rawPassword)
-	{
-		using var sha256 = SHA256.Create();
-		byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(rawPassword));
-		
-		// Convert.ToHexString trả về chuỗi Hex chữ hoa (64 ký tự)
-		return Convert.ToHexString(bytes);
-	}
-
+    /// <summary>Tạo hash mật khẩu có salt và hệ số công việc.</summary>
+    public string HashPassword(string rawPassword) => PasswordHasher.Hash(rawPassword);
 }

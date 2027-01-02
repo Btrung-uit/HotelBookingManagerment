@@ -139,24 +139,29 @@ FOR JSON PATH, WITHOUT_ARRAY_WRAPPER));
     $json | ConvertFrom-Json
 }
 
-function Get-SchemaFingerprint([string]$Database) {
+function Get-SchemaFingerprint([string]$Database, [switch]$LegacyOnly) {
     $query = @'
 SET NOCOUNT ON;
 SELECT CONVERT(nvarchar(4000),(SELECT
  CONVERT(varchar(64),HASHBYTES('SHA2_256',CONVERT(varbinary(max),(SELECT s.name AS [schema],t.name AS [table],c.column_id,c.name AS [column],ty.name AS [type],c.max_length,c.precision,c.scale,c.is_nullable
   FROM sys.tables t JOIN sys.schemas s ON s.schema_id=t.schema_id JOIN sys.columns c ON c.object_id=t.object_id JOIN sys.types ty ON ty.user_type_id=c.user_type_id
-  WHERE t.is_ms_shipped=0 AND t.name <> 'SchemaVersions' ORDER BY s.name,t.name,c.column_id FOR JSON PATH))),2) AS ColumnsHash,
+  WHERE t.is_ms_shipped=0 AND t.name <> 'SchemaVersions'
+    AND (__LEGACY_ONLY__=0 OR NOT (t.name='Users' AND c.name IN ('AuthVersion','UpdatedAt')))
+  ORDER BY s.name,t.name,c.column_id FOR JSON PATH))),2) AS ColumnsHash,
  CONVERT(varchar(64),HASHBYTES('SHA2_256',CONVERT(varbinary(max),(SELECT t.name AS [table],i.name AS [index],i.is_unique,ic.key_ordinal,c.name AS [column]
   FROM sys.indexes i JOIN sys.tables t ON t.object_id=i.object_id JOIN sys.index_columns ic ON ic.object_id=i.object_id AND ic.index_id=i.index_id JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
   WHERE t.is_ms_shipped=0 AND t.name <> 'SchemaVersions' AND i.index_id>0 ORDER BY t.name,i.name,ic.key_ordinal FOR JSON PATH))),2) AS IndexesHash,
  CONVERT(varchar(64),HASHBYTES('SHA2_256',CONVERT(varbinary(max),(SELECT Name,Kind,Details FROM (
   SELECT cc.name AS Name,'CHECK' AS Kind,cc.definition AS Details FROM sys.check_constraints cc JOIN sys.tables t ON t.object_id=cc.parent_object_id WHERE t.name<>'SchemaVersions'
+    AND (__LEGACY_ONLY__=0 OR NOT (t.name='Users' AND cc.name='CK_Users_AuthVersion'))
   UNION ALL SELECT fk.name,'FOREIGN_KEY',CONCAT(fk.delete_referential_action_desc,'|',fk.update_referential_action_desc) FROM sys.foreign_keys fk JOIN sys.tables t ON t.object_id=fk.parent_object_id WHERE t.name<>'SchemaVersions'
   UNION ALL SELECT kc.name,'KEY',CONCAT(kc.type_desc,'|',i.is_unique) FROM sys.key_constraints kc JOIN sys.tables t ON t.object_id=kc.parent_object_id JOIN sys.indexes i ON i.object_id=kc.parent_object_id AND i.index_id=kc.unique_index_id WHERE t.name<>'SchemaVersions'
   UNION ALL SELECT dc.name,'DEFAULT',dc.definition FROM sys.default_constraints dc JOIN sys.tables t ON t.object_id=dc.parent_object_id WHERE t.name<>'SchemaVersions'
+    AND (__LEGACY_ONLY__=0 OR NOT (t.name='Users' AND dc.name='DF_Users_AuthVersion'))
  ) AS ConstraintDetails ORDER BY Name,Kind FOR JSON PATH))),2) AS ConstraintsHash
 FOR JSON PATH, WITHOUT_ARRAY_WRAPPER));
 '@
+    $query = $query.Replace('__LEGACY_ONLY__', $(if ($LegacyOnly) { '1' } else { '0' }))
     Get-Scalar $Database $query | ConvertFrom-Json
 }
 
@@ -187,7 +192,7 @@ Assert-Check ($freshFingerprint.Users -gt 0 -and $freshFingerprint.Payments -gt 
 $env:HOTELBOOKING_CONNECTION_STRING = "Server=$Server;Database=$fresh;Integrated Security=True;TrustServerCertificate=True;"
 $appProject = Join-Path $root 'tests/HotelBookingManagement.Smoke/HotelBookingManagement.Smoke.csproj'
 $appProbe = & dotnet run --project $appProject --no-build -- --connection-only --database $fresh 2>&1
-Assert-Check ($LASTEXITCODE -eq 0) "application reads and authenticates against fresh demo database: $($appProbe -join [Environment]::NewLine)"
+Assert-Check ($LASTEXITCODE -eq 0) "application reads the seeded Manager account against fresh demo database: $($appProbe -join [Environment]::NewLine)"
 $configRoot = Join-Path ([IO.Path]::GetTempPath()) "T03_Config_$runId"
 New-Item -ItemType Directory -Path $configRoot -ErrorAction Stop | Out-Null
 $configPath = Join-Path $configRoot 'hotelbooking.local.json'
@@ -246,8 +251,11 @@ $upgradeResult = Invoke-Migration $upgrade 'upgrade' $root
 Assert-Check ($upgradeResult.ExitCode -eq 0) "v1.0.4 upgrade succeeds: $($upgradeResult.Output)"
 $after = Get-Fingerprint $upgrade
 $afterSchema = Get-SchemaFingerprint $upgrade
-Assert-Check ($beforeSchema.ColumnsHash -eq $afterSchema.ColumnsHash -and $beforeSchema.IndexesHash -eq $afterSchema.IndexesHash) 'baseline adoption leaves legacy business schema intact'
-Assert-Check ($beforeSchema.ConstraintsHash -eq $afterSchema.ConstraintsHash) 'baseline adoption preserves key, check, foreign key and default constraints'
+$afterLegacySchema = Get-SchemaFingerprint $upgrade -LegacyOnly
+Assert-Check ($beforeSchema.ColumnsHash -eq $afterLegacySchema.ColumnsHash -and $beforeSchema.IndexesHash -eq $afterLegacySchema.IndexesHash) 'upgrade preserves legacy columns and indexes'
+Assert-Check ($beforeSchema.ConstraintsHash -eq $afterLegacySchema.ConstraintsHash) 'upgrade preserves legacy key, check, foreign key and default constraints'
+$securityDefaults = Get-Scalar $upgrade "SELECT CASE WHEN EXISTS(SELECT 1 FROM dbo.Users WHERE AuthVersion<>0 OR UpdatedAt IS NOT NULL) THEN 'INVALID' ELSE 'VALID' END;"
+Assert-Check ($securityDefaults -eq 'VALID') 'T05 adopts legacy user accounts with initial AuthVersion and unknown UpdatedAt'
 Assert-Check ($before.Bookings -eq $after.Bookings -and $before.BookingsHash -eq $after.BookingsHash) 'upgrade keeps booking IDs, status and values'
 Assert-Check ($before.Payments -eq $after.Payments -and $before.PaymentsHash -eq $after.PaymentsHash) 'upgrade keeps payment IDs, status, date and amounts'
 Assert-Check ($before.CompletedAmount -eq $after.CompletedAmount -and $before.RefundedAmount -eq $after.RefundedAmount) 'upgrade preserves completed and refunded totals'
@@ -347,7 +355,8 @@ $first.WaitForExit()
 $second.WaitForExit()
 Assert-Check (($first.ExitCode -eq 0 -and $second.ExitCode -ne 0) -or ($first.ExitCode -ne 0 -and $second.ExitCode -eq 0)) 'concurrent install serializes callers and admits one install'
 $ledgerCount = Get-Scalar $concurrent 'SELECT COUNT(*) FROM dbo.SchemaVersions;'
-Assert-Check ($ledgerCount -eq '2') 'concurrent install writes one complete ledger without duplicate rows'
+$expectedLedgerCount = 1 + @(Get-ChildItem $migrationsPath -Filter '*.sql').Count
+Assert-Check ([int]$ledgerCount -eq $expectedLedgerCount) 'concurrent install writes one complete ledger without duplicate rows'
 # A disposable, seeded concurrent fixture also verifies the startup version guard.
 $originalChecksum = Get-Scalar $concurrent "SELECT ScriptChecksum FROM dbo.SchemaVersions WHERE MigrationId='M003_001_SchemaVersions';"
 Assert-Check ($originalChecksum -match '^[0-9A-F]{64}$') 'migration ledger checksum is recorded'

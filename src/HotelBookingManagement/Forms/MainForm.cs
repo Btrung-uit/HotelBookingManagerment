@@ -63,10 +63,14 @@ namespace HotelBookingManagement.Forms
         private CheckInOutControl? _checkInOutControl;
         private PaymentsControl? _paymentsControl;
         private ReportsControl? _reportsControl;
+        private StaffAccountsControl? _staffControl;
+        private readonly Button _btnNavStaff = new() { Name = "btnNavStaff", Text = "👤  Tài khoản nhân viên" };
+        private readonly Button _btnChangePassword = new() { Name = "btnChangePassword", Text = "🔐  Đổi mật khẩu" };
 
         public MainForm()
         {
             InitializeComponent();
+            InitializeStaffNavigation();
             lblSidebarFooter.Text = $"IT008 - Đồ án Cuối kỳ\nv{typeof(MainForm).Assembly.GetName().Version?.ToString(3)}";
             InitializeBookingStatsSection();
             AppButtonStyler.Apply(btnLogout, AppButtonVariant.Danger);
@@ -83,6 +87,40 @@ namespace HotelBookingManagement.Forms
                 if (_sessionTimer.Enabled) RefreshSession();
             };
             FormClosed += (_, _) => _sessionTimer.Dispose();
+        }
+
+        private void InitializeStaffNavigation()
+        {
+            var navigation = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, AutoScroll = true, FlowDirection = FlowDirection.TopDown,
+                WrapContents = false, Padding = new Padding(0, 15, 0, 0), BackColor = panelSidebar.BackColor
+            };
+            foreach (var button in new[] { _btnNavStaff, _btnChangePassword })
+            {
+                button.FlatStyle = FlatStyle.Flat;
+                button.FlatAppearance.BorderSize = 0;
+                button.BackColor = _defaultNavColor;
+                button.ForeColor = Color.Gainsboro;
+                button.Font = new Font("Segoe UI", 10F);
+                button.TextAlign = ContentAlignment.MiddleLeft;
+                button.Padding = new Padding(18, 0, 0, 0);
+                button.Cursor = Cursors.Hand;
+                button.UseVisualStyleBackColor = false;
+            }
+            var buttons = new[] { btnNavDashboard, btnNavRooms, btnNavCustomers, btnNavBookings,
+                btnNavCheckIn, btnNavPayments, btnNavReports, _btnNavStaff, _btnChangePassword };
+            foreach (var button in buttons)
+            {
+                button.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                button.Size = new Size(panelSidebar.Width - SystemInformation.VerticalScrollBarWidth, 48);
+                button.Margin = new Padding(0, 0, 0, 5);
+                navigation.Controls.Add(button);
+            }
+            panelSidebar.Controls.Add(navigation);
+            navigation.BringToFront();
+            _btnNavStaff.Click += ShowStaffAccounts;
+            _btnChangePassword.Click += ChangeOwnPassword;
         }
 
         private void InitializeBookingStatsSection()
@@ -432,6 +470,7 @@ namespace HotelBookingManagement.Forms
                 string roleName = isManager ? "Quản lý (Manager)" : "Tiếp tân (Receptionist)";
                 lblUserGreeting.Text = $"Xin chào: {user.FullName} | Vai trò: {roleName}";
                 btnNavReports.Visible = isManager;
+                _btnNavStaff.Visible = isManager;
                 _roomsControl?.ApplyPermissions();
                 _customersControl?.ApplyPermissions();
                 _paymentsControl?.ApplyPermissions();
@@ -441,6 +480,13 @@ namespace HotelBookingManagement.Forms
                     bool wasVisible = _reportsControl.Visible;
                     _reportsControl.Dispose();
                     _reportsControl = null;
+                    if (wasVisible) ShowDashboard();
+                }
+                if (!isManager && _staffControl != null)
+                {
+                    bool wasVisible = _staffControl.Visible;
+                    _staffControl.Dispose();
+                    _staffControl = null;
                     if (wasVisible) ShowDashboard();
                 }
                 return true;
@@ -654,6 +700,7 @@ namespace HotelBookingManagement.Forms
             btnNavCheckIn.BackColor = _defaultNavColor;
             btnNavPayments.BackColor = _defaultNavColor;
             btnNavReports.BackColor = _defaultNavColor;
+            _btnNavStaff.BackColor = _defaultNavColor;
 
             activeButton.BackColor = _activeNavColor;
             lblPageTitle.Text = pageTitle;
@@ -783,6 +830,36 @@ namespace HotelBookingManagement.Forms
             _reportsControl ??= new ReportsControl();
             SetActiveTab(btnNavReports, "Báo cáo doanh thu");
             ShowView(_reportsControl);
+        }
+
+        private void ShowStaffAccounts(object? sender, EventArgs e)
+        {
+            if (!RefreshSession() || !UserSession.IsManager) return;
+            if (_staffControl == null)
+            {
+                _staffControl = new StaffAccountsControl();
+                _staffControl.AccountChanged += (_, _) => RefreshSession();
+            }
+            SetActiveTab(_btnNavStaff, "Tài khoản nhân viên");
+            ShowView(_staffControl);
+            _staffControl.Reload();
+        }
+
+        private void ChangeOwnPassword(object? sender, EventArgs e)
+        {
+            if (!RefreshSession()) return;
+            _sessionTimer.Stop();
+            using var dialog = new StaffPasswordDialog(new StaffAccountService());
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                UserSession.Logout();
+                AppNotification.ShowInfo(this, "Đã đổi mật khẩu. Vui lòng đăng nhập lại.", "Đổi mật khẩu thành công");
+                Close();
+            }
+            else if (RefreshSession())
+            {
+                _sessionTimer.Start();
+            }
         }
 
         // Xử lý sự kiện bấm Đăng xuất
