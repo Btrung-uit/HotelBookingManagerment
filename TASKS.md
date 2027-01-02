@@ -8,7 +8,7 @@ File này là nơi theo dõi tiến độ triển khai dự án portfolio theo t
 - Stack: C#, .NET 10, WinForms, SQL Server, ADO.NET và kiến trúc phân tầng hiện tại.
 - Mục tiêu v2.0: PMS cho một khách sạn nhỏ, có đầy đủ các luồng nghiệp vụ P0 và một bộ kiểm thử có thể tái lập.
 - Mục tiêu v2.1: hoàn thiện các nghiệp vụ P1 còn lại. P2 được xem xét sau khi v2.1 ổn định.
-- Trạng thái hiện tại: T01 và T02 đã được chủ dự án nghiệm thu, D01–D12 đã chốt. T03 đã bàn giao, chờ chủ dự án nghiệm thu; các task T04–T33 chờ thực hiện.
+- Trạng thái hiện tại: T01–T03 đã được chủ dự án nghiệm thu, D01–D12 đã chốt; các task T04–T33 chờ thực hiện.
 
 ## 2. Vai trò và quy trình làm việc
 
@@ -143,7 +143,7 @@ Các ID audit (`US-xx`, `BK-xx`, v.v.) tham chiếu trực tiếp đến kế ho
 
 #### T03 — Nền tảng cấu hình, migration và SQL integration test
 
-- [ ] `READY_FOR_TEST` | P0 | QA-01, QA-03 | Terra triển khai, Luna test.
+- [x] `DONE` | P0 | QA-01, QA-03 | Terra triển khai, Luna test.
 - Việc làm: cấu hình kết nối linh hoạt, migration đánh phiên bản có kiểm tra, fixture/runner SQL test, seed demo và hợp đồng chạy test; kiểm tra dữ liệu cũ, cách sao lưu/khôi phục bản test.
 - Nghiệm thu: cài mới schema hiện hành và nâng bản sao v1.0.4 thành công; chạy test hai lần tái lập được, không ghi nhầm vào DB mặc định; tài liệu hướng dẫn cài.
 - Chủ dự án test kết nối bằng cấu hình của mình.
@@ -381,7 +381,7 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 
 | Milestone | Phạm vi task | Hoàn thành | Trạng thái |
 |---|---|---:|---|
-| M0 | T01–T03 | 2/3 | READY_FOR_TEST (T03) |
+| M0 | T01–T03 | 3/3 | DONE |
 | M1 | T04–T06 | 0/3 | TODO |
 | M2 | T07–T09 | 0/3 | TODO |
 | M3 | T10–T14 | 0/5 | TODO |
@@ -390,11 +390,11 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | M6 | T22–T23 | 0/2 | TODO |
 | M7 | T24–T32 | 0/9 | TODO |
 | M8 | T33 | 0/1 | TODO |
-| Tổng | T01–T33 | 2/33 | READY_FOR_TEST (T03) |
+| Tổng | T01–T33 | 3/33 | TODO (T04) |
 
-- Task gần nhất đã hoàn thành: **T02 (DONE)**.
-- Task chờ nghiệm thu: **T03 (READY_FOR_TEST)**.
-- Task tiếp theo: T04 sau khi T03 DONE.
+- Task gần nhất đã hoàn thành: **T03 (DONE)**.
+- Task chờ nghiệm thu: Không có.
+- Task tiếp theo: T04.
 - Mốc v2.0: T01–T23.
 - Mốc v2.1: T24–T32, sau khi v2.0 được nghiệm thu.
 - Task tùy chọn: T33.
@@ -412,6 +412,7 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | T02 | 2026-12-31 | DONE | Chủ dự án duyệt toàn bộ D01–D12 và thiết kế. [Tài liệu nghiệm thu](docs/T02-Handover.md). | Đã nghiệm thu |
 | T03 | 2026-12-31 | IN_PROGRESS | Nhánh feat/portfolio-t03-migrations, cấu hình, migration runner và fixture DB riêng. | — |
 | T03 | 2026-12-31 | READY_FOR_TEST | [Kết quả kiểm thử và bàn giao](docs/T03-Configuration-Migration.md); build PASS, 46/46 test, hai lượt SQL integration PASS trên DB riêng. | Chờ nghiệm thu kết nối |
+| T03 | 2027-01-02 | DONE | Chủ dự án xác nhận đã nghiệm thu T03. | Đã nghiệm thu |
 | — | 2026-12-31 | Quyết định quy trình | Từ T04 áp dụng quy tắc ngữ cảnh hẹp, subagent không fork mặc định, truy xuất/Graphify theo nhu cầu, wait và checkpoint usage tại mục 2.2/2.5. Giữ tiêu chí nghiệm thu và kiểm thử. | Chủ dự án yêu cầu |
 | — | 2026-12-30 | Quyết định quy trình | Chuyển sang Git workflow cho dự án cá nhân, commit/push/merge trực tiếp, giữ nguyên nghiệm thu task và CI. | Chủ dự án xác nhận |
 
