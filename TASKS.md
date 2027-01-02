@@ -46,10 +46,19 @@ Quy tắc phân công và tiết kiệm token:
 - Agent chính xác định công việc khó/độc lập trước khi tạo subagent. Mỗi phần việc có một người chịu trách nhiệm, phạm vi file và API/schema rõ ràng, tiêu chí nghiệm thu xác định. Không giao nhiều agent đọc, build, test cùng một tập nội dung nếu không có giá trị kiểm chứng độc lập.
 - Tái sử dụng agent còn phù hợp khi sửa lỗi của phần việc cũ; kết thúc agent đã hoàn thành hoặc không cần thiết. Chỉ chuyển cho reviewer diff và ngữ cảnh nghiệp vụ liên quan. Giữ review độc lập với người viết code cho thay đổi có rủi ro cao.
 - Có thể làm song song các phần độc lập **trong cùng một task**. Task cấp dự án vẫn hoàn tất tuần tự. Agent chính có thể làm công việc tích hợp trong khi chờ subagent; sử dụng wait thay vì kiểm tra trạng thái liên tục.
-- Khi bắt đầu task mới, dùng chat riêng nếu có thể để đọc `AGENTS.md`, trạng thái, đúng mục task trong `TASKS.md`, các quyết định đã chốt và phần code liên quan. Sửa lỗi nghiệm thu cùng task có thể dùng chat hiện tại. Không fork toàn bộ hội thoại cho subagent nếu chỉ cần giao ngữ cảnh tập trung.
-- Dùng tìm kiếm `rg` và đọc theo dòng/hàm, giới hạn output công cụ vào số liệu, lỗi và bằng chứng cần thiết; lưu log dài vào file khi có giá trị sử dụng lại. Tái dùng kết quả kiểm chứng, tránh in lại nguyên tài liệu, log build thành công hoặc cây UI dài. Khi chưa đủ bằng chứng, tiếp tục điều tra theo phạm vi cần thiết.
+- Từ T04, ưu tiên bắt đầu mỗi task trong thread mới, đọc `AGENTS.md`, trạng thái/task tương ứng, quyết định đã chốt và phần code cần thiết. Sửa lỗi nghiệm thu cùng task có thể tiếp tục thread hiện tại bằng handover ngắn. Nếu client không hỗ trợ mở thread mới, rút gọn ngữ cảnh làm việc, sử dụng kết quả đã xác minh và tiếp tục task đang được giao.
+- Khi gọi subagent, mặc định dùng `fork_turns="none"` nếu công cụ hỗ trợ. Prompt giao việc phải tự đủ ngữ cảnh: ID task, quy tắc đã duyệt, file/symbol cần đọc, phạm vi sở hữu, phát hiện đã có, đầu ra và trách nhiệm kiểm thử. Chỉ fork lịch sử rộng hơn khi có dependency quan trọng cần ngữ cảnh đó và ghi lý do; không mang toàn bộ hội thoại theo mặc định.
+- Gộp các lượt tìm kiếm/đọc độc lập; ưu tiên `rg` với symbol đã biết, đọc theo dòng/hàm và giới hạn output vào số liệu, lỗi, đường dẫn và bằng chứng cần thiết. Tái dùng kết quả kiểm chứng, lưu log dài vào file, tránh đưa lại nguyên tài liệu, log build thành công hoặc cây UI dài vào context. Khi thiếu bằng chứng hoặc nghiệp vụ có rủi ro cao, đọc và kiểm tra sâu hơn.
+- Chờ subagent hoặc tiến trình bằng wait có giới hạn (thường 30–60 giây, cập nhật người dùng khi cần), thay cho polling nhanh hoặc hỏi tiến độ lặp lại. Trong lúc chờ, chỉ xử lý phần việc độc lập có ích, không đọc/build/test trùng với người đã được phân công.
+- Graphify phục vụ truy vết cấu trúc và dependency nhiều module, dùng query ngắn theo symbol và xác minh lại bằng source. T02/D01–D12 và `TASKS.md` hiện hành là nguồn có thẩm quyền về nghiệp vụ. Dùng hook code graph, không refresh lại nếu revision đã được cập nhật. Kiểm tra độ mới graph tài liệu trước khi truy vấn và lúc bàn giao; chỉ trích lại semantic của file đã đổi theo nhu cầu thực tế (truy vấn phụ thuộc dữ liệu mới, yêu cầu chủ dự án, dependency không thể giải quyết bằng source trực tiếp). Nếu tạm hoãn, ghi rõ stale/deferred và đọc tài liệu gốc; cập nhật status hoặc bảng token đơn thuần không bắt buộc trích lại toàn văn.
 - Agent chính review diff và xác minh kết quả cuối; phân công một đầu mối chạy từng build/test/SQL write nặng. Việc bỏ kiểm tra trùng lặp không làm giảm tiêu chí nghiệm thu.
 - Model của agent chính được chọn ở phiên điều phối. Nếu phiên hiện tại chưa chạy GPT-6.2 Sol, thông báo sự khác biệt để chủ dự án biết. Khi một model được yêu cầu không khả dụng, báo rõ và thống nhất điều chỉnh phân công nếu cần.
+
+#### Giám sát usage từ T04
+
+- Ghi nhận mốc usage đầu task. Đo theo checkpoint trước triển khai đáng kể, sau tích hợp subagent/trước xác minh cuối và khi bàn giao nếu nhật ký có dữ liệu. Bao gồm agent chính và subagent trực thuộc task, loại bỏ ngữ cảnh usage của task trước và lượt hỏi ngoài task; phân biệt cached input, uncached input, output và số lượt model thực đo. Nếu chỉ có số sự kiện usage, ghi rõ là số sự kiện.
+- So sánh theo độ phức tạp/phạm vi task và độ dài context, nhận diện việc cached input tăng do nhiều lượt gửi lại context, uncached input tăng do đọc mới và output tăng do triển khai/log. Khi phát hiện mức tăng bất thường, giảm lượt gọi/truy xuất lặp, thu gọn giao việc và dừng phần việc dư thừa; báo ngắn gọn nguyên nhân và điều chỉnh tại checkpoint. Không quy đổi trực tiếp số token thành chi phí hoặc giới hạn Codex.
+- Không áp dụng trần token cứng, không cắt review độc lập khi rủi ro yêu cầu, không bỏ test bắt buộc, rollback/concurrency/permission checks hoặc bằng chứng nghiệm thu để đạt một chỉ tiêu usage. Nếu client thực sự hết quota hoặc lỗi công cụ, lưu trạng thái/bằng chứng và phần còn thiếu; tiếp tục khi có thể theo quy trình hiện hành.
 
 ### 2.3. Cách bắt đầu, dừng và hoàn thành task
 
@@ -101,7 +110,14 @@ Chủ dự án yêu cầu bằng mã, ví dụ `Triển khai T04` hoặc `Tiếp
 - Nếu project smoke/fixture nằm ngoài solution, build riêng khi có thay đổi cần kiểm tra. Sau đó chạy `--no-build` với binary đã được xác minh. Không chạy build/test solution lặp lại khi không có thay đổi ảnh hưởng kết quả; rerun test bị ảnh hưởng sau mỗi fix và kiểm tra regression cuối cùng tương ứng với rủi ro.
 - Test SQL thực hiện trên database thử nghiệm riêng như quy định hiện tại. Không làm song song các ca ghi dùng chung dữ liệu nếu chưa có fixture riêng. Với task tài liệu, kiểm tra nội dung/link/consistency mà không cần build lại một solution không đổi.
 - Sau khi kiểm thử, dừng các tiến trình kiểm thử do task khởi chạy nếu đã xong, giữ app nghiệm thu nếu chủ dự án cần. Ưu tiên `--disable-build-servers`; nếu build server còn tồn tại và đã xác minh không có build khác đang cần nó, có thể dùng `dotnet build-server shutdown --msbuild`. Giữ SQL Server, IDE và các tiến trình khác của chủ dự án hoạt động bình thường.
-- Handover ghi kiểm tra đã thực hiện, các test không chạy và lý do, tiến trình test cần giữ lại, mức token và số lượt model đã ghi nhận khi có dữ liệu. T01 là baseline quan sát hiệu quả: 124 model calls; tổng 12.371.377 token (12.186.418 cached input; 155.627 uncached input; 29.332 output). Dùng để so sánh xu hướng giữa các task, không đặt trần token cứng khiến test hay xử lý lỗi bị cắt.
+- Handover ghi kiểm tra đã thực hiện, các test không chạy và lý do, tiến trình test cần giữ lại, mức token và số lượt model/sự kiện usage đã ghi nhận khi có dữ liệu. Hai mốc quan sát dưới đây dùng để đo xu hướng từ T04, xét khác biệt phạm vi và không đặt trần token cứng khiến test hay xử lý lỗi bị cắt.
+
+| Mốc | Lượt ghi nhận | Cached input | Uncached input | Output | Tổng token |
+|---|---:|---:|---:|---:|---:|
+| T01 | 124 model calls | 12.186.418 | 155.627 | 29.332 | 12.371.377 |
+| T03 | 247 sự kiện usage | 41.469.110 | 645.352 | 94.926 | 42.209.388 |
+
+T03 có tổng token gấp khoảng 3,41 lần T01, uncached input gấp 4,15 lần; quy mô và số lượt xử lý khác nhau. T03 dùng lại thread dài, fork rộng, nhiều lượt kiểm tra tiến độ và refresh ngữ nghĩa cuối task. Mốc trước đồng bộ Graphify cuối và commit là 36.468.251 token; mốc gần cuối là 42.209.388, gồm nhiều hoạt động bàn giao và đồng bộ graph. Không quy toàn bộ phần chênh lệch cho Graphify. Các biện pháp từ T04 hướng tới giảm context bị gửi lặp và công việc dư thừa, giữ các tiêu chí chất lượng tại mục 2.4.
 
 ## 3. Danh sách task tuần tự
 
@@ -396,6 +412,7 @@ Các task sau vẫn chạy tuần tự. Sau v2.0, chủ dự án có thể quy�
 | T02 | 2026-12-31 | DONE | Chủ dự án duyệt toàn bộ D01–D12 và thiết kế. [Tài liệu nghiệm thu](docs/T02-Handover.md). | Đã nghiệm thu |
 | T03 | 2026-12-31 | IN_PROGRESS | Nhánh feat/portfolio-t03-migrations, cấu hình, migration runner và fixture DB riêng. | — |
 | T03 | 2026-12-31 | READY_FOR_TEST | [Kết quả kiểm thử và bàn giao](docs/T03-Configuration-Migration.md); build PASS, 46/46 test, hai lượt SQL integration PASS trên DB riêng. | Chờ nghiệm thu kết nối |
+| — | 2026-12-31 | Quyết định quy trình | Từ T04 áp dụng quy tắc ngữ cảnh hẹp, subagent không fork mặc định, truy xuất/Graphify theo nhu cầu, wait và checkpoint usage tại mục 2.2/2.5. Giữ tiêu chí nghiệm thu và kiểm thử. | Chủ dự án yêu cầu |
 | — | 2026-12-30 | Quyết định quy trình | Chuyển sang Git workflow cho dự án cá nhân, commit/push/merge trực tiếp, giữ nguyên nghiệm thu task và CI. | Chủ dự án xác nhận |
 
 ### Mẫu bàn giao task
